@@ -4,7 +4,7 @@
 
 # CodeQuest
 
-**Learn to code for free, right in your browser.** CodeQuest teaches Python and SQL through quests: each quest is a series of short stages with hands-on challenges, and each stage ends with a gate, a short quiz that opens the next one. Your code runs on your own device, so there is nothing to install, no account to create and no ads.
+**Learn to code for free, right in your browser.** CodeQuest teaches Python, SQL and JavaScript through quests: each quest is a series of short stages with hands-on challenges, and each stage ends with a gate, a short quiz that opens the next one. Your code runs on your own device, so there is nothing to install, no account to create and no ads.
 
 ### [Start learning now](https://codequest.appfront.cc/)
 
@@ -13,7 +13,7 @@ Open the link on a laptop, a school Chromebook, a tablet or a phone, press **Sta
 ## Why CodeQuest
 
 - **Free, with no catch.** No ads, no paywall, no sign-up.
-- **Nothing to install.** Python and SQL run inside the browser, so it works on locked-down school and work computers too.
+- **Nothing to install.** Python, SQL and JavaScript run inside the browser, so it works on locked-down school and work computers too.
 - **Made for phones as well as laptops.** A phone-friendly code editor with extra keys for brackets, quotes and indents.
 - **Learn by doing.** Every stage has a live sandbox and challenges that run your code and tell you exactly which characters of the output were different.
 - **Keeps you going.** XP and ranks, a daily streak with streak freezes, 23 badges, an optional calendar reminder and a daily review of gate questions you got wrong.
@@ -27,6 +27,7 @@ Open the link on a laptop, a school Chromebook, a tablet or a phone, press **Sta
 | --- | --- | --- |
 | **Python** | Fundamentals, decisions and loops, data structures, functions, errors and exceptions, files, modules and packages, classes and objects, data and APIs (JSON, CSV, pandas, SQLite), and a capstone quest | 10 quests, about 125 stages, over 1,000 challenges |
 | **SQL** | Querying a table, functions and expressions, summarising data, joins, subqueries and sets, changing data, designing tables, window functions, advanced queries, and a capstone quest | 10 quests, about 120 stages, over 1,000 challenges |
+| **JavaScript** | First steps, decisions and loops, arrays and objects, functions, working with lists, errors and debugging, classes, asynchronous JavaScript, text, data and modules, and a capstone quest | 10 quests, about 120 stages, over 1,000 challenges |
 | **R** | Coming soon | |
 
 No experience is needed. If you already know some of a quest, you can take a skip-ahead gate to jump past it.
