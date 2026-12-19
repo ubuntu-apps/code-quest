@@ -4,7 +4,7 @@
 
 # CodeQuest
 
-**Learn to code for free, right in your browser.** CodeQuest teaches Python, SQL and JavaScript through quests: each quest is a series of short stages with hands-on challenges, and each stage ends with a gate, a short quiz that opens the next one. Your code runs on your own device, so there is nothing to install, no account to create and no ads.
+**Learn to code for free, right in your browser.** CodeQuest teaches Python, SQL, R and JavaScript through quests: each quest is a series of short stages with hands-on challenges, and each stage ends with a gate, a short quiz that opens the next one. Your code runs on your own device, so there is nothing to install, no account to create and no ads.
 
 ### [Start learning now](https://codequest.appfront.cc/)
 
@@ -13,7 +13,7 @@ Open the link on a laptop, a school Chromebook, a tablet or a phone, press **Sta
 ## Why CodeQuest
 
 - **Free, with no catch.** No ads, no paywall, no sign-up.
-- **Nothing to install.** Python, SQL and JavaScript run inside the browser, so it works on locked-down school and work computers too.
+- **Nothing to install.** Python, SQL, R and JavaScript run inside the browser, so it works on locked-down school and work computers too.
 - **Made for phones as well as laptops.** A phone-friendly code editor with extra keys for brackets, quotes and indents.
 - **Learn by doing.** Every stage has a live sandbox and challenges that run your code and tell you exactly which characters of the output were different.
 - **Keeps you going.** XP and ranks, a daily streak with streak freezes, 23 badges, an optional calendar reminder and a daily review of gate questions you got wrong.
@@ -28,7 +28,7 @@ Open the link on a laptop, a school Chromebook, a tablet or a phone, press **Sta
 | **Python** | Fundamentals, decisions and loops, data structures, functions, errors and exceptions, files, modules and packages, classes and objects, data and APIs (JSON, CSV, pandas, SQLite), and a capstone quest | 10 quests, about 125 stages, over 1,000 challenges |
 | **SQL** | Querying a table, functions and expressions, summarising data, joins, subqueries and sets, changing data, designing tables, window functions, advanced queries, and a capstone quest | 10 quests, about 120 stages, over 1,000 challenges |
 | **JavaScript** | First steps, decisions and loops, arrays and objects, functions, working with lists, errors and debugging, classes, asynchronous JavaScript, text, data and modules, and a capstone quest | 10 quests, about 120 stages, over 1,000 challenges |
-| **R** | Coming soon | |
+| **R** | First steps, vectors, types, text and factors, data frames, summarising data, functions and control flow, cleaning data, statistics, reshaping and combining data, and a capstone quest | 10 quests, about 105 stages, over 950 challenges |
 
 No experience is needed. If you already know some of a quest, you can take a skip-ahead gate to jump past it.
 
@@ -59,7 +59,7 @@ If you use CodeQuest with learners, I would love to hear how it goes: [send feed
 
 ## For developers
 
-CodeQuest is an installable web app (PWA) built with React, TypeScript and Vite. In the code and content files, a quest is a **section**, a stage is a **level** (`kind: 'project'` for side quests), and a gate is a level's **test** (its quiz). Python runs with [Pyodide](https://pyodide.org) in a Web Worker, SQL runs on SQLite through Pyodide's `sqlite3`, R will run with [WebR](https://docs.r-wasm.org/webr/), and JavaScript runs on the browser's own engine in a Web Worker (R and JavaScript are admin-only for now). The Java files in `public/content/java/` are a draft that is not listed in the app; to publish them, add a `java` entry to `public/content/index.json`.
+CodeQuest is an installable web app (PWA) built with React, TypeScript and Vite. In the code and content files, a quest is a **section**, a stage is a **level** (`kind: 'project'` for side quests), and a gate is a level's **test** (its quiz). Python runs with [Pyodide](https://pyodide.org) in a Web Worker, SQL runs on SQLite through Pyodide's `sqlite3`, R runs with [WebR](https://docs.r-wasm.org/webr/), and JavaScript runs on the browser's own engine in a Web Worker. The Java files in `public/content/java/` are a draft that is not listed in the app; to publish them, add a `java` entry to `public/content/index.json`.
 
 ### Getting started
 
@@ -150,7 +150,7 @@ Progress is saved in each learner's browser under the course id and the lesson i
 
 #### The R course
 
-The R course is being rewritten quest by quest (base R, data-analysis beginners, invented data). It is marked `comingSoon` in `public/content/index.json`, so only admin mode opens it (its lesson files are still public on the site, so this hides the course rather than keeping it secret), and `check-lesson-ids.mjs` skips it until it is released; then run `npm run lesson-ids:update`. Its data files work like SQL's: one file per stage under `scripts/r-curriculum/data/`, built with `task()`, `mc()` and the test helpers in `data/_builders.mjs` (`near`, `prints`, `uses`, `isText`…), and permanent ids from `scripts/curriculum-ids.mjs`.
+The R course teaches base R to data-analysis beginners, with invented data. Its data files work like SQL's: one file per stage under `scripts/r-curriculum/data/`, built with `task()`, `mc()` and the test helpers in `data/_builders.mjs` (`near`, `prints`, `uses`, `isText`…), and permanent ids from `scripts/curriculum-ids.mjs`.
 
 R content is checked with webR, the same runner the app uses: run `npm install --no-save webr@0.4.2` once, then `npm run check:r`. To check it in the browser instead, start `npm run dev`, open the app, and in the browser console run:
 
