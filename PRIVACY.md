@@ -1,8 +1,8 @@
 # CodeQuest Privacy Statement
 
-Effective October 29, 2026
+Effective December 18, 2026
 
-CodeQuest is a free app for learning to code: https://ubuntu-apps.github.io/code-quest/. It has no accounts, no ads and nothing to buy, and it doesn't collect personal information from anyone, including children under 13.
+CodeQuest is a free app for learning to code: https://codequest.appfront.cc/. It has no accounts, no ads and nothing to buy, and it doesn't collect personal information from anyone, including children under 13.
 
 ## What CodeQuest stores, and where
 
@@ -28,8 +28,8 @@ To see which stages people reach and where they get stuck, CodeQuest sends anony
 
 ## Other services the app uses
 
-- The app is hosted on GitHub Pages. GitHub may log technical information such as IP addresses when the page is loaded; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
-- The code runner (Python and SQL) is downloaded from the jsDelivr content network the first time a learner runs code, and then kept on the device.
+- The app is hosted on Amazon Web Services (AWS), which receives technical information such as IP addresses when the page is loaded; see [AWS's privacy notice](https://aws.amazon.com/privacy/). An older copy at https://ubuntu-apps.github.io/code-quest/ is hosted on GitHub Pages, where GitHub may log the same kind of information; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- The code runners are downloaded when a learner first uses a course that needs one, and then kept on the device: Python and SQL from the jsDelivr content network, and R from the webR project's site (webr.r-wasm.org). JavaScript runs on the browser itself, with nothing to download.
 - "Send feedback" opens the learner's own email app with a message they can edit; we receive only what they choose to send.
 - "Report a problem" opens a page on GitHub, which needs a GitHub account and is public.
 - "Set a daily reminder" creates a calendar event only when a learner taps it: it opens Google Calendar with the event filled in, or downloads a calendar file for their own calendar app.
