@@ -1,4 +1,11 @@
 /** What C stage files import. The builders themselves are in ../builders.mjs. */
 import { CBuilders } from '../builders.mjs'
 
-export const { makeTopic, snippet, mc, qShort, code, output, task, program, prints, printsFor, printsWith, uses, avoids, matches, isTrue } = new CBuilders().exports()
+export { c } from '../builders.mjs'
+export const {
+  makeTopic, makeProject, snippet, mc, qShort, code, output, task, inMain, program, programWith, example, exampleWith,
+  gives, fails, prints, printsFor, printsWith, uses, avoids, matches, isTrue,
+} = new CBuilders().exports()
+
+/** A page of cppreference's C reference, which most stages point to. */
+export const CPPREF = (path, label) => ({ label, url: `https://en.cppreference.com/w/c/${path}`, source: 'cppreference.com' })
