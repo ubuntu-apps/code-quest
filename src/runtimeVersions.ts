@@ -11,3 +11,8 @@ export const WEBR_CDN_BASE = `https://webr.r-wasm.org/${WEBR_VERSION}/`
 /** The service worker's caches for the runtimes' files (see vite.config.ts and lib/runtimeCache.ts). */
 export const PYODIDE_CACHE = 'codequest-pyodide'
 export const WEBR_CACHE = 'codequest-webr'
+
+/** Clang for C: the compiler's files from the npm package, at the version in package.json. */
+export const CLANG_VERSION = '0.3.0'
+export const CLANG_CDN_BASE = `https://cdn.jsdelivr.net/npm/@live-codes/clang-wasm@${CLANG_VERSION}/assets/`
+export const CLANG_CACHE = 'codequest-clang'

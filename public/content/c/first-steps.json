@@ -1,0 +1,295 @@
+{
+  "sectionId": "first_steps",
+  "title": "First steps",
+  "levels": [
+    {
+      "id": "c_first_look",
+      "title": "A first look at C",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "hello",
+          "label": "Hello",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, C!\\n\");\n    return 0;\n}"
+        },
+        {
+          "id": "read_a_number",
+          "label": "Read a number",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int age = 0;\n    scanf(\"%d\", &age);\n    printf(\"Next year: %d\\n\", age + 1);\n    return 0;\n}"
+        },
+        {
+          "id": "loop_over_an_array",
+          "label": "Loop over an array",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int scores[3] = {7, 9, 4};\n    for (int i = 0; i < 3; i++) {\n        printf(\"%d\\n\", scores[i]);\n    }\n    return 0;\n}"
+        },
+        {
+          "id": "outside_the_array",
+          "label": "Outside the array",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    // Shows an error: there is no scores[3].\n    int scores[3] = {7, 9, 4};\n    for (int i = 0; i <= 3; i++) {\n        printf(\"%d\\n\", scores[i]);\n    }\n    return 0;\n}"
+        }
+      ],
+      "intro": {
+        "title": "A first look at C",
+        "bodyMarkdown": "C is one of the oldest languages still in everyday use. Operating systems, the Python interpreter and the small computers in cars and washing machines are written in it.\n\nC code is **compiled**: a program called a compiler first turns all of it into instructions for the computer, then those run. If the compiler finds a mistake, nothing runs, and you get a message with the line number.\n\n```\n#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, C!\\n\");\n    return 0;\n}\n```\n\nEvery program starts in `main`. `#include <stdio.h>` makes `printf` available, which shows text. `\\n` ends the line, and most lines of code end with a semicolon.\n\nA variable is made with its **type** first: `int` holds a whole number and `double` a decimal one. In `printf`, `%d` stands for an `int` and `%f` for a `double`; `%.2f` shows two decimals.\n\n```\n#include <stdio.h>\n\nint main(void) {\n    int apples = 4;\n    double price = 0.5;\n    printf(\"%d apples cost %.2f\\n\", apples, apples * price);\n    return 0;\n}\n```\n\n`scanf` reads what the user types. It needs `&` before the name of a number: `scanf(\"%d\", &age)`. The `&` gives `scanf` the **address** of the variable, so it can put a value there. An address kept in a variable is a **pointer**.\n\nAn **array** holds several values of one type. Its indexes start at 0, so `int scores[3]` has `scores[0]`, `scores[1]` and `scores[2]`.\n\nCodeQuest stops your program and names the line if it uses an index outside an array or a bad pointer. C on its own doesn't check this: it carries on, often with a wrong value.",
+        "sandboxCode": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, C!\\n\");\n    printf(\"%d\\n\", 6 * 7);\n    return 0;\n}",
+        "readMore": {
+          "label": "cppreference: C language",
+          "url": "https://en.cppreference.com/w/c/language",
+          "source": "cppreference.com"
+        }
+      },
+      "challenges": [
+        {
+          "id": "c_first_look-say-hello",
+          "typedOk": true,
+          "title": "Easy: Say hello",
+          "promptMarkdown": "Show exactly `Hello, world!`",
+          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    printf(\"\");\n    return 0;\n}",
+          "hint": "Put the text between the quotes. End it with `\\n`.",
+          "solution": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, world!\\n\");\n    return 0;\n}",
+          "validation": {
+            "mode": "c_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Hello, world!",
+                "assertion": "{\"prints\":[\"Hello, world!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c_first_look-minutes-in-a-trip",
+          "title": "Easy: Minutes in a trip",
+          "promptMarkdown": "A trip takes `hours` hours and `minutes` minutes. Show the whole trip in minutes, as a number on its own.",
+          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int hours = 3;\n    int minutes = 25;\n\n    return 0;\n}",
+          "hint": "An hour is 60 minutes. Use `printf(\"%d\\n\", ...)` with the calculation.",
+          "solution": "#include <stdio.h>\n\nint main(void) {\n    int hours = 3;\n    int minutes = 25;\n    printf(\"%d\\n\", hours * 60 + minutes);\n    return 0;\n}",
+          "validation": {
+            "mode": "c_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 205",
+                "assertion": "{\"prints\":[\"205\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works for another trip",
+                "assertion": "{\"again\":{\"swap\":[[\"hours = 3\",\"hours = 2\"],[\"minutes = 25\",\"minutes = 10\"]],\"prints\":[\"130\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c_first_look-read-two-numbers",
+          "title": "Medium: Read two numbers",
+          "promptMarkdown": "The program is given two whole numbers. Read them with `scanf` and show their sum. For `4 9`, show `13`.",
+          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int a = 0;\n    int b = 0;\n\n    return 0;\n}",
+          "hint": "Read both at once: `scanf(\"%d %d\", &a, &b);`",
+          "solution": "#include <stdio.h>\n\nint main(void) {\n    int a = 0;\n    int b = 0;\n    scanf(\"%d %d\", &a, &b);\n    printf(\"%d\\n\", a + b);\n    return 0;\n}",
+          "validation": {
+            "mode": "c_tests",
+            "setupCode": "4 9\n",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 13 for 4 and 9",
+                "assertion": "{\"prints\":[\"13\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works for other numbers",
+                "assertion": "{\"again\":{\"input\":\"20 -5\\n\",\"prints\":[\"15\"]}}"
+              },
+              {
+                "id": "t3",
+                "label": "Uses scanf",
+                "assertion": "{\"uses\":\"scanf\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c_first_look-a-function-of-your-own",
+          "title": "Medium: A function of your own",
+          "promptMarkdown": "Write a function `larger` that takes two `int` values and returns the larger one. `main` already calls it.",
+          "starterCode": "#include <stdio.h>\n\n// Write larger here\n\nint main(void) {\n    printf(\"%d\\n\", larger(3, 8));\n    return 0;\n}",
+          "hint": "Start with `int larger(int a, int b) {` and use `if` with `return`.",
+          "solution": "#include <stdio.h>\n\nint larger(int a, int b) {\n    if (a > b) {\n        return a;\n    }\n    return b;\n}\n\nint main(void) {\n    printf(\"%d\\n\", larger(3, 8));\n    return 0;\n}",
+          "validation": {
+            "mode": "c_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 8",
+                "assertion": "{\"prints\":[\"8\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "larger(10, 2) is 10",
+                "assertion": "{\"expr\":\"larger(10, 2) == 10\"}"
+              },
+              {
+                "id": "t3",
+                "label": "larger(-4, -9) is -4",
+                "assertion": "{\"expr\":\"larger(-4, -9) == -4\"}"
+              },
+              {
+                "id": "t4",
+                "label": "larger(5, 5) is 5",
+                "assertion": "{\"expr\":\"larger(5, 5) == 5\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c_first_look-add-up-an-array",
+          "title": "Hard: Add up an array",
+          "promptMarkdown": "Use a loop to add up the four values in `steps`, then show the total.",
+          "starterCode": "#include <stdio.h>\n\nint main(void) {\n    int steps[4] = {1200, 800, 3000, 500};\n    int total = 0;\n\n    return 0;\n}",
+          "hint": "Loop `i` from 0 while `i < 4`, adding `steps[i]` to `total` each time.",
+          "solution": "#include <stdio.h>\n\nint main(void) {\n    int steps[4] = {1200, 800, 3000, 500};\n    int total = 0;\n    for (int i = 0; i < 4; i++) {\n        total += steps[i];\n    }\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+          "validation": {
+            "mode": "c_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 5500",
+                "assertion": "{\"prints\":[\"5500\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works for other values",
+                "assertion": "{\"again\":{\"swap\":[[\"1200, 800, 3000, 500\",\"1, 2, 3, 4\"]],\"prints\":[\"10\"]}}"
+              },
+              {
+                "id": "t3",
+                "label": "Doesn't type in the total",
+                "assertion": "{\"avoids\":\"5500\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c_first_look-swap-with-pointers",
+          "title": "Expert: Swap with pointers",
+          "promptMarkdown": "Write a function `swap` that takes the addresses of two `int` variables and swaps their values. It returns nothing (`void`).",
+          "starterCode": "#include <stdio.h>\n\n// Write swap here\n\nint main(void) {\n    int left = 1;\n    int right = 2;\n    swap(&left, &right);\n    printf(\"%d %d\\n\", left, right);\n    return 0;\n}",
+          "hint": "The parameters are pointers: `void swap(int *a, int *b)`. Keep `*a` in another variable before you change it.",
+          "solution": "#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int kept = *a;\n    *a = *b;\n    *b = kept;\n}\n\nint main(void) {\n    int left = 1;\n    int right = 2;\n    swap(&left, &right);\n    printf(\"%d %d\\n\", left, right);\n    return 0;\n}",
+          "validation": {
+            "mode": "c_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 2 1",
+                "assertion": "{\"prints\":[\"2 1\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Swaps other values too",
+                "assertion": "{\"expr\":\"({ int x = 40, y = -7; swap(&x, &y); x == -7 && y == 40; })\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 70,
+        "questions": [
+          {
+            "id": "c_first_look-q-xq3z0",
+            "type": "mcq",
+            "prompt": "Where does a C program start?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "In `stdio.h`"
+              },
+              {
+                "id": "b",
+                "label": "At the first line of the file"
+              },
+              {
+                "id": "c",
+                "label": "In `main`"
+              },
+              {
+                "id": "d",
+                "label": "In `printf`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Every C program starts in the function called `main`."
+          },
+          {
+            "id": "c_first_look-q-161jdxk",
+            "type": "mcq",
+            "prompt": "What does `printf(\"%d\\n\", 7 / 2);` show?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "An error"
+              },
+              {
+                "id": "b",
+                "label": "`3`"
+              },
+              {
+                "id": "c",
+                "label": "`3.5`"
+              },
+              {
+                "id": "d",
+                "label": "`4`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Dividing two whole numbers gives a whole number in C: the part after the point is dropped."
+          },
+          {
+            "id": "c_first_look-q-xw9hgh",
+            "type": "mcq",
+            "prompt": "What does `&age` give?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The value of `age`"
+              },
+              {
+                "id": "b",
+                "label": "A copy of `age`"
+              },
+              {
+                "id": "c",
+                "label": "The address of `age`"
+              },
+              {
+                "id": "d",
+                "label": "The type of `age`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "`&` gives the address of a variable, which is why `scanf` needs it."
+          },
+          {
+            "id": "c_first_look-q-wljqhn",
+            "type": "shortText",
+            "prompt": "An array is made with `int days[7];`. What is its last index?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "6"
+            },
+            "explanation": "Indexes start at 0, so seven values have the indexes 0 to 6."
+          }
+        ]
+      }
+    }
+  ]
+}
