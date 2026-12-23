@@ -4,6 +4,7 @@
  */
 import { executeBrowserClangArtifact } from '@wasm-idle/llvm-core/clang'
 import type { CFailure, Executed } from './cHarness.ts'
+import { lineFinder, placesInStack } from './cDebugLines.ts'
 
 /** A loop that prints without end would otherwise fill the memory before the time limit. */
 const MAX_OUTPUT_BYTES = 200_000
@@ -16,6 +17,23 @@ export async function executeProgram(
   let reported: CFailure | null = null
   let testPassed: boolean | undefined
   let sent = false
+  const find = lineFinder(bytes)
+  // The innermost call that is in the learner's own code, after the `skip` lines of ours.
+  const learnerLine = (skip: number): number => {
+    // Chrome shows only 10 calls otherwise, and tools may put their own version of the trace there.
+    const errors = Error as unknown as { stackTraceLimit?: number; prepareStackTrace?: unknown }
+    const { stackTraceLimit, prepareStackTrace } = errors
+    errors.stackTraceLimit = 40
+    errors.prepareStackTrace = undefined
+    const stack = new Error().stack ?? ''
+    errors.stackTraceLimit = stackTraceLimit
+    errors.prepareStackTrace = prepareStackTrace
+    for (const place of placesInStack(stack)) {
+      const at = find(place)
+      if (at?.file === 'main.c' && at.line > skip) return at.line - skip
+    }
+    return 0
+  }
   const write = (chunk: string) => {
     output += chunk
     onOutput?.(output)
@@ -36,11 +54,14 @@ export async function executeProgram(
         stderr: write,
         extraImports: ({ instance }) => ({
           codequest: {
-            fail: (at: number, line: number) => {
+            line: learnerLine,
+            fail: (at: number, known: number, other: number, skip: number) => {
               const memory = new Uint8Array((instance.current!.exports.memory as WebAssembly.Memory).buffer)
               let end = at
               while (memory[end]) end++
-              reported = { kind: new TextDecoder().decode(memory.slice(at, end)), line }
+              const kind = new TextDecoder().decode(memory.slice(at, end))
+              const line = known || (kind === 'leak' ? 0 : learnerLine(skip))
+              reported = { kind, ...(line ? { line } : {}), ...(other ? { other } : {}) }
             },
             result: (passed: number) => {
               testPassed = passed !== 0
@@ -61,6 +82,7 @@ function failureOf(error: unknown): CFailure {
   // Chrome and Firefox and Safari word it differently, but all throw a RangeError or say "recursion"/"stack".
   if (error instanceof RangeError || /call stack|recursion/i.test(message)) return { kind: 'stack', message }
   if (/divide by zero|division by zero/i.test(message)) return { kind: 'divide', message }
-  if (/out of bounds/i.test(message)) return { kind: 'pointer', message }
+  // Bad pointers are reported by the checks, so this is the memory for calls running out.
+  if (/out of bounds/i.test(message)) return { kind: 'stack', message }
   return { kind: 'trap', message }
 }

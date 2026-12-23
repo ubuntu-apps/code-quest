@@ -13,6 +13,51 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
     detail: 'The program used an index the array doesn\'t have.',
     tip: 'Indexes start at 0, so an array of 3 has 0, 1 and 2. In a loop, use `i < size`, not `i <= size`.',
   },
+  heap: {
+    title: 'Outside your memory',
+    detail: 'The program used a place before or after the memory it got from `malloc`.',
+    tip: 'Count the bytes: 5 numbers need `5 * sizeof(int)`, and they have the indexes 0 to 4. A text needs `strlen(text) + 1`, for the `\'\\0\'` at the end.',
+  },
+  freed: {
+    title: 'Used after free',
+    detail: 'The program used memory that it had already given back with `free`.',
+    tip: 'Do everything you need with the memory first, and call `free` last. After `realloc`, only the new address is good.',
+  },
+  'double-free': {
+    title: 'Freed twice',
+    detail: 'The program called `free` for memory that it had already given back.',
+    tip: 'Every `malloc` needs exactly one `free`. Setting the pointer to `NULL` after `free` helps: `free(NULL)` does nothing.',
+  },
+  'bad-free': {
+    title: 'This can\'t be freed',
+    detail: 'The program called `free` with an address that didn\'t come from `malloc`.',
+    tip: 'Only free what `malloc`, `calloc`, `realloc` or `strdup` gave you, with exactly the address they gave you. Normal variables and arrays go away by themselves.',
+  },
+  leak: {
+    title: 'Memory never freed',
+    detail: 'The program ended, but the memory from this line was never given back.',
+    tip: 'Call `free` when you no longer need it. For a list, free every part, and check the ways out of a function too, such as an early `return`.',
+  },
+  empty: {
+    title: 'Nothing stored there yet',
+    detail: 'The program read memory from `malloc` before anything was put into it.',
+    tip: '`malloc` gives you memory with leftovers in it. Store a value first, or use `calloc`, which fills it with zeros.',
+  },
+  gone: {
+    title: 'The variable is gone',
+    detail: 'The program used the address of a variable that no longer exists.',
+    tip: 'A variable disappears at the end of its function or its `{ }`. For something that should stay, use memory from `malloc`, or let the caller pass in a place for it.',
+  },
+  literal: {
+    title: 'This text can\'t change',
+    detail: 'The program tried to write into a fixed text in double quotes.',
+    tip: 'Make an array instead of a pointer: `char word[] = "hello";`. It holds a copy of its own, which you can change.',
+  },
+  overlap: {
+    title: 'Copying onto itself',
+    detail: 'The two places overlap, so the copy would overwrite what it still has to read.',
+    tip: 'Copy into another array first, or use `memmove`, which can deal with this.',
+  },
   room: {
     title: 'The text doesn\'t fit',
     detail: 'The text is longer than the array it should go into.',
@@ -37,6 +82,7 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
 
 /** The compiler's usual messages, with what to look for. The first that fits is used. */
 const COMPILE_TIPS: [RegExp, string, string][] = [
+  [/ignoring return value of function declared with 'warn_unused_result'/, 'The address is lost', 'Store what the function gives you in a pointer: `int *p = malloc(4);`. Otherwise you can never use or free that memory.'],
   [/no main function/, 'No main function', 'Every C program starts in `main`. Put your code inside `int main(void) { … }`.'],
   [/array index .* (?:past the end|before the beginning)/, 'Outside the array', 'Indexes start at 0, so an array of 3 has 0, 1 and 2. In a loop, use `i < size`, not `i <= size`.'],
   [/array type 'char\[\d+\]' is not assignable/, 'Text can\'t be copied with =', 'Use `strcpy(copy, text);` from `<string.h>`. For a single character, name its place: `text[0] = \'A\';`.'],
@@ -111,7 +157,10 @@ export function explainCError(error: CError): FriendlyCodeError {
   const at = { ...(error.line ? { line: error.line } : {}) }
   if (error.stage === 'run') {
     const { title, detail, tip } = RUN_ERRORS[error.kind] ?? RUN_ERRORS.trap!
-    return { title, detail: error.line ? `Line ${error.line}: ${detail}` : detail, tip, ...at, errorType: 'RuntimeError' }
+    let more = ''
+    if (error.other && error.kind === 'leak') more = error.other > 1 ? ` ${error.other} pieces of memory were left over.` : ''
+    else if (error.other) more = ` It was freed on line ${error.other}.`
+    return { title, detail: `${error.line ? `Line ${error.line}: ` : ''}${detail}${more}`, tip, ...at, errorType: 'RuntimeError' }
   }
   const [, title, tip] = COMPILE_TIPS.find(([pattern]) => pattern.test(error.message)) ?? [
     null,

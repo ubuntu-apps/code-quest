@@ -237,7 +237,7 @@ printf("%d\n", total(n + 2, 3));`)),
       'Write `n + 2` or `&n[2]`.', fnFails('incompatible integer to pointer', total, c`int n[5] = {1, 2, 3, 4, 5};
 printf("%d\n", total(n[2], 3));`)),
     mc('What happens with `int n[3] = {1, 2, 3}; int *p = n; printf("%d\\n", *(p + 5));`?', ['It goes outside the array', 'It shows 0', 'It shows 3', 'The array grows'], 0,
-      'CodeQuest stops the program here.', fails('pointer', c`int n[3] = {1, 2, 3};
+      'CodeQuest stops the program here.', fails('index', c`int n[3] = {1, 2, 3};
 int *p = n;
 printf("%d\n", *(p + 5));`)),
     qShort('`int *p = &n[2]; int *q = &n[9];` How many places is `q - p`?', '7', 'From index 2 to index 9.', gives('7', c`int n[10] = {0};

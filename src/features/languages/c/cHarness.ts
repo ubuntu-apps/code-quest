@@ -1,19 +1,21 @@
 /**
  * Runs learners' C and checks it: the part shared by the app (CRuntime.ts, with Web Workers)
  * and the content checker (scripts/content-check/ClangEngine.mjs, in Node), so a check runs
- * the same way everywhere. No imports apart from types, so Node can load this file directly.
+ * the same way everywhere. Imports name their file in full, so Node can load this file directly.
  *
  * C is compiled by Clang (compiled to WebAssembly), then the program runs. Two things make it
  * kinder than a plain C compiler:
  * - Clang's undefined-behaviour checks are on. A bad pointer, an index outside an array, an
  *   int overflow or a division by zero stops the program and says on which line, where C would
- *   quietly carry on with a wrong value. `CHECKS` receives those reports.
+ *   quietly carry on with a wrong value.
+ * - Every use of memory is checked, also of memory from `malloc`: see cMemory.ts.
  * - Warnings that are nearly always bugs (`printf("%d", 2.5)`, a missing `return`, a variable
  *   used before it has a value, `if (x = 5)`, `if (x);`) are errors.
  *
  * A challenge's test is one JSON object, written by scripts/c-curriculum/builders.mjs (CTest).
  */
 import type { RuntimeAssertionTest } from '../../curriculum/content/types.ts'
+import { MEMORY_ARGS, MEMORY_DECLARATIONS, MEMORY_MACROS, memorySettings, REPLACED_FUNCTIONS } from './cMemory.ts'
 
 /** What a challenge's test checks. Lines are compared without spaces at their ends. */
 export type CTest =
@@ -31,6 +33,8 @@ export type CTest =
 
 export interface CompileOptions {
   args: string[]
+  /** Link the library of memory checks (cMemory.ts), which `args` make the code call. */
+  checked?: boolean
 }
 
 export interface Compiled {
@@ -45,6 +49,8 @@ export interface CFailure {
   /** One of CHECKS' kinds, or `trap`, `stack`, `output`. */
   kind: string
   line?: number
+  /** `freed`, `double-free`: the line of the `free`. `leak`: how many blocks are left. */
+  other?: number
   message?: string
 }
 
@@ -83,53 +89,20 @@ export interface CResult {
 const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses', 'sizeof-array-argument', 'sizeof-pointer-div', 'tautological-compare', 'array-compare', 'excess-initializers', 'string-compare', 'multichar', 'fortify-source', 'unterminated-string-initialization', 'return-stack-address', 'unused-value', 'pointer-integer-compare']
 const LANGUAGE_ARGS = ['-std=gnu17', ...BUG_WARNINGS.flatMap((w) => [`-W${w}`, `-Werror=${w}`]), '-Wno-logical-op-parentheses']
 const SANITIZERS = 'null,alignment,object-size,array-bounds,signed-integer-overflow,integer-divide-by-zero,shift-base,shift-exponent,pointer-overflow,vla-bound'
-const PROGRAM_ARGS = [...LANGUAGE_ARGS, '-O1', `-fsanitize=${SANITIZERS}`]
+const PROGRAM_ARGS = [...LANGUAGE_ARGS, '-O0', `-fsanitize=${SANITIZERS}`, ...MEMORY_ARGS]
 
-/**
- * What Clang calls when a check fails, added after the learner's code. Each handler gets the
- * place in the source, passes it to the page (`codequest.fail`) and stops the program. The
- * names under `__asm__` keep it free of any header the learner may or may not have included.
- */
-const CHECKS = `
-#line 1 "codequest.c"
-typedef struct { const char *file; unsigned line, column; } __cq_place;
-extern int __cq_fflush(void *) __asm__("fflush");
-__attribute__((import_module("codequest"), import_name("fail"))) extern void __cq_report(const char *, unsigned);
-_Noreturn static void __cq_fail(const char *kind, __cq_place *at) { __cq_fflush(0); __cq_report(kind, at->line - __CQ_LINES); __builtin_trap(); }
-#define __CQ_ONE(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a) { __cq_fail(kind, at); }
-#define __CQ_TWO(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a, unsigned long b) { __cq_fail(kind, at); }
-__CQ_ONE(type_mismatch_v1, "pointer")
-__CQ_TWO(pointer_overflow, "pointer")
-__CQ_ONE(out_of_bounds, "index")
-__CQ_ONE(vla_bound_not_positive, "size")
-__CQ_TWO(add_overflow, "overflow")
-__CQ_TWO(sub_overflow, "overflow")
-__CQ_TWO(mul_overflow, "overflow")
-__CQ_ONE(negate_overflow, "overflow")
-__CQ_TWO(divrem_overflow, "divide")
-__CQ_TWO(shift_out_of_bounds, "shift")
-__attribute__((unused)) static void __cq_fits(unsigned long needed, unsigned long room, unsigned line) { if (needed > room) __cq_fail("room", &(__cq_place){0, line, 0}); }
-`
-
-/**
- * Clang doesn't check the library's own functions, so a text copied into an array that is too
- * small would go unnoticed. These lines go before the learner's code and check the room first,
- * wherever the compiler knows the array. Only headers the code itself includes are used, so a
- * forgotten one is still an error. `__CQ_LINES` is how many lines come before the learner's: the
- * checks take them off again (after a `#line`, Clang no longer sees `if (x);` as a mistake).
- */
-const ROOM_CHECKS: [RegExp, string][] = [
-  [/#\s*include\s*<stdio\.h>/, `#include <stdio.h>
-#define fgets(t, n, from) (__cq_fits(n, __builtin_object_size(t, 1), __LINE__), fgets(t, n, from))`],
-  [/#\s*include\s*<string\.h>/, `#include <string.h>
-#define strcpy(t, s) (__cq_fits(__builtin_strlen(s) + 1, __builtin_object_size(t, 1), __LINE__), strcpy(t, s))
-#define strcat(t, s) (__cq_fits(__builtin_strlen(t) + __builtin_strlen(s) + 1, __builtin_object_size(t, 1), __LINE__), strcat(t, s))`],
-]
-
-function withRoomChecks(code: string): string {
-  const wanted = ROOM_CHECKS.flatMap(([header, lines]) => (header.test(code) ? [lines] : []))
-  const before = ['static void __cq_fits(unsigned long, unsigned long, unsigned);', ...wanted].join('\n').split('\n')
-  return [`#define __CQ_LINES ${before.length + 1}`, ...before, code].join('\n')
+/** The learner's code with what the memory checks need around it (cMemory.ts), then the tests. The
+ * checks take the lines before it off again (after a `#line`, Clang no longer sees `if (x);` as a mistake).
+ * Only headers the code itself includes are used, so a forgotten one is still an error. */
+function withChecks(code: string, macros: boolean, tests: string): string {
+  const source = withoutComments(code)
+  const wanted = macros ? MEMORY_MACROS.flatMap(([header, lines]) => (header.test(code) ? [lines] : [])) : []
+  // A function of the learner's own with the name of a library function gets another name.
+  const own = REPLACED_FUNCTIONS.filter((name) => new RegExp(`\\b${name}\\s*\\([^;{}()]*\\)\\s*\\{`).test(source))
+  const before = [MEMORY_DECLARATIONS, ...wanted, ...own.flatMap((name) => [`#undef ${name}`, `#define ${name} own_${name}`])].join('\n').split('\n')
+  // Setting a bit field reads its neighbours, which may have no value yet.
+  const hasBitFields = /\w\s*:\s*\d+\s*[;,]/.test(source)
+  return [...before, code, '#line 1 "codequest.c"', memorySettings(before.length, macros, !hasBitFields), tests].join('\n')
 }
 
 /**
@@ -140,16 +113,21 @@ function testCode(expressions: string[]): string {
   if (expressions.length === 0) return ''
   return `
 #include <string.h>
+#include <stdlib.h>
+extern void __cq_from_here(void);
+extern void __cq_check_leaks(void);
 extern char *__cq_getenv(const char *) __asm__("getenv");
 _Noreturn extern void __cq_exit(int) __asm__("_Exit");
 __attribute__((import_module("codequest"), import_name("result"))) extern void __cq_result(int);
 __attribute__((constructor)) static void __cq_tests(void) {
   const char *test = __cq_getenv("CQ_TEST");
+  __cq_from_here(); /* The library made some memory for getenv. */
   if (!test) return;
   int passed = 0;
   switch (*test - '0') {
 ${expressions.map((e, i) => `    case ${i}: passed = !!(${e}); break;`).join('\n')}
   }
+  __cq_check_leaks();
   __cq_result(passed);
   __cq_exit(0);
 }
@@ -171,7 +149,8 @@ export function firstError(messages: string[]): { message: string; line?: number
 type Built = { program: Uint8Array; testsMissing: boolean } | { error: CError }
 
 async function build(host: CHost, code: string, expressions: string[] = []): Promise<Built> {
-  const full = await host.compile(`${withRoomChecks(code)}\n${CHECKS}${testCode(expressions)}`, { args: PROGRAM_ARGS })
+  const compileChecked = (macros: boolean) => host.compile(withChecks(code, macros, testCode(expressions)), { args: PROGRAM_ARGS, checked: true })
+  const full = await compileChecked(true)
   if (full.program) return { program: full.program, testsMissing: false }
   // Something is wrong. Compile the learner's code on its own, so the message is about their
   // code (a missing bracket at the end would otherwise be reported in ours).
@@ -185,7 +164,11 @@ async function build(host: CHost, code: string, expressions: string[] = []): Pro
     const plain = await build(host, code)
     return 'error' in plain ? plain : { ...plain, testsMissing: true }
   }
-  return { program: own.program, testsMissing: false }
+  // Our lines before the code don't suit it. Without them, only a few messages are less exact.
+  const checked = await compileChecked(false)
+  if (checked.program) return { program: checked.program, testsMissing: false }
+  const message = firstError(checked.messages)?.message ?? 'The code could not be checked.'
+  return { error: { stage: 'compile', message } }
 }
 
 // ---- Running ----
@@ -268,7 +251,7 @@ export async function checkC(host: CHost, code: string, input: string, tests: Ru
       result = { passed: false, detail: 'The check couldn\'t use your code. Is the function there, with the name and parameters the challenge asks for?' }
     } else {
       const run = await host.execute(program, { input: '', test: expression++ })
-      result = { passed: run.testPassed === true, ...(run.failure ? { detail: 'Your function stopped with an error here.' } : {}) }
+      result = { passed: run.testPassed === true, ...(run.failure ? { detail: run.failure.kind === 'leak' ? 'Memory from `malloc` was left over here: something is never freed.' : 'Your function stopped with an error here.' } : {}) }
     }
     results.push({ id, label, ...result })
   }

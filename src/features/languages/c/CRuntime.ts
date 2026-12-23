@@ -5,7 +5,7 @@ import type { ChallengeCheckResult, CodeRunResult, FriendlyCodeError } from '../
 import { CodeRuntime, type RuntimeRunOptions, type RunWording } from '../runtime/CodeRuntime'
 import type { CompilerReply, CompilerRequest } from './cCompilerWorker'
 import { explainCError } from './cErrors'
-import { checkC, runC, type CHost, type Compiled, type CResult, type Executed } from './cHarness'
+import { checkC, runC, type CHost, type Compiled, type CompileOptions, type CResult, type Executed } from './cHarness'
 import type { ProgramJob, ProgramMessage } from './cProgramWorker'
 
 type Status = 'loading' | 'running'
@@ -61,7 +61,7 @@ export class CRuntime extends CodeRuntime {
       await this.load(signal)
       onStatus?.('running')
       return await work({
-        compile: (source, { args }) => this.compile(source, args, signal),
+        compile: (source, options) => this.compile(source, options, signal),
         // Only the program's own run shows its output as it goes, not the tests' reruns.
         execute: (() => {
           let first = true
@@ -86,8 +86,8 @@ export class CRuntime extends CodeRuntime {
 
   // ---- The compiler ----
 
-  private async compile(source: string, args: string[], signal?: AbortSignal): Promise<Compiled> {
-    const reply = await this.ask({ source, args }, signal)
+  private async compile(source: string, options: CompileOptions, signal?: AbortSignal): Promise<Compiled> {
+    const reply = await this.ask({ program: { source, options } }, signal)
     if (reply.type !== 'compiled') throw new Interrupted('died')
     return reply.compiled
   }

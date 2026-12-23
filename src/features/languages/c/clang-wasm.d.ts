@@ -2,8 +2,11 @@
 declare module '@live-codes/clang-wasm/toolchain' {
   export interface ClangToolchain {
     runtime: {
-      compileArtifact(code: string, options: { language: 'C' | 'CPP'; fileName: string; compileArgs: string[] }): Promise<{ bytes: Uint8Array }>
+      compile(options: { input: string; code: string; obj: string; language: 'C'; compileArgs: string[] }): Promise<unknown>
+      link(objects: string[], program: string, debug: 'none', language: 'C'): Promise<unknown>
+      memfs: { getFileContents(path: string): Uint8Array }
     }
+    addFile(path: string, contents: string): void
     captureCompilerOutput<T>(work: () => Promise<T>): Promise<{ result?: T; raw: string; error: unknown }>
     lock<T>(work: () => Promise<T>): Promise<T>
   }

@@ -19,7 +19,20 @@ export class ClangEngine {
   }
 
   async start() {
-    this.idle = Array.from({ length: this.size }, () => new Worker(THREAD))
+    this.idle = await Promise.all(Array.from({ length: this.size }, () => this.ready()))
+  }
+
+  /** A new compiler that has compiled one program, so loading it doesn't count as a program's time. */
+  ready() {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker(THREAD)
+      worker.once('error', reject)
+      worker.once('message', () => {
+        worker.off('error', reject)
+        resolve(worker)
+      })
+      worker.postMessage({ code: 'int main(void) { return 0; }', input: '' })
+    })
   }
 
   async stop() {
@@ -49,10 +62,12 @@ export class ClangEngine {
     const end = (result, reuse) => {
       clearTimeout(timer)
       worker.off('message', done).off('error', broke)
-      if (!reuse) void worker.terminate()
-      this.idle.push(reuse ? worker : new Worker(THREAD))
       resolve(result)
-      this.next()
+      if (!reuse) void worker.terminate()
+      void (reuse ? Promise.resolve(worker) : this.ready()).then((next) => {
+        this.idle.push(next)
+        this.next()
+      })
     }
     const failed = (kind) => end({ output: '', error: { stage: 'run', kind } }, false)
     const timer = setTimeout(() => failed('timeout'), this.timeoutMs)

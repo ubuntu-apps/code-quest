@@ -257,7 +257,7 @@ printf("%d %d\n", *p, n[0]);`)),
     mc('`int n[5];` Which address is just behind the last value?', ['n + 5', 'n + 4', 'n + 6', 'n - 1'], 0,
       'The last value itself is at `n + 4`.'),
     mc('What may you do with that address?', ['Compare with it', 'Read the value there', 'Write a value there', 'Nothing at all'], 0,
-      'A loop uses it to know when to stop.', fails('pointer', c`int n[5] = {0};
+      'A loop uses it to know when to stop.', fails('index', c`int n[5] = {0};
 int *p = n + 5;
 printf("%d\n", *p);`)),
     mc('What does this show?\n\n```\nint n[5] = {1, 2, 3, 4, 5};\nfor (int *p = n; p < n + 5; p += 2) {\n    printf("%d ", *p);\n}\n```', ['1 3 5', '1 2 3', '2 4', '1 3'], 0,
