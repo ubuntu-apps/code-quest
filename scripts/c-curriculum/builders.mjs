@@ -83,22 +83,71 @@ export class CBuilders extends CourseBuilders {
    * - `tests` are more [label, assertion] pairs, and `headers` more headers than stdio.h.
    */
   inMain(difficulty, title, { given = '', add = '', starter, answer, headers = [], shows, again, tests = [], ...spec }) {
-    const lines = shows.split('\n')
     return this.task(difficulty, title, {
       ...spec,
       starter: this.programWith(headers, starter ?? (given ? `${given}\n` : '')),
       solution: this.programWith(headers, answer ?? (given ? `${given}\n${add}` : add)),
-      tests: [
-        [lines.length === 1 ? `Shows ${shows}` : 'Shows the right lines', this.prints(...lines)],
-        ...[again ?? []].flat().map(({ swap, input, shows: expected }, i) => {
-          const other = i === 0 ? 'other' : i === 1 ? 'more' : 'even more'
-          return swap
-            ? [`Works with ${other} values`, this.printsWith(swap, ...linesOf(expected))]
-            : [`Works for ${other} input`, this.printsFor(input, ...linesOf(expected))]
-        }),
-        ...tests,
-      ],
+      tests: [...this._showsTests(shows, again), ...tests],
     })
+  }
+
+  // ---- Programs with the learner's own functions ----
+
+  /** A program with functions above `main`: `fnProgram('int twice(int n) {…}', 'printf(…);')`. */
+  fnProgram(above, main, headers = []) {
+    return this.programWith(headers, main).replace('\n\nint main', () => `\n\n${above}\n\nint main`)
+  }
+
+  fnExample(above, main, headers) {
+    return this.code(this.fnProgram(above, main, headers))
+  }
+
+  /** Like `gives` and `fails`, with functions above `main`. */
+  fnGives(output, above, main, headers) {
+    return { code: this.fnProgram(above, main, headers), output }
+  }
+
+  fnFails(error, above, main, headers) {
+    return { code: this.fnProgram(above, main, headers), error }
+  }
+
+  /**
+   * A challenge to write a function. The starter has `above` (functions that are already there), a
+   * place for the new one, and `main`, which calls it; the solution puts `write` in that place. For
+   * code to repair or change, give `starter` and `answer` (whole programs) instead.
+   * - `calls` are [call, result] pairs that must be true, such as `['add(2, 3)', 5]`. A result is a
+   *   number (within 0.0001), true, false, or C code as text, such as `"'A'"`.
+   * - `shows`, `again` and `tests` are as in `inMain`. A function that only prints has no calls to
+   *   check, so swap the values in `main` with `again`.
+   */
+  fnTask(difficulty, title, { above = '', write = '', main = '', starter, answer, headers = [], shows, calls = [], again, tests = [], ...spec }) {
+    const file = (own) => this.fnProgram(above ? `${above}\n\n${own}` : own, main, headers)
+    return this.task(difficulty, title, {
+      ...spec,
+      starter: starter ?? file('// Write your function here'),
+      solution: answer ?? file(write),
+      tests: [...this._showsTests(shows, again), ...calls.map((call) => this._callTest(...call)), ...tests],
+    })
+  }
+
+  _callTest(call, result) {
+    if (typeof result === 'boolean') return [`${call} is ${result}`, this.isTrue(result ? call : `!(${call})`)]
+    if (typeof result === 'number') return [`${call} gives ${result}`, this.isTrue(`__builtin_fabs((double)(${call}) - (${result})) < 0.0001`)]
+    return [`${call} gives ${result}`, this.isTrue(`(${call}) == ${result}`)]
+  }
+
+  /** The tests for what a program prints, with its own values and with others. */
+  _showsTests(shows, again) {
+    const lines = shows.split('\n')
+    return [
+      [lines.length === 1 ? `Shows ${shows}` : 'Shows the right lines', this.prints(...lines)],
+      ...[again ?? []].flat().map(({ swap, input, shows: expected }, i) => {
+        const other = i === 0 ? 'other' : i === 1 ? 'more' : 'even more'
+        return swap
+          ? [`Works with ${other} values`, this.printsWith(swap, ...linesOf(expected))]
+          : [`Works for ${other} input`, this.printsFor(input, ...linesOf(expected))]
+      }),
+    ]
   }
 
   // ---- Test helpers ----

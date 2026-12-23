@@ -45,6 +45,10 @@ describe('C errors', () => {
     expect(explainCError({ stage: 'compile', message: 'using the result of an assignment as a condition without parentheses' }).title).toBe('= instead of ==')
   })
 
+  it('explains a call with the wrong number of values', () => {
+    expect(explainCError({ stage: 'compile', message: 'too few arguments to function call, expected 2, have 1' }).title).toBe('Wrong number of values')
+  })
+
   it('explains an index outside an array, with its line', () => {
     expect(explainCError({ stage: 'run', kind: 'index', line: 5 })).toMatchObject({ title: 'Outside the array', line: 5 })
   })
