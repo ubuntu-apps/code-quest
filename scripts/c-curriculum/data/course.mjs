@@ -8,6 +8,7 @@ import { textTopics } from './text.mjs'
 import { decisionsLoopsTopics } from './decisions-loops.mjs'
 import { firstStepsTopics } from './first-steps.mjs'
 import { functionsTopics } from './functions.mjs'
+import { projectsTopics } from './projects.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
@@ -19,4 +20,5 @@ export const COURSE = [
   { sectionId: 'structs', title: 'Structs', filename: 'structs.json', topics: structsTopics },
   { sectionId: 'memory', title: 'Memory', filename: 'memory.json', topics: memoryTopics },
   { sectionId: 'bigger_programs', title: 'Bigger programs', filename: 'bigger_programs.json', topics: biggerTopics },
+  { sectionId: 'projects', title: 'Capstone projects', filename: 'projects.json', topics: projectsTopics },
 ]
