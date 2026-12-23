@@ -41,6 +41,10 @@ describe('C errors', () => {
     expect(firstError(['main.c:4:9: error: format specifies type \'int\' [-Werror,-Wformat]'])!.message).toBe("format specifies type 'int'")
   })
 
+  it('explains = in a condition', () => {
+    expect(explainCError({ stage: 'compile', message: 'using the result of an assignment as a condition without parentheses' }).title).toBe('= instead of ==')
+  })
+
   it('explains an index outside an array, with its line', () => {
     expect(explainCError({ stage: 'run', kind: 'index', line: 5 })).toMatchObject({ title: 'Outside the array', line: 5 })
   })

@@ -1,4 +1,8 @@
 /** The C course, quest by quest. Hidden (`comingSoon` in public/content/index.json) until it is finished. */
+import { decisionsLoopsTopics } from './decisions-loops.mjs'
 import { firstStepsTopics } from './first-steps.mjs'
 
-export const COURSE = [{ sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics }]
+export const COURSE = [
+  { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
+  { sectionId: 'decisions_loops', title: 'Decisions and loops', filename: 'decisions_loops.json', topics: decisionsLoopsTopics },
+]

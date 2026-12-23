@@ -13,6 +13,9 @@ import { CourseBuilders } from '../course-kit/CourseBuilders.mjs'
 /** C code exactly as typed: c`printf("Hi\n");`. */
 export const c = String.raw
 
+/** Expected output as lines; an empty text is no output at all. */
+const linesOf = (text) => (text ? text.split('\n') : [])
+
 export class CBuilders extends CourseBuilders {
   /**
    * A C challenge. `tests` are [label, assertion] pairs, made with the helpers below. `input` is
@@ -75,7 +78,8 @@ export class CBuilders extends CourseBuilders {
    * - `given` is in the starter code, and `add` is what the solution adds after it. For code to
    *   repair or change, give `starter` and `answer` (all the lines of `main`) instead.
    * - `shows` is what the program must print; `again` tries it with other values, so an answer
-   *   typed in fails: `{ swap: [[from, to]], shows }`, or `{ input, shows }` for other input.
+   *   typed in fails: `{ swap: [[from, to]], shows }`, or `{ input, shows }` for other input. Give
+   *   an array of these to try every branch.
    * - `tests` are more [label, assertion] pairs, and `headers` more headers than stdio.h.
    */
   inMain(difficulty, title, { given = '', add = '', starter, answer, headers = [], shows, again, tests = [], ...spec }) {
@@ -86,8 +90,12 @@ export class CBuilders extends CourseBuilders {
       solution: this.programWith(headers, answer ?? (given ? `${given}\n${add}` : add)),
       tests: [
         [lines.length === 1 ? `Shows ${shows}` : 'Shows the right lines', this.prints(...lines)],
-        ...(again?.swap ? [['Works with other values', this.printsWith(again.swap, ...again.shows.split('\n'))]] : []),
-        ...(again?.input ? [['Works for other input', this.printsFor(again.input, ...again.shows.split('\n'))]] : []),
+        ...[again ?? []].flat().map(({ swap, input, shows: expected }, i) => {
+          const other = i === 0 ? 'other' : i === 1 ? 'more' : 'even more'
+          return swap
+            ? [`Works with ${other} values`, this.printsWith(swap, ...linesOf(expected))]
+            : [`Works for ${other} input`, this.printsFor(input, ...linesOf(expected))]
+        }),
         ...tests,
       ],
     })

@@ -9,7 +9,7 @@
  *   int overflow or a division by zero stops the program and says on which line, where C would
  *   quietly carry on with a wrong value. `CHECKS` receives those reports.
  * - Warnings that are nearly always bugs (`printf("%d", 2.5)`, a missing `return`, a variable
- *   used before it has a value) are errors.
+ *   used before it has a value, `if (x = 5)`, `if (x);`) are errors.
  *
  * A challenge's test is one JSON object, written by scripts/c-curriculum/builders.mjs (CTest).
  */
@@ -80,8 +80,8 @@ export interface CResult {
 
 // ---- Compiling ----
 
-const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero']
-const LANGUAGE_ARGS = ['-std=gnu17', ...BUG_WARNINGS.flatMap((w) => [`-W${w}`, `-Werror=${w}`])]
+const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses']
+const LANGUAGE_ARGS = ['-std=gnu17', ...BUG_WARNINGS.flatMap((w) => [`-W${w}`, `-Werror=${w}`]), '-Wno-logical-op-parentheses']
 const SANITIZERS = 'null,alignment,object-size,array-bounds,signed-integer-overflow,integer-divide-by-zero,shift-base,shift-exponent,pointer-overflow,vla-bound'
 const PROGRAM_ARGS = [...LANGUAGE_ARGS, '-O1', `-fsanitize=${SANITIZERS}`]
 

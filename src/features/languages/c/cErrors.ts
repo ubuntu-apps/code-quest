@@ -33,13 +33,17 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
 /** The compiler's usual messages, with what to look for. The first that fits is used. */
 const COMPILE_TIPS: [RegExp, string, string][] = [
   [/no main function/, 'No main function', 'Every C program starts in `main`. Put your code inside `int main(void) { … }`.'],
+  [/result of an assignment as a condition/, '= instead of ==', '`=` stores a value. To compare two values, write `==`.'],
+  [/has empty body/, 'Semicolon too early', 'There is a `;` right after the round brackets, so nothing belongs to this line. Take that `;` away.'],
+  [/without a previous 'if'|expected expression/, 'Something is missing', 'Look for a missing value or a bracket too many. If the message points at an `else`, put `{ }` around the lines of the `if` before it.'],
+  [/duplicate case value/, 'Same case twice', 'Each `case` in a `switch` needs a different value.'],
   [/expected ';'/, 'Missing semicolon', 'Most lines in C end with `;`. Add one where the message points: often at the end of the line.'],
   [/expected '[)}\]]'|expected identifier or '\('|extraneous closing brace/, 'Brackets don\'t match', 'Check that every `(`, `[` and `{` has its partner.'],
   [/missing terminating/, 'Missing quote', 'Text needs a `"` at both ends, on the same line.'],
   [/file not found/, 'Header not found', 'Check the spelling between `<` and `>`, such as `#include <stdio.h>`.'],
   [/call to undeclared (?:library )?function/, 'Function not found', 'Check the spelling, and that its header is included: `printf` and `scanf` need `#include <stdio.h>`.'],
   [/undeclared identifier/, 'Name not found', 'C doesn\'t know this name. Check the spelling, and that the variable was created with a type first, such as `int age = 12;`. Text needs double quotes.'],
-  [/redefinition of/, 'Made twice', 'This name already exists here. Give it a type only the first time.'],
+  [/redefinition of/, 'Made twice', 'This name already exists here. Give it a type only the first time. In a `for`, put `;` between the three parts, not `,`.'],
   [/format specifies type|more '%' conversions|data argument not used|invalid conversion specifier/, 'printf or scanf doesn\'t match', 'Use `%d` for an `int`, `%f` for a `double`, `%c` for a `char` and `%s` for text, with one value for each. In `scanf`, a `double` is `%lf`, and numbers need `&` before the name.'],
   [/uninitialized/, 'No value yet', 'Give the variable a value before using it, such as `int total = 0;`.'],
   [/does not return a value/, 'Missing return', 'A function with a type such as `int` must `return` a value on every path.'],
