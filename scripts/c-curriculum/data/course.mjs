@@ -1,5 +1,6 @@
 /** The C course, quest by quest. Hidden (`comingSoon` in public/content/index.json) until it is finished. */
 import { arraysTopics } from './arrays.mjs'
+import { textTopics } from './text.mjs'
 import { decisionsLoopsTopics } from './decisions-loops.mjs'
 import { firstStepsTopics } from './first-steps.mjs'
 import { functionsTopics } from './functions.mjs'
@@ -9,4 +10,5 @@ export const COURSE = [
   { sectionId: 'decisions_loops', title: 'Decisions and loops', filename: 'decisions_loops.json', topics: decisionsLoopsTopics },
   { sectionId: 'functions', title: 'Functions', filename: 'functions.json', topics: functionsTopics },
   { sectionId: 'arrays', title: 'Arrays', filename: 'arrays.json', topics: arraysTopics },
+  { sectionId: 'text', title: 'Text', filename: 'text.json', topics: textTopics },
 ]

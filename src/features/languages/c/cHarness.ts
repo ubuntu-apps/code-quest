@@ -80,7 +80,7 @@ export interface CResult {
 
 // ---- Compiling ----
 
-const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses', 'sizeof-array-argument', 'sizeof-pointer-div', 'tautological-compare', 'array-compare', 'excess-initializers']
+const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses', 'sizeof-array-argument', 'sizeof-pointer-div', 'tautological-compare', 'array-compare', 'excess-initializers', 'string-compare', 'multichar', 'fortify-source', 'unterminated-string-initialization']
 const LANGUAGE_ARGS = ['-std=gnu17', ...BUG_WARNINGS.flatMap((w) => [`-W${w}`, `-Werror=${w}`]), '-Wno-logical-op-parentheses']
 const SANITIZERS = 'null,alignment,object-size,array-bounds,signed-integer-overflow,integer-divide-by-zero,shift-base,shift-exponent,pointer-overflow,vla-bound'
 const PROGRAM_ARGS = [...LANGUAGE_ARGS, '-O1', `-fsanitize=${SANITIZERS}`]
@@ -95,7 +95,7 @@ const CHECKS = `
 typedef struct { const char *file; unsigned line, column; } __cq_place;
 extern int __cq_fflush(void *) __asm__("fflush");
 __attribute__((import_module("codequest"), import_name("fail"))) extern void __cq_report(const char *, unsigned);
-_Noreturn static void __cq_fail(const char *kind, __cq_place *at) { __cq_fflush(0); __cq_report(kind, at->line); __builtin_trap(); }
+_Noreturn static void __cq_fail(const char *kind, __cq_place *at) { __cq_fflush(0); __cq_report(kind, at->line - __CQ_LINES); __builtin_trap(); }
 #define __CQ_ONE(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a) { __cq_fail(kind, at); }
 #define __CQ_TWO(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a, unsigned long b) { __cq_fail(kind, at); }
 __CQ_ONE(type_mismatch_v1, "pointer")
@@ -108,7 +108,29 @@ __CQ_TWO(mul_overflow, "overflow")
 __CQ_ONE(negate_overflow, "overflow")
 __CQ_TWO(divrem_overflow, "divide")
 __CQ_TWO(shift_out_of_bounds, "shift")
+__attribute__((unused)) static void __cq_fits(unsigned long needed, unsigned long room, unsigned line) { if (needed > room) __cq_fail("room", &(__cq_place){0, line, 0}); }
 `
+
+/**
+ * Clang doesn't check the library's own functions, so a text copied into an array that is too
+ * small would go unnoticed. These lines go before the learner's code and check the room first,
+ * wherever the compiler knows the array. Only headers the code itself includes are used, so a
+ * forgotten one is still an error. `__CQ_LINES` is how many lines come before the learner's: the
+ * checks take them off again (after a `#line`, Clang no longer sees `if (x);` as a mistake).
+ */
+const ROOM_CHECKS: [RegExp, string][] = [
+  [/#\s*include\s*<stdio\.h>/, `#include <stdio.h>
+#define fgets(t, n, from) (__cq_fits(n, __builtin_object_size(t, 1), __LINE__), fgets(t, n, from))`],
+  [/#\s*include\s*<string\.h>/, `#include <string.h>
+#define strcpy(t, s) (__cq_fits(__builtin_strlen(s) + 1, __builtin_object_size(t, 1), __LINE__), strcpy(t, s))
+#define strcat(t, s) (__cq_fits(__builtin_strlen(t) + __builtin_strlen(s) + 1, __builtin_object_size(t, 1), __LINE__), strcat(t, s))`],
+]
+
+function withRoomChecks(code: string): string {
+  const wanted = ROOM_CHECKS.flatMap(([header, lines]) => (header.test(code) ? [lines] : []))
+  const before = ['static void __cq_fits(unsigned long, unsigned long, unsigned);', ...wanted].join('\n').split('\n')
+  return [`#define __CQ_LINES ${before.length + 1}`, ...before, code].join('\n')
+}
 
 /**
  * The C expression tests, run before `main` when the host asks for one (CQ_TEST), so the
@@ -149,7 +171,7 @@ export function firstError(messages: string[]): { message: string; line?: number
 type Built = { program: Uint8Array; testsMissing: boolean } | { error: CError }
 
 async function build(host: CHost, code: string, expressions: string[] = []): Promise<Built> {
-  const full = await host.compile(`${code}\n${CHECKS}${testCode(expressions)}`, { args: PROGRAM_ARGS })
+  const full = await host.compile(`${withRoomChecks(code)}\n${CHECKS}${testCode(expressions)}`, { args: PROGRAM_ARGS })
   if (full.program) return { program: full.program, testsMissing: false }
   // Something is wrong. Compile the learner's code on its own, so the message is about their
   // code (a missing bracket at the end would otherwise be reported in ours).

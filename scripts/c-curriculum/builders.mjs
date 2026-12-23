@@ -155,6 +155,19 @@ export class CBuilders extends CourseBuilders {
   }
 
   /**
+   * A test for a function that changes a text: `changes('hi', 'shout(t)', 'HI')`, where `t` is the
+   * text. For a function that writes its result into an empty array, the text is `''`. The array is
+   * just large enough (or has `room` places), and writing outside it fails.
+   */
+  changes(text, call, expected, room = Math.max(text.length, expected.length) + 1) {
+    const quoted = (s) => JSON.stringify(s)
+    const shown = text ? call.replace(/"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|\bt\b/g, (part) => (part === 't' ? quoted(text) : part)) : call
+    const label = `${shown} ${text ? 'leaves' : 'puts'} ${quoted(expected)}${text ? '' : ' in t'}`
+    const setUp = `char all[${room + 2}], *t = all + 1; memset(all, '#', sizeof(all)); strcpy(t, ${quoted(text)})`
+    return [label, this.isTrue(`({ ${setUp}; ${call}; all[0] == '#' && all[${room + 1}] == '#' && strcmp(t, ${quoted(expected)}) == 0; })`)]
+  }
+
+  /**
    * What stands just before and after every array in a test. C can't see that a function reads one
    * value too many, so these make its answer wrong.
    */

@@ -49,6 +49,14 @@ describe('C errors', () => {
     expect(explainCError({ stage: 'compile', message: 'too few arguments to function call, expected 2, have 1' }).title).toBe('Wrong number of values')
   })
 
+  it('explains text that is used like a single value or has no room', () => {
+    const title = (message: string) => explainCError({ stage: 'compile', message }).title
+    expect(title("array type 'char[10]' is not assignable")).toBe("Text can't be copied with =")
+    expect(title('result of comparison against a string literal is unspecified (use an explicit string comparison function instead)')).toBe("Text can't be compared with ==")
+    expect(title('initializer-string for character array is too long, array size is 3 but initializer has size 4 (including the null terminating character)')).toBe('No room for the end')
+    expect(explainCError({ stage: 'run', kind: 'room', line: 7 })).toMatchObject({ title: "The text doesn't fit", line: 7 })
+  })
+
   it('explains arrays used as if they were single values', () => {
     const title = (message: string) => explainCError({ stage: 'compile', message }).title
     expect(title("array type 'int[3]' is not assignable")).toBe("Arrays can't be copied with =")
