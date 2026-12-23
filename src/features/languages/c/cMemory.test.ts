@@ -10,7 +10,7 @@ import { executeProgram } from './cProgram'
 let host: CHost
 beforeAll(async () => {
   const toolchain = await createToolchain()
-  host = { compile: (source, options) => compileWith(toolchain, source, options), execute: executeProgram }
+  host = { compile: (files, options) => compileWith(toolchain, files, options), execute: executeProgram }
 }, 60_000)
 
 /** Three #include lines, then `above`, then main on the next line: the body starts on line 5 + the lines above. */

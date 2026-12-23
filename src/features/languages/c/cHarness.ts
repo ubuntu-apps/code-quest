@@ -9,12 +9,14 @@
  *   int overflow or a division by zero stops the program and says on which line, where C would
  *   quietly carry on with a wrong value.
  * - Every use of memory is checked, also of memory from `malloc`: see cMemory.ts.
+ * - A failed `assert` says what wasn't true, and where.
  * - Warnings that are nearly always bugs (`printf("%d", 2.5)`, a missing `return`, a variable
  *   used before it has a value, `if (x = 5)`, `if (x);`) are errors.
  *
  * A challenge's test is one JSON object, written by scripts/c-curriculum/builders.mjs (CTest).
  */
 import type { RuntimeAssertionTest } from '../../curriculum/content/types.ts'
+import { fileProblem, filesOf, isHeader, mainFile, withItsHeaders, type SourceFile } from './cFiles.ts'
 import { MEMORY_ARGS, MEMORY_DECLARATIONS, MEMORY_MACROS, memorySettings, REPLACED_FUNCTIONS } from './cMemory.ts'
 
 /** What a challenge's test checks. Lines are compared without spaces at their ends. */
@@ -22,7 +24,9 @@ export type CTest =
   /** The program prints exactly these lines. */
   | { prints: string[] }
   /** Run again with other input, or with some of the code swapped, it prints exactly these lines. */
-  | { again: { input?: string; swap?: [from: string, to: string][]; prints: string[] } }
+  | { again: AgainTest }
+  /** The same, but one of the learner's `assert`s must stop it. */
+  | { stops: Omit<AgainTest, 'prints'> }
   /** The code contains, or doesn't contain, this text. */
   | { uses: string }
   | { avoids: string }
@@ -30,6 +34,12 @@ export type CTest =
   | { matches: string }
   /** A C expression that is true after the learner's code, usually a call: `add(2, 3) == 5`. */
   | { expr: string }
+
+interface AgainTest {
+  input?: string
+  swap?: [from: string, to: string][]
+  prints: string[]
+}
 
 export interface CompileOptions {
   args: string[]
@@ -46,11 +56,12 @@ export interface Compiled {
 
 /** Why a program stopped early. */
 export interface CFailure {
-  /** One of CHECKS' kinds, or `trap`, `stack`, `output`. */
+  /** One of cMemory.ts's kinds, or `trap`, `stack`, `output`. */
   kind: string
   line?: number
   /** `freed`, `double-free`: the line of the `free`. `leak`: how many blocks are left. */
   other?: number
+  /** `assert`: the condition that wasn't true. */
   message?: string
 }
 
@@ -63,7 +74,7 @@ export interface Executed {
 
 /** What does the work: Web Workers in the app, Node for the content checker. */
 export interface CHost {
-  compile(source: string, options: CompileOptions): Promise<Compiled>
+  compile(files: SourceFile[], options: CompileOptions): Promise<Compiled>
   /** `test` runs that C expression test (its index) instead of `main`. */
   execute(program: Uint8Array, options: { input: string; test?: number }): Promise<Executed>
 }
@@ -91,18 +102,25 @@ const LANGUAGE_ARGS = ['-std=gnu17', ...BUG_WARNINGS.flatMap((w) => [`-W${w}`, `
 const SANITIZERS = 'null,alignment,object-size,array-bounds,signed-integer-overflow,integer-divide-by-zero,shift-base,shift-exponent,pointer-overflow,vla-bound'
 const PROGRAM_ARGS = [...LANGUAGE_ARGS, '-O0', `-fsanitize=${SANITIZERS}`, ...MEMORY_ARGS]
 
-/** The learner's code with what the memory checks need around it (cMemory.ts), then the tests. The
- * checks take the lines before it off again (after a `#line`, Clang no longer sees `if (x);` as a mistake).
- * Only headers the code itself includes are used, so a forgotten one is still an error. */
-function withChecks(code: string, macros: boolean, tests: string): string {
-  const source = withoutComments(code)
-  const wanted = macros ? MEMORY_MACROS.flatMap(([header, lines]) => (header.test(code) ? [lines] : [])) : []
+/** The learner's files with what the memory checks need (cMemory.ts), and the tests after the file with
+ * `main`. Only headers the code itself includes are used, so a forgotten one is still an error. */
+function withChecks(files: SourceFile[], macros: boolean, tests: string): SourceFile[] {
+  const source = withoutComments(files.map(({ code }) => code).join('\n'))
   // A function of the learner's own with the name of a library function gets another name.
   const own = REPLACED_FUNCTIONS.filter((name) => new RegExp(`\\b${name}\\s*\\([^;{}()]*\\)\\s*\\{`).test(source))
-  const before = [MEMORY_DECLARATIONS, ...wanted, ...own.flatMap((name) => [`#undef ${name}`, `#define ${name} own_${name}`])].join('\n').split('\n')
+  const before = (file: SourceFile) => {
+    const included = withItsHeaders(file, files)
+    const wanted = macros ? MEMORY_MACROS.flatMap(([header, lines]) => (header.test(included) ? [lines] : [])) : []
+    return [MEMORY_DECLARATIONS, ...wanted, ...own.flatMap((name) => [`#undef ${name}`, `#define ${name} own_${name}`]), ''].join('\n')
+  }
   // Setting a bit field reads its neighbours, which may have no value yet.
   const hasBitFields = /\w\s*:\s*\d+\s*[;,]/.test(source)
-  return [...before, code, '#line 1 "codequest.c"', memorySettings(before.length, macros, !hasBitFields), tests].join('\n')
+  const main = mainFile(files)
+  return files.map((file) => {
+    if (isHeader(file)) return file
+    const after = file === main ? ['#line 1 "codequest.c"', memorySettings(macros, !hasBitFields), tests] : []
+    return { ...file, before: before(file), code: [file.code, ...after].join('\n') }
+  })
 }
 
 /**
@@ -138,10 +156,10 @@ ${expressions.map((e, i) => `    case ${i}: passed = !!(${e}); break;`).join('\n
 export function firstError(messages: string[]): { message: string; line?: number; column?: number } | null {
   let linker: string | null = null
   for (const text of messages) {
-    const own = /^main\.c:(\d+):(\d+): (?:fatal )?error: (.*)$/.exec(text)
+    const own = /^(?:\.\/)?[\w-]+\.[ch]:(\d+):(\d+): (?:fatal )?error: (.*)$/.exec(text)
     if (own) return { line: Number(own[1]), column: Number(own[2]), message: own[3]!.replace(/ \[-W[^\]]*\]$/, '') }
-    const missing = /wasm-ld: error: .*undefined symbol: (.*)$/.exec(text)
-    if (missing) linker ??= `undefined symbol: ${missing[1]}`
+    const problem = /wasm-ld: error: .*?((?:undefined|duplicate) symbol: .*)$/.exec(text)
+    if (problem) linker ??= problem[1]!
   }
   return linker ? { message: linker } : null
 }
@@ -149,12 +167,15 @@ export function firstError(messages: string[]): { message: string; line?: number
 type Built = { program: Uint8Array; testsMissing: boolean } | { error: CError }
 
 async function build(host: CHost, code: string, expressions: string[] = []): Promise<Built> {
-  const compileChecked = (macros: boolean) => host.compile(withChecks(code, macros, testCode(expressions)), { args: PROGRAM_ARGS, checked: true })
+  const files = filesOf(code)
+  const problem = fileProblem(files)
+  if (problem) return { error: { stage: 'compile', ...problem } }
+  const compileChecked = (macros: boolean) => host.compile(withChecks(files, macros, testCode(expressions)), { args: PROGRAM_ARGS, checked: true })
   const full = await compileChecked(true)
   if (full.program) return { program: full.program, testsMissing: false }
   // Something is wrong. Compile the learner's code on its own, so the message is about their
   // code (a missing bracket at the end would otherwise be reported in ours).
-  const own = await host.compile(code, { args: LANGUAGE_ARGS })
+  const own = await host.compile(files, { args: LANGUAGE_ARGS })
   if (!own.program) {
     const error = firstError(own.messages) ?? { message: own.messages.join('\n') || 'The compiler stopped without a message.' }
     return { error: { stage: 'compile', ...error } }
@@ -205,7 +226,7 @@ export function withoutComments(code: string): string {
   return code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, (part) => (part.startsWith('/') ? ' ' : part))
 }
 
-async function runAgain(host: CHost, code: string, program: Uint8Array, { input = '', swap = [], prints }: Extract<CTest, { again: unknown }>['again']): Promise<Pick<CTestLine, 'passed' | 'detail'>> {
+async function runAgain(host: CHost, code: string, program: Uint8Array, { input = '', swap = [], prints }: Omit<AgainTest, 'prints'> & { prints?: string[] }): Promise<Pick<CTestLine, 'passed' | 'detail'>> {
   let changed = code
   for (const [from, to] of swap) {
     // Without the starter's value there is nothing to swap, and an answer typed in would pass.
@@ -219,9 +240,10 @@ async function runAgain(host: CHost, code: string, program: Uint8Array, { input 
     other = built.program
   }
   const { output, failure } = await host.execute(other, { input })
-  if (!failure && compareLines(prints, output).passed) return { passed: true }
+  if (prints ? !failure && compareLines(prints, output).passed : failure?.kind === 'assert') return { passed: true }
   const shown = (text: string) => text || '(nothing)'
   const when = swap.length > 0 ? `With \`${swap.map(([, to]) => to).join('` and `')}\`` : `With the input \`${input.trim().replace(/\n/g, ' ')}\``
+  if (!prints) return { passed: false, detail: `${when}, an \`assert\` should stop the program, but ${failure ? 'it stopped with another error' : 'it went on'}.` }
   return { passed: false, detail: `${when}, expected ${shown(prints.join(' / '))} but got ${failure ? 'an error' : shown(trimmedLines(output).join(' / '))}` }
 }
 
@@ -243,6 +265,7 @@ export async function checkC(host: CHost, code: string, input: string, tests: Ru
     let result: Pick<CTestLine, 'passed' | 'detail' | 'diff'>
     if ('prints' in test) result = compareLines(test.prints, main.output)
     else if ('again' in test) result = await runAgain(host, code, program, test.again)
+    else if ('stops' in test) result = await runAgain(host, code, program, test.stops)
     else if ('uses' in test) result = { passed: source.includes(test.uses) }
     else if ('avoids' in test) result = { passed: !source.includes(test.avoids) }
     else if ('matches' in test) result = { passed: new RegExp(test.matches).test(source) }

@@ -11,6 +11,7 @@
  * - `leak`: memory never given back when the program ends
  * - `empty`: memory from `malloc` that is read before anything was stored in it
  * - `literal`: writing into a text such as "hello"
+ * - `assert`: a condition in `assert(…)` that isn't true
  *
  * How: one "shadow" byte describes 8 bytes of memory (0: all usable, 1 to 7: only the first
  * ones, otherwise the reason why not). `malloc` leaves guarded space around each block, and
@@ -55,17 +56,17 @@ export const MEMORY_DECLARATIONS = `extern unsigned __cq_line;
 extern unsigned long __cq_room;
 extern const char *__cq_text_at(const char *);`
 
-/** Goes after the learner's code: how many lines of ours are before it, whether each malloc notes its
+/** Goes after the learner's code: whether each malloc notes its
  * line, and whether to look for memory that is read before anything is stored in it. */
-export const memorySettings = (lines: number, noted: boolean, checkEmpty: boolean) =>
-  `const unsigned __cq_lines = ${lines}, __cq_noted = ${noted ? 1 : 0}, __cq_check_empties = ${checkEmpty ? 1 : 0};`
+export const memorySettings = (noted: boolean, checkEmpty: boolean) =>
+  `const unsigned __cq_noted = ${noted ? 1 : 0}, __cq_check_empties = ${checkEmpty ? 1 : 0};`
 
 export const MEMORY_LIBRARY_ARGS = ['-std=gnu17', '-O2', '-fno-builtin', '-w']
 
 export const MEMORY_LIBRARY = `
-extern const unsigned __cq_lines, __cq_noted, __cq_check_empties;
+extern const unsigned __cq_noted, __cq_check_empties;
 extern int __cq_fflush(void *) __asm__("fflush");
-__attribute__((import_module("codequest"), import_name("fail"))) extern void __cq_report(const char *, unsigned, unsigned, unsigned);
+__attribute__((import_module("codequest"), import_name("fail"))) extern void __cq_report(const char *, unsigned, unsigned);
 typedef unsigned long __cq_size;
 typedef unsigned char __cq_byte;
 extern __cq_byte __cq_heap_base __asm__("__heap_base");
@@ -80,7 +81,7 @@ static __cq_size __cq_literal_from = ~0ul, __cq_literal_to;
 
 _Noreturn static void __cq_stop(const char *kind, unsigned line, unsigned other) {
   __cq_fflush(0);
-  __cq_report(kind, line, other, __cq_lines);
+  __cq_report(kind, line, other);
   __builtin_trap();
 }
 
@@ -141,6 +142,13 @@ static void __cq_check_empty(__cq_size at, __cq_size size) {
   if (!__cq_check_empties || !__cq_in_heap(at) || size == 0) return;
   for (__cq_size i = at; i < at + size; i++) if (!__cq_is_empty(i)) return;
   __cq_stop("empty", 0, 0);
+}
+
+/* What assert (from <assert.h>) calls when its condition isn't true. */
+_Noreturn void __assert_fail(const char *condition, const char *file, int line, const char *function) {
+  static char kind[300] = "assert:";
+  for (int i = 0; condition[i] && i < 290; i++) kind[7 + i] = condition[i];
+  __cq_stop(kind, line, 0);
 }
 
 /* ---- What Clang calls ---- */
@@ -297,7 +305,7 @@ static void *__cq_new(__cq_size size, unsigned line) {
   if (line || !__cq_noted) __cq_live++;
   return (void *)at;
 }
-static unsigned __cq_take_line(void) { unsigned line = __cq_line; __cq_line = 0; return line > __cq_lines ? line - __cq_lines : 0; }
+static unsigned __cq_take_line(void) { unsigned line = __cq_line; __cq_line = 0; return line; }
 /* The block that \`p\` is the start of. Anything else can't be given back. */
 static __cq_block *__cq_starts(__cq_size at, __cq_size space) {
   __cq_size b = at - space;
@@ -314,11 +322,11 @@ static __cq_block *__cq_own(void *p) {
   }
   __cq_stop("bad-free", 0, 0);
 }
-__attribute__((import_module("codequest"), import_name("line"))) extern unsigned __cq_where(unsigned);
+__attribute__((import_module("codequest"), import_name("line"))) extern unsigned __cq_where(void);
 static void __cq_give_back(__cq_block *b) {
   b->state = __CQ_FREE;
   /* Finding the line takes a moment, so not for every one of very many blocks. */
-  b->freed_at = __cq_made < 2000 ? __cq_where(__cq_lines) : 0;
+  b->freed_at = __cq_made < 2000 ? __cq_where() : 0;
   __cq_mark((__cq_size)b + b->space, b->size, 0xfd);
   if (b->line || !__cq_noted) __cq_live--;
 }
@@ -581,8 +589,8 @@ __CQ_REPLACE(char *, fgets, (char *to, int n, void *in)) {
 
 /* ---- Clang's undefined-behaviour checks: each gets the place in the source ---- */
 typedef struct { const char *file; unsigned line, column; } __cq_place;
-#define __CQ_UB_ONE(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a) { __cq_stop(kind, at->line - __cq_lines, 0); }
-#define __CQ_UB_TWO(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a, unsigned long b) { __cq_stop(kind, at->line - __cq_lines, 0); }
+#define __CQ_UB_ONE(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a) { __cq_stop(kind, at->line, 0); }
+#define __CQ_UB_TWO(name, kind) void __ubsan_handle_##name##_abort(__cq_place *at, unsigned long a, unsigned long b) { __cq_stop(kind, at->line, 0); }
 __CQ_UB_ONE(type_mismatch_v1, "pointer")
 __CQ_UB_TWO(pointer_overflow, "pointer")
 __CQ_UB_ONE(out_of_bounds, "index")

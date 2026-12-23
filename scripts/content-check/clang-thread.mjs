@@ -6,7 +6,7 @@ import { executeProgram } from '../../src/features/languages/c/cProgram.ts'
 import { checkC, runC } from '../../src/features/languages/c/cHarness.ts'
 
 const toolchain = createToolchain()
-const host = { compile: async (source, options) => compileWith(await toolchain, source, options), execute: executeProgram }
+const host = { compile: async (files, options) => compileWith(await toolchain, files, options), execute: executeProgram }
 
 parentPort.on('message', async ({ code, input, tests }) => {
   try {

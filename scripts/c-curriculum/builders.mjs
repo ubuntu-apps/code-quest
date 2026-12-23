@@ -49,10 +49,10 @@ export class CBuilders extends CourseBuilders {
     return this.programWith([], ...parts)
   }
 
-  /** The same, with more headers than stdio.h: `programWith(['math.h'], 'printf(...);')`. */
+  /** The same, with more headers than stdio.h: `programWith(['math.h'], 'printf(...);')`. A header of the program's own is written `'"shapes.h"'`. */
   programWith(headers, ...parts) {
     const lines = parts.flatMap((part) => part.split('\n')).map((line) => (line ? `    ${line}` : ''))
-    return [...['stdio.h', ...headers].map((h) => `#include <${h}>`), '', 'int main(void) {', ...lines, '    return 0;', '}'].join('\n')
+    return [...['stdio.h', ...headers].map(CBuilders._include), '', 'int main(void) {', ...lines, '    return 0;', '}'].join('\n')
   }
 
   /** A program as a code block for lesson text, with a "Try it" button. */
@@ -130,6 +130,47 @@ export class CBuilders extends CourseBuilders {
       ...spec,
       starter: starter ?? file('// Write your function here'),
       solution: answer ?? file(write),
+      tests: [...this._showsTests(shows, again), ...calls.map((call) => this._callTest(...call)), ...tests],
+    })
+  }
+
+  // ---- Programs with several files (src/features/languages/c/cFiles.ts) ----
+
+  static _include(header) {
+    return `#include ${header.startsWith('"') ? header : `<${header}>`}`
+  }
+
+  /** Several files in one editor: `files({ 'shapes.h': …, 'shapes.c': …, 'main.c': … })`. `main.c` goes last. */
+  files(contents) {
+    return Object.entries(contents).map(([name, text]) => `// ---- ${name} ----\n${text}`).join('\n\n')
+  }
+
+  filesExample(contents) {
+    return this.code(this.files(contents))
+  }
+
+  /** The text of a header with its guard: `header('shapes.h', 'int area(int w, int h);')`. */
+  header(name, body, includes = []) {
+    const guard = name.toUpperCase().replace(/\W/g, '_')
+    const own = includes.length > 0 ? `${includes.map(CBuilders._include).join('\n')}\n\n` : ''
+    return `#ifndef ${guard}\n#define ${guard}\n\n${own}${body}\n\n#endif`
+  }
+
+  /** The text of a `.c` file without `main`. */
+  unit(includes, body) {
+    return `${includes.map(CBuilders._include).join('\n')}\n\n${body}`
+  }
+
+  /**
+   * A challenge with several files. `files` is the solution; `starter` holds the files that begin
+   * differently (`null`: not there yet). The rest is as in `fnTask`.
+   */
+  filesTask(difficulty, title, { files, starter = {}, shows, calls = [], again, tests = [], ...spec }) {
+    const begin = Object.fromEntries(Object.entries({ ...files, ...starter }).filter(([, text]) => text !== null))
+    return this.task(difficulty, title, {
+      ...spec,
+      starter: this.files(begin),
+      solution: this.files(files),
       tests: [...this._showsTests(shows, again), ...calls.map((call) => this._callTest(...call)), ...tests],
     })
   }
@@ -230,6 +271,11 @@ export class CBuilders extends CourseBuilders {
   /** With some of the starter's text swapped (`[[from, to]]`), it prints exactly these lines. */
   printsWith(swap, ...lines) {
     return JSON.stringify({ again: { swap, prints: lines } })
+  }
+
+  /** With some of the starter's text swapped, one of the learner's asserts stops the program. */
+  stopsWith(...swap) {
+    return JSON.stringify({ stops: { swap } })
   }
 
   /** The code (without its comments) contains this text. */

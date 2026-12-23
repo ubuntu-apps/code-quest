@@ -18,8 +18,8 @@ export async function executeProgram(
   let testPassed: boolean | undefined
   let sent = false
   const find = lineFinder(bytes)
-  // The innermost call that is in the learner's own code, after the `skip` lines of ours.
-  const learnerLine = (skip: number): number => {
+  // The innermost call that is in the learner's own code.
+  const learnerLine = (): number => {
     // Chrome shows only 10 calls otherwise, and tools may put their own version of the trace there.
     const errors = Error as unknown as { stackTraceLimit?: number; prepareStackTrace?: unknown }
     const { stackTraceLimit, prepareStackTrace } = errors
@@ -30,7 +30,7 @@ export async function executeProgram(
     errors.prepareStackTrace = prepareStackTrace
     for (const place of placesInStack(stack)) {
       const at = find(place)
-      if (at?.file === 'main.c' && at.line > skip) return at.line - skip
+      if (at && at.file !== 'codequest.c') return at.line
     }
     return 0
   }
@@ -55,13 +55,14 @@ export async function executeProgram(
         extraImports: ({ instance }) => ({
           codequest: {
             line: learnerLine,
-            fail: (at: number, known: number, other: number, skip: number) => {
+            fail: (at: number, known: number, other: number) => {
               const memory = new Uint8Array((instance.current!.exports.memory as WebAssembly.Memory).buffer)
               let end = at
               while (memory[end]) end++
-              const kind = new TextDecoder().decode(memory.slice(at, end))
-              const line = known || (kind === 'leak' ? 0 : learnerLine(skip))
-              reported = { kind, ...(line ? { line } : {}), ...(other ? { other } : {}) }
+              const [kind = '', ...rest] = new TextDecoder().decode(memory.slice(at, end)).split(':')
+              const message = rest.join(':')
+              const line = known || (kind === 'leak' ? 0 : learnerLine())
+              reported = { kind, ...(line ? { line } : {}), ...(other ? { other } : {}), ...(message ? { message } : {}) }
             },
             result: (passed: number) => {
               testPassed = passed !== 0

@@ -6,10 +6,11 @@
 import { createToolchain, type ClangToolchain } from '@live-codes/clang-wasm/toolchain'
 import { CLANG_CDN_BASE } from '../../../runtimeVersions'
 import { compileWith } from './clangCompiler'
+import type { SourceFile } from './cFiles'
 import type { Compiled, CompileOptions } from './cHarness'
 
 /** A request without a program only gets the compiler ready. */
-export type CompilerRequest = { id: number; program?: { source: string; options: CompileOptions } }
+export type CompilerRequest = { id: number; program?: { files: SourceFile[]; options: CompileOptions } }
 export type CompilerReply = { id: number } & ({ type: 'ready' } | { type: 'compiled'; compiled: Compiled } | { type: 'failed'; message: string })
 
 let toolchain: Promise<ClangToolchain> | null = null
@@ -28,7 +29,7 @@ self.onmessage = async ({ data: { id, program } }: MessageEvent<CompilerRequest>
   try {
     const ready = await clang()
     if (!program) post({ id, type: 'ready' })
-    else post({ id, type: 'compiled', compiled: await compileWith(ready, program.source, program.options) })
+    else post({ id, type: 'compiled', compiled: await compileWith(ready, program.files, program.options) })
   } catch (error) {
     post({ id, type: 'failed', message: error instanceof Error ? error.message : String(error) })
   }

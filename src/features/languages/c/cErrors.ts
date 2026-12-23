@@ -76,6 +76,7 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
     detail: 'A function kept calling itself until the memory for calls ran out.',
     tip: 'Check the case that should end the recursion.',
   },
+  assert: { title: 'An assert isn\'t true', detail: 'The program says that something must be true here, but it wasn\'t.', tip: 'Look at the values in the condition: where do they come from, and which of them is wrong?' },
   output: { title: 'Too much output', detail: 'The program printed so much that it was stopped.', tip: 'Look for a loop that prints and never ends.' },
   trap: { title: 'The program crashed', detail: 'The program did something it isn\'t allowed to and was stopped.', tip: 'Check pointers, array indexes and anything passed to `scanf` (it needs `&` before a number\'s name).' },
 }
@@ -93,6 +94,8 @@ const COMPILE_TIPS: [RegExp, string, string][] = [
   [/did you mean to use '\.'/, 'Use a dot here', 'This is a struct itself, not a pointer to one: write `ann.age`. The arrow `->` is for pointers.'],
   [/did you mean to use '->'/, 'Use an arrow here', 'This is a pointer to a struct. Write `p->age`, or `(*p).age` with brackets.'],
   [/is not a structure or union/, 'This has no members', 'Only a struct has members. In a list of structs, the index comes first: `towns[1].people`.'],
+  [/static assertion failed/, 'A static_assert isn\'t true', 'The compiler checked this condition, and it is false. The text after it says what should be true.'],
+  [/incomplete (?:definition of )?type|tentative definition has type/, 'The inside isn\'t known here', 'This file knows that the type exists, but not what is in it. Use the functions from its header. If the members should be known here, the struct itself must stand above this line.'],
   [/must use '(?:struct|enum)' tag/, 'The type\'s name isn\'t complete', 'Write `struct` before the name each time, or make the type with `typedef struct { … } Person;`, and then `Person` is enough.'],
   [/unknown type name/, 'Type not known', 'Check the spelling. A type of your own must come above the place where you use it, and `bool` needs `#include <stdbool.h>`.'],
   [/excess elements in struct/, 'Too many values', 'There are more values between the curly brackets than the struct has members.'],
@@ -141,16 +144,21 @@ const COMPILE_TIPS: [RegExp, string, string][] = [
   [/expected ';'/, 'Missing semicolon', 'Most lines in C end with `;`. Add one where the message points: often at the end of the line.'],
   [/expected '[)}\]]'|expected identifier or '\('|extraneous closing brace/, 'Brackets don\'t match', 'Check that every `(`, `[` and `{` has its partner, and that no `;` stands between a function\'s first line and its `{`.'],
   [/missing terminating/, 'Missing quote', 'Text needs a `"` at both ends, on the same line.'],
+  [/'[^']+\.h' file not found/, 'Header not found', 'A header of your own needs its file: a line such as `// ---- shapes.h ----` begins it, and `#include "shapes.h"` must spell the name the same way. For a ready-made one, write `#include <stdio.h>`.'],
+  [/two files are called/, 'Two files with one name', 'Each line such as `// ---- shapes.h ----` begins a new file, and every file needs a name of its own.'],
+  [/no \.c file/, 'Only headers', 'A header is never compiled by itself. The program needs a file such as `// ---- main.c ----`.'],
+  [/duplicate symbol/, 'Written twice', 'Two files hold the same function or variable. Write it in one `.c` file only, and put just its prototype (or `extern` line) in the header. If each file should have its own, make it `static`.'],
   [/file not found/, 'Header not found', 'Check the spelling between `<` and `>`, such as `#include <stdio.h>`.'],
-  [/call to undeclared (?:library )?function/, 'Function not found', 'Check the spelling. Your own function must come above the line that calls it. A ready-made one needs its header: `printf` and `scanf` need `#include <stdio.h>`, `strlen` and other text functions `#include <string.h>`.'],
+  [/call to undeclared (?:library )?function/, 'Function not found', 'Check the spelling. Your own function must come above the line that calls it, or its prototype must be in a header that this file includes. A ready-made one needs its header: `printf` and `scanf` need `#include <stdio.h>`, `strlen` and other text functions `#include <string.h>`.'],
   [/undeclared identifier/, 'Name not found', 'C doesn\'t know this name. Check the spelling, and that the variable was created with a type first, such as `int age = 12;`. Text needs double quotes.'],
+  [/typedef redefinition|redefinition of enumerator|redefinition of '[A-Z]/, 'Type made twice', 'This type or name already exists. If it stands in a header, two files bring it in: a header needs its guard, `#ifndef SHAPES_H`, `#define SHAPES_H` and `#endif`.'],
   [/redefinition of/, 'Made twice', 'This name already exists here. Give it a type only the first time. In a `for`, put `;` between the three parts, not `,`.'],
   [/format specifies type|more '%' conversions|data argument not used|invalid conversion specifier/, 'printf or scanf doesn\'t match', 'Use `%d` for an `int`, `%f` for a `double`, `%c` for a `char` and `%s` for text, with one value for each. In `scanf`, a `double` is `%lf`, and numbers need `&` before the name.'],
   [/uninitialized/, 'No value yet', 'Give the variable a value before using it, such as `int total = 0;`.'],
   [/does not return a value/, 'Missing return', 'A function with a type such as `int` must `return` a value on every path.'],
   [/const-qualified|read-only/, 'A const can\'t change', 'This variable was made with `const`. Take `const` away if its value needs to change.'],
   [/incompatible/, 'Types don\'t match', 'The value is a different kind from what is expected here, such as text where a number should go.'],
-  [/undefined symbol/, 'Function has no code', 'The function is declared but never written. Check that its name is spelled the same in both places.'],
+  [/undefined symbol/, 'Function has no code', 'The function is declared but never written. Check that its name is spelled the same in both places, and that it isn\'t `static` in another file.'],
 ]
 
 export function explainCError(error: CError): FriendlyCodeError {
@@ -158,7 +166,8 @@ export function explainCError(error: CError): FriendlyCodeError {
   if (error.stage === 'run') {
     const { title, detail, tip } = RUN_ERRORS[error.kind] ?? RUN_ERRORS.trap!
     let more = ''
-    if (error.other && error.kind === 'leak') more = error.other > 1 ? ` ${error.other} pieces of memory were left over.` : ''
+    if (error.kind === 'assert') more = error.message ? ` The condition is \`${error.message}\`.` : ''
+    else if (error.other && error.kind === 'leak') more = error.other > 1 ? ` ${error.other} pieces of memory were left over.` : ''
     else if (error.other) more = ` It was freed on line ${error.other}.`
     return { title, detail: `${error.line ? `Line ${error.line}: ` : ''}${detail}${more}`, tip, ...at, errorType: 'RuntimeError' }
   }
