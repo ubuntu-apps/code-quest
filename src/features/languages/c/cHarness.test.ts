@@ -49,6 +49,12 @@ describe('C errors', () => {
     expect(explainCError({ stage: 'compile', message: 'too few arguments to function call, expected 2, have 1' }).title).toBe('Wrong number of values')
   })
 
+  it('explains arrays used as if they were single values', () => {
+    const title = (message: string) => explainCError({ stage: 'compile', message }).title
+    expect(title("array type 'int[3]' is not assignable")).toBe("Arrays can't be copied with =")
+    expect(title("array index 3 is past the end of the array (that has type 'int[3]')")).toBe('Outside the array')
+  })
+
   it('explains an index outside an array, with its line', () => {
     expect(explainCError({ stage: 'run', kind: 'index', line: 5 })).toMatchObject({ title: 'Outside the array', line: 5 })
   })

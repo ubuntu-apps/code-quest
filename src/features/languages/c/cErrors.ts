@@ -33,6 +33,14 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
 /** The compiler's usual messages, with what to look for. The first that fits is used. */
 const COMPILE_TIPS: [RegExp, string, string][] = [
   [/no main function/, 'No main function', 'Every C program starts in `main`. Put your code inside `int main(void) { … }`.'],
+  [/array index .* (?:past the end|before the beginning)/, 'Outside the array', 'Indexes start at 0, so an array of 3 has 0, 1 and 2. In a loop, use `i < size`, not `i <= size`.'],
+  [/array type .* is not assignable/, 'Arrays can\'t be copied with =', 'Copy the values one by one in a loop: `b[i] = a[i];`.'],
+  [/array comparison/, 'Arrays can\'t be compared with ==', 'Compare the values one by one in a loop: `a[i] == b[i]`.'],
+  [/sizeof on array function parameter|pointer size, not the size of/, 'sizeof doesn\'t work here', 'Inside a function, C doesn\'t know how long an array is. Pass the size as a parameter too.'],
+  [/excess elements/, 'Too many values', 'There are more values between the curly brackets than the array has room for. Make it larger, or leave out the size: `int a[] = {1, 2, 3};`.'],
+  [/needs an explicit size/, 'No size', 'Write how many values the array holds, such as `int a[5];`, or give it values right away.'],
+  [/subscript is not an integer/, 'The index must be a whole number', 'Use an `int` between the square brackets.'],
+  [/incompatible integer to pointer/, 'A whole array is needed', 'Pass the array by its name alone, without square brackets: `total(points, 5)`.'],
   [/result of an assignment as a condition/, '= instead of ==', '`=` stores a value. To compare two values, write `==`.'],
   [/has empty body/, 'Semicolon too early', 'There is a `;` right after the round brackets, so nothing belongs to this line. Take that `;` away.'],
   [/without a previous 'if'|expected expression/, 'Something is missing', 'Look for a missing value or a bracket too many. If the message points at an `else`, put `{ }` around the lines of the `if` before it.'],

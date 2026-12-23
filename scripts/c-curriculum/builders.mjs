@@ -116,7 +116,9 @@ export class CBuilders extends CourseBuilders {
    * place for the new one, and `main`, which calls it; the solution puts `write` in that place. For
    * code to repair or change, give `starter` and `answer` (whole programs) instead.
    * - `calls` are [call, result] pairs that must be true, such as `['add(2, 3)', 5]`. A result is a
-   *   number (within 0.0001), true, false, or C code as text, such as `"'A'"`.
+   *   number (within 0.0001), true, false, or C code as text, such as `"'A'"`. Square brackets in a
+   *   call are an array: `total([1, 2, 3], 3)`, `d[1.5, 2]` for doubles, `c['a', 'b']` for
+   *   characters, and `[1, 2; 3, 4]` for a grid.
    * - `shows`, `again` and `tests` are as in `inMain`. A function that only prints has no calls to
    *   check, so swap the values in `main` with `again`.
    */
@@ -131,9 +133,49 @@ export class CBuilders extends CourseBuilders {
   }
 
   _callTest(call, result) {
-    if (typeof result === 'boolean') return [`${call} is ${result}`, this.isTrue(result ? call : `!(${call})`)]
-    if (typeof result === 'number') return [`${call} gives ${result}`, this.isTrue(`__builtin_fabs((double)(${call}) - (${result})) < 0.0001`)]
-    return [`${call} gives ${result}`, this.isTrue(`(${call}) == ${result}`)]
+    const shown = CBuilders._shownArrays(call)
+    const real = CBuilders._realArrays(call)
+    if (typeof result === 'boolean') return [`${shown} is ${result}`, this.isTrue(result ? real : `!(${real})`)]
+    if (typeof result === 'number') return [`${shown} gives ${result}`, this.isTrue(`__builtin_fabs((double)(${real}) - (${result})) < 0.0001`)]
+    return [`${shown} gives ${result}`, this.isTrue(`(${real}) == ${result}`)]
+  }
+
+  /**
+   * A test for a function that changes its array: `leaves([1, 2, 3], 'reverse(a, 3)', [3, 2, 1])`,
+   * where `a` is the array. When fewer values are expected than there are, only those are compared.
+   * It fails when the function also writes just before or after the array.
+   */
+  leaves(values, call, expected, type = 'int') {
+    const list = (items) => `{${items.join(', ')}}`
+    const guards = CBuilders.GUARDS[type]
+    const setUp = `${type} all[] = ${list([guards[0], ...values, guards[1]])}, *a = all + 1, wanted[] = ${list(expected)}`
+    const same = `for (int i = 0; i < ${expected.length}; i++) if (a[i] != wanted[i]) ok = 0`
+    const guarded = `all[0] == ${guards[0]} && a[${values.length}] == ${guards[1]}`
+    return [`${call.replace(/\ba\b/, list(values))} leaves ${list(expected)}`, this.isTrue(`({ ${setUp}; ${call}; int ok = 1; ${same}; ok && ${guarded}; })`)]
+  }
+
+  /**
+   * What stands just before and after every array in a test. C can't see that a function reads one
+   * value too many, so these make its answer wrong.
+   */
+  static GUARDS = { int: ['-77777', '77777'], double: ['-77777.0', '77777.0'], char: ["'<'", "'>'"] }
+  static ARRAY = /\b([dc])?\[([^\]]*)\]|\[([^\]]*)\]/g
+
+  static _shownArrays(call) {
+    return call.replace(this.ARRAY, (_, _type, typed, plain) => {
+      const rows = (typed ?? plain).split(';').map((row) => `{${row.trim()}}`)
+      return rows.length > 1 ? `{${rows.join(', ')}}` : rows[0]
+    })
+  }
+
+  static _realArrays(call) {
+    return call.replace(this.ARRAY, (_, letter, typed, plain) => {
+      const type = { d: 'double', c: 'char' }[letter] ?? 'int'
+      const rows = (typed ?? plain).split(';').map((row) => row.trim())
+      if (rows.length > 1) return `(${type}[][${rows[0].split(',').length}]){${rows.map((row) => `{${row}}`).join(', ')}}`
+      const [before, after] = this.GUARDS[type]
+      return `((${type}[]){${[before, rows[0], after].filter(Boolean).join(', ')}} + 1)`
+    })
   }
 
   /** The tests for what a program prints, with its own values and with others. */
