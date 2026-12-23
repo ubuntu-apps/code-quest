@@ -1,4 +1,4 @@
-/** The C course, quest by quest. Hidden (`comingSoon` in public/content/index.json) until it is finished. */
+/** The C course, quest by quest. */
 import { arraysTopics } from './arrays.mjs'
 import { memoryTopics } from './memory.mjs'
 import { biggerTopics } from './bigger.mjs'
