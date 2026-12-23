@@ -80,7 +80,7 @@ export interface CResult {
 
 // ---- Compiling ----
 
-const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses', 'sizeof-array-argument', 'sizeof-pointer-div', 'tautological-compare', 'array-compare', 'excess-initializers', 'string-compare', 'multichar', 'fortify-source', 'unterminated-string-initialization']
+const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses', 'sizeof-array-argument', 'sizeof-pointer-div', 'tautological-compare', 'array-compare', 'excess-initializers', 'string-compare', 'multichar', 'fortify-source', 'unterminated-string-initialization', 'return-stack-address', 'unused-value', 'pointer-integer-compare']
 const LANGUAGE_ARGS = ['-std=gnu17', ...BUG_WARNINGS.flatMap((w) => [`-W${w}`, `-Werror=${w}`]), '-Wno-logical-op-parentheses']
 const SANITIZERS = 'null,alignment,object-size,array-bounds,signed-integer-overflow,integer-divide-by-zero,shift-base,shift-exponent,pointer-overflow,vla-bound'
 const PROGRAM_ARGS = [...LANGUAGE_ARGS, '-O1', `-fsanitize=${SANITIZERS}`]

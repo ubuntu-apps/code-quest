@@ -9,7 +9,7 @@ const shout = c`void shout(char text[]) {
 }`
 
 export default makeTopic({
-  id: 'characters',
+  id: 'text_characters',
   title: 'Letters, digits and spaces',
   paragraphs: [
     'Is this character a letter? A digit? A capital? You could compare codes, as in `ch >= \'a\' && ch <= \'z\'`. But C has ready functions for it in the header `<ctype.h>`:',
@@ -264,10 +264,10 @@ printf("%s\n", card);`,
       'Any number except 0 means yes. Write `if (isalpha(ch))`.'),
     mc('What is `toupper(\'5\')`?', ['5', 'An error', 'A space', '0'], 0,
       'Everything that isn\'t a small letter stays the same.', fnGives('5', '#include <ctype.h>', c`printf("%c\n", toupper('5'));`)),
-    mc('What does this show?\n\n```\nchar w[] = "ok";\ntoupper(w[0]);\nprintf("%s\\n", w);\n```', ['ok', 'Ok', 'OK', 'O'], 0,
-      'The capital is given back, but nobody stores it.', fnGives('ok', '#include <ctype.h>', c`char w[] = "ok";
-toupper(w[0]);
-printf("%s\n", w);`)),
+    mc('What does this show?\n\n```\nchar w[] = "ok";\nchar big = toupper(w[0]);\nprintf("%s %c\\n", w, big);\n```', ['ok O', 'Ok O', 'OK O', 'O ok'], 0,
+      '`toupper` gives the capital back. The text itself stays the same.', fnGives('ok O', '#include <ctype.h>', c`char w[] = "ok";
+char big = toupper(w[0]);
+printf("%s %c\n", w, big);`)),
     mc('How do you change a whole text to capitals?', ['A loop with toupper for each character', 'toupper(text);', 'text = toupper;', 'printf("%S")'], 0,
       'The functions in `<ctype.h>` take one character.'),
     mc('Which function finds spaces and `\\n`?', ['isspace', 'isalpha', 'isblankline', 'isempty'], 0,

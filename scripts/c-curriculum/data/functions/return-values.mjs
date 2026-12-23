@@ -203,7 +203,7 @@ int main(void) {
 }`, c`add(3, 4);
 printf("end\n");`)),
     mc('What is missing in `int twice(int n) { n * 2; }`?', ['return', 'printf', 'A parameter', 'void'], 0,
-      'The value is worked out but not given back.', fnFails('does not return a value', 'int twice(int n) { n * 2; }', c`printf("%d\n", twice(2));`)),
+      'The value is worked out but not given back.', fnFails('expression result unused', 'int twice(int n) { n * 2; }', c`printf("%d\n", twice(2));`)),
     mc('Can you use the answer of a `void` function?', ['No, it gives nothing back', 'Yes, it is always 0', 'Yes, with %d', 'Only in main'], 0,
       '`void` means that there is no answer.', fnFails('incompatible type', c`void f(void) {
     printf("x");

@@ -49,6 +49,14 @@ describe('C errors', () => {
     expect(explainCError({ stage: 'compile', message: 'too few arguments to function call, expected 2, have 1' }).title).toBe('Wrong number of values')
   })
 
+  it('explains pointers and addresses that are mixed up', () => {
+    const title = (message: string) => explainCError({ stage: 'compile', message }).title
+    expect(title("incompatible integer to pointer conversion passing 'int' to parameter of type 'int *'; take the address with &")).toBe('An address is needed')
+    expect(title("incompatible pointer to integer conversion assigning to 'int' from 'int *'; remove &")).toBe('A value is needed, not an address')
+    expect(title("incompatible pointer to integer conversion initializing 'char' with an expression of type 'char[2]'")).toBe('Text or array where one value should go')
+    expect(title("format specifies type 'int' but the argument has type 'int *'")).toBe('That is an address')
+  })
+
   it('explains text that is used like a single value or has no room', () => {
     const title = (message: string) => explainCError({ stage: 'compile', message }).title
     expect(title("array type 'char[10]' is not assignable")).toBe("Text can't be copied with =")
