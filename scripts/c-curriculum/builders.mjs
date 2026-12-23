@@ -81,12 +81,14 @@ export class CBuilders extends CourseBuilders {
    *   typed in fails: `{ swap: [[from, to]], shows }`, or `{ input, shows }` for other input. Give
    *   an array of these to try every branch.
    * - `tests` are more [label, assertion] pairs, and `headers` more headers than stdio.h.
+   * - `above` is what stands above `main`, such as a type.
    */
-  inMain(difficulty, title, { given = '', add = '', starter, answer, headers = [], shows, again, tests = [], ...spec }) {
+  inMain(difficulty, title, { above = '', given = '', add = '', starter, answer, headers = [], shows, again, tests = [], ...spec }) {
+    const file = (main) => (above ? this.fnProgram(above, main, headers) : this.programWith(headers, main))
     return this.task(difficulty, title, {
       ...spec,
-      starter: this.programWith(headers, starter ?? (given ? `${given}\n` : '')),
-      solution: this.programWith(headers, answer ?? (given ? `${given}\n${add}` : add)),
+      starter: file(starter ?? (given ? `${given}\n` : '')),
+      solution: file(answer ?? (given ? `${given}\n${add}` : add)),
       tests: [...this._showsTests(shows, again), ...tests],
     })
   }

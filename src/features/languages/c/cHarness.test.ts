@@ -57,6 +57,18 @@ describe('C errors', () => {
     expect(title("format specifies type 'int' but the argument has type 'int *'")).toBe('That is an address')
   })
 
+  it('explains mistakes with structs', () => {
+    const title = (message: string) => explainCError({ stage: 'compile', message }).title
+    expect(title("no member named 'aeg' in 'Person'")).toBe('No such member')
+    expect(title("member reference type 'Person' is not a pointer; did you mean to use '.'?")).toBe('Use a dot here')
+    expect(title("member reference type 'Person *' is a pointer; did you mean to use '->'?")).toBe('Use an arrow here')
+    expect(title("invalid operands to binary expression ('Person' and 'Person')")).toBe("Structs can't be compared as a whole")
+    expect(title("invalid operands to binary expression ('double' and 'double')")).not.toBe("Structs can't be compared as a whole")
+    expect(title("member reference base type 'Town[2]' is not a structure or union")).toBe('This has no members')
+    expect(title("passing 'Person' to parameter of incompatible type 'Person *'; take the address with &")).toBe('An address is needed')
+    expect(title("format specifies type 'int' but the argument has type 'Person'")).toBe("A struct can't be shown as a whole")
+  })
+
   it('explains text that is used like a single value or has no room', () => {
     const title = (message: string) => explainCError({ stage: 'compile', message }).title
     expect(title("array type 'char[10]' is not assignable")).toBe("Text can't be copied with =")
