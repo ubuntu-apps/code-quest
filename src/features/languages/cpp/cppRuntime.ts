@@ -43,6 +43,7 @@ extern unsigned __cq_skip_leaks;
 __attribute__((import_module("codequest"), import_name("line"))) unsigned __cq_where();
 __attribute__((import_module("codequest"), import_name("exit"))) void __cq_over();
 void __cq_check_leaks();
+void __cq_throws();
 }
 enum { NEW = 1, NEW_ARRAY = 2 };
 
@@ -199,6 +200,7 @@ void __cxa_free_exception(void *object) { free(of(object)); }
   t->line = throws++ < 2000 ? __cq_where() : 0;
   uncaught++;
   flying = t;
+  __cq_throws();
   __builtin_wasm_throw(0, object);
 }
 void *__cxa_get_exception_ptr(void *object) { return of(object)->adjusted; }
@@ -223,6 +225,7 @@ void __cxa_end_catch() {
   t->handlers = -t->handlers;
   uncaught++;
   flying = t;
+  __cq_throws();
   __builtin_wasm_throw(0, t + 1);
 }
 [[noreturn]] void __cxa_rethrow() {
@@ -306,6 +309,7 @@ __attribute__((export_name("codequest_end"))) void __cq_end() {
 
 // What Clang calls that C doesn't need.
 void __sanitizer_annotate_contiguous_container(const void *, const void *, const void *, const void *) {}
+void __sanitizer_annotate_double_ended_contiguous_container(const void *, const void *, const void *, const void *, const void *, const void *) {}
 void __ubsan_handle_alignment_assumption_abort(void *, void *, void *, void *) { __builtin_trap(); }
 void __asan_poison_cxx_array_cookie(uintptr_t) {}
 uintptr_t __asan_load_cxx_array_cookie(uintptr_t *p) { return *p; }

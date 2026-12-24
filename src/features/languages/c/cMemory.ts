@@ -69,7 +69,7 @@ extern int __cq_fflush(void *) __asm__("fflush");
 __attribute__((import_module("codequest"), import_name("fail"))) extern void __cq_report(const char *, unsigned, unsigned);
 typedef unsigned long __cq_size;
 typedef unsigned char __cq_byte;
-extern __cq_byte __cq_heap_base __asm__("__heap_base");
+extern __cq_byte __cq_heap_base __asm__("__heap_base"), __cq_stack_high __asm__("__stack_high");
 enum { __CQ_HEAP = 64 << 20, __CQ_SPACE = 96 << 20, __CQ_FILL = 0xCB, __CQ_WIDE = 256, __CQ_NARROW = 32, __CQ_LITERALS = 2000 };
 unsigned __cq_line;
 unsigned long __cq_room = ~0ul;
@@ -78,6 +78,7 @@ static __cq_size __cq_start, __cq_top, __cq_live, __cq_made;
 static struct { __cq_size from, to; } __cq_literals[__CQ_LITERALS];
 static int __cq_literal_count;
 static __cq_size __cq_literal_from = ~0ul, __cq_literal_to;
+static int __cq_thrown;
 
 _Noreturn static void __cq_stop(const char *kind, unsigned line, unsigned other) {
   __cq_fflush(0);
@@ -123,7 +124,7 @@ static void __cq_check(__cq_size at, __cq_size size) {
   if (at < 1024 || end < at || end > __CQ_SPACE || (__cq_start && at >= __cq_top)) __cq_stop("pointer", 0, 0);
   for (__cq_size s = at >> 3; s <= (end - 1) >> 3; s++) {
     __cq_byte v = __cq_shadow[s];
-    if (v == 0) continue;
+    if (v == 0 || (v == 0xf5 && __cq_thrown)) continue;
     if (v >= 8 || (end - (s << 3) > v)) __cq_bad(at > (s << 3) ? at : s << 3, s);
   }
 }
@@ -235,6 +236,7 @@ static __cq_byte __cq_frame_used[11][__CQ_FRAMES / 64];
 static unsigned __cq_frame_next[11];
 int __asan_option_detect_stack_use_after_return = 1;
 static __cq_size __cq_frame(int kind, __cq_size size) {
+  if (__cq_thrown) return 0;
   __cq_size each = 64ul << kind, count = __CQ_FRAMES / each;
   for (__cq_size tries = 0; tries < count && tries < 32; tries++) {
     unsigned i = __cq_frame_next[kind]++ % count;
@@ -251,6 +253,16 @@ static void __cq_frame_end(int kind, __cq_size at) {
   __cq_size each = 64ul << kind;
   **(__cq_byte **)(at + each - sizeof(void *)) = 0;
   __cq_mark(at, each, 0xf5);
+}
+/* C++ calls this for each \`throw\`. When an exception passes through a function with something to
+   tidy up, Clang gives that function's frame back too early, as if it had returned. So from the
+   first exception on, frames aren't used again, and 0xf5 (its variables are gone) isn't believed.
+   Functions that the exception leaves don't tidy their guarded space on the stack, so it goes here. */
+void __cq_throws(void) {
+  __cq_byte here;
+  __cq_thrown = 1;
+  __cq_size from = (__cq_size)&here & ~7ul;
+  __cq_mark(from, (__cq_size)&__cq_stack_high - from, 0);
 }
 #define __CQ_FRAME(k) \\
   __cq_size __asan_stack_malloc_##k(__cq_size n) { return __cq_frame(k, n); } \\

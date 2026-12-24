@@ -19,6 +19,11 @@ export class CppBuilders extends CBuilders {
     return [...['iostream', ...headers].map(CBuilders._include), '', 'int main() {', ...lines, '}'].join('\n')
   }
 
+  /** Like C's, with headers too: these lines of `main` fail with an error containing `error`. */
+  fails(error, body, headers = []) {
+    return { code: this.programWith(headers, body), error }
+  }
+
   /** A header's text: `header('shapes.h', 'int area(int w, int h);', ['string'])`. */
   header(_name, body, includes = []) {
     const own = includes.length > 0 ? `${includes.map(CBuilders._include).join('\n')}\n\n` : ''

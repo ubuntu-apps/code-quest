@@ -3,6 +3,7 @@ declare module '@live-codes/clang-wasm/toolchain' {
   export interface ClangToolchain {
     runtime: {
       compile(options: { input: string; code: string; obj: string; language: 'C' | 'CPP'; compileArgs: string[] }): Promise<unknown>
+      run(module: unknown, log: unknown, ...command: string[]): Promise<unknown>
       link(objects: string[], program: string, debug: 'none', language: 'C' | 'CPP'): Promise<unknown>
       memfs: { getFileContents(path: string): Uint8Array }
     }

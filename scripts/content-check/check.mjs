@@ -1,8 +1,11 @@
 /**
  * Checks every course's lessons by running them, the same way the app does (see ContentChecker.mjs).
  *
- * Usage: node scripts/content-check/check.mjs [--language r] [--section python/data_and_apis] [--all-strict] [--verbose] [--require-engines]
+ * Usage: node scripts/content-check/check.mjs [--language r] [--section python/data_and_apis] [--stage grids,sorting] [--part 1/3] [--all-strict] [--verbose] [--require-engines]
  *   (npm run check:content)
+ *
+ * --stage checks only some stages. --part 1/3 checks every third stage, so that a slow section can
+ * be checked by three commands at the same time.
  *
  * JavaScript runs in Node itself, C and C++ in Clang from the npm packages. Python and SQL run on Python 3 (python3 or python on PATH, or set CQ_PYTHON; pandas for the
  * pandas lessons). R runs in webR: npm install --no-save webr@0.4.2 first. A course whose engine
@@ -32,6 +35,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const args = process.argv.slice(2)
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null)
 const language = option('--language')
+const stageIds = option('--stage')?.split(',')
+const [part, parts] = (option('--part') ?? '1/1').split('/').map(Number)
 
 const python = new PythonEngine(root)
 /** Each language's checker. A new language is one more line here. */
@@ -57,6 +62,7 @@ const checker = new ContentChecker({
   config: JSON.parse(readFileSync(join(root, 'scripts', 'curriculum-check.json'), 'utf8')),
   language,
   section: option('--section'),
+  stages: (id, i) => (!stageIds || stageIds.includes(id)) && i % parts === part - 1,
   allStrict: args.includes('--all-strict'),
 })
 const report = await checker.run()

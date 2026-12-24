@@ -11,7 +11,7 @@ import { Worker } from 'node:worker_threads'
 const THREAD = new URL('./clang-thread.mjs', import.meta.url)
 
 export class ClangEngine {
-  constructor({ language = 'c', size = Math.min(3, Math.max(1, cpus().length - 1)), timeoutMs = 20_000 } = {}) {
+  constructor({ language = 'c', size = Math.min(3, Math.max(1, cpus().length - 1)), timeoutMs = 60_000 } = {}) {
     this.language = language
     this.size = size
     this.timeoutMs = timeoutMs

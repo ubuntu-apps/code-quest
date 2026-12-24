@@ -19,14 +19,16 @@ export class ContentChecker {
    * @param {object} options.config scripts/curriculum-check.json
    * @param {string | null} [options.language] Check only this course.
    * @param {string | null} [options.section] Check only this section (`python/data_and_apis`).
+   * @param {(id: string, index: number) => boolean} [options.stages] Which stages of a section to check (all by default).
    * @param {boolean} [options.allStrict] Treat every section as strict.
    * @param {(message: string) => void} [options.log]
    */
-  constructor({ source, checkers, config, language = null, section = null, allStrict = false, log = console.log }) {
+  constructor({ source, checkers, config, language = null, section = null, stages = () => true, allStrict = false, log = console.log }) {
     this.source = source
     this.checkers = checkers
     this.language = language
     this.section = section
+    this.stages = stages
     this.log = log
     this.report = new Report(config, { allStrict })
     /** Courses whose code wasn't run here, and why. */
@@ -53,6 +55,7 @@ export class ContentChecker {
         if (this.section && `${course.id}/${ref.id}` !== this.section) continue
         const section = this.report.section(course.id, ref.id)
         const file = await this.source.content(`${folder}${ref.path}`)
+        file.levels = file.levels.filter((level, i) => this.stages(level.id, i))
         this.checkShared(file, section, this.hasRunnableCode(course.id))
         await checker?.checkSection(file, section)
       }
