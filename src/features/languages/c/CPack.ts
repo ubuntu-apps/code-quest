@@ -11,18 +11,22 @@ import language from './language.json'
 export class CPack extends LanguagePack {
   private loaded: Promise<CRuntime> | null = null
 
-  constructor() {
-    super(language)
+  constructor(spec: unknown = language) {
+    super(spec)
+  }
+
+  /** Loads the code that runs programs. */
+  protected async start(): Promise<CRuntime> {
+    const { CRuntime } = await import('./CRuntime')
+    return new CRuntime()
   }
 
   /** The runtime, loaded on first use. A failed load is forgotten, so the next run tries again. */
   runtime(): Promise<CRuntime> {
-    this.loaded ??= import('./CRuntime')
-      .then(({ CRuntime }) => new CRuntime())
-      .catch((error: unknown) => {
-        this.loaded = null
-        throw error
-      })
+    this.loaded ??= this.start().catch((error: unknown) => {
+      this.loaded = null
+      throw error
+    })
     return this.loaded
   }
 

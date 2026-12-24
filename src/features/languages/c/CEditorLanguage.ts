@@ -4,7 +4,7 @@ import { EditorLanguage, type SuggestionContext } from '../EditorLanguage'
 export class CEditorLanguage extends EditorLanguage {
   /**
    * Names already used in this code, names from the challenge's instructions, then
-   * C's words. Like Python's, from
+   * the language's words (C or C++). Like Python's, from
    * the second letter.
    */
   completionSource({ extraNames }: SuggestionContext): CompletionSource {

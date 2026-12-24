@@ -1,5 +1,5 @@
 /**
- * Compiles and runs C for CChecker in Node, with the same compiler and harness as the app. The
+ * Compiles and runs C and C++ for CChecker and CppChecker in Node, with the same compiler and harness as the app. The
  * compiler comes with the npm package, so there is nothing else to install.
  *
  * Several compilers work at the same time, each in a thread (clang-thread.mjs, about 600 MB of
@@ -11,7 +11,8 @@ import { Worker } from 'node:worker_threads'
 const THREAD = new URL('./clang-thread.mjs', import.meta.url)
 
 export class ClangEngine {
-  constructor({ size = Math.min(3, Math.max(1, cpus().length - 1)), timeoutMs = 20_000 } = {}) {
+  constructor({ language = 'c', size = Math.min(3, Math.max(1, cpus().length - 1)), timeoutMs = 20_000 } = {}) {
+    this.language = language
     this.size = size
     this.timeoutMs = timeoutMs
     this.idle = []
@@ -25,13 +26,13 @@ export class ClangEngine {
   /** A new compiler that has compiled one program, so loading it doesn't count as a program's time. */
   ready() {
     return new Promise((resolve, reject) => {
-      const worker = new Worker(THREAD)
+      const worker = new Worker(THREAD, { workerData: { language: this.language } })
       worker.once('error', reject)
       worker.once('message', () => {
         worker.off('error', reject)
         resolve(worker)
       })
-      worker.postMessage({ code: 'int main(void) { return 0; }', input: '' })
+      worker.postMessage({ code: 'int main() { return 0; }', input: '' })
     })
   }
 

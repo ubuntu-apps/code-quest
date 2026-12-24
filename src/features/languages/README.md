@@ -13,7 +13,7 @@ The shared classes:
 
 - `LanguageRules` turns `language.json` into what the app and the content checker ask for: labels, flags, colouring (`Highlighter`), and which lesson blocks get "Try it". No runtime, no UI, so Node can load it (`scripts/content-check`).
 - `keys.json` is the phone key bar every language starts from: indent keys, brackets, quotes and operators. A language's `keys` only adds its own (`"add"`, placed right after the indent keys) and drops what it doesn't use (`"remove"`, by what the key types: `"[]"`, `"''"`). Code without a language gets the base set. `keyBar.ts` puts the two together.
-- `LanguagePack` adds the runtime and the key bar. `PyodidePack` is the base for languages that run on the Python worker (Python, SQL).
+- `LanguagePack` adds the runtime and the key bar. `PyodidePack` is the base for languages that run on the Python worker (Python, SQL). `CPack` is the base for the ones Clang compiles: C++ (`cpp/`) uses C's runtime with its own compiler settings (`cppDialect.ts`), exceptions (`cppRuntime.ts`) and explanations.
 - `EditorLanguage` is the editor's side; `PlainEditorLanguage` is plain text.
 
 `index.ts` lists the packs. The app asks `languagePack(id)` or `packForTestMode(mode)`, never `languageId === 'python'`.

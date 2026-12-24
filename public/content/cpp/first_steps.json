@@ -1,0 +1,305 @@
+{
+  "sectionId": "first_steps",
+  "title": "First steps",
+  "levels": [
+    {
+      "id": "cpp_first_look",
+      "title": "A first look at C++",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "hello",
+          "label": "Hello",
+          "code": "#include <iostream>\n\nint main() {\n    std::cout << \"Hello, C++!\\n\";\n}"
+        },
+        {
+          "id": "read_a_number",
+          "label": "Read a number",
+          "code": "#include <iostream>\n\nint main() {\n    int age = 0;\n    std::cin >> age;\n    std::cout << \"Next year: \" << age + 1 << \"\\n\";\n}"
+        },
+        {
+          "id": "a_growing_list",
+          "label": "A growing list",
+          "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> names = {\"Ana\", \"Ben\"};\n    names.push_back(\"Kim\");\n    for (const std::string& name : names) {\n        std::cout << name << \"\\n\";\n    }\n}"
+        },
+        {
+          "id": "outside_the_list",
+          "label": "Outside the list",
+          "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    // Shows an error: there is no scores[3].\n    std::vector<int> scores = {7, 9, 4};\n    std::cout << scores[3] << \"\\n\";\n}"
+        }
+      ],
+      "intro": {
+        "title": "A first look at C++",
+        "bodyMarkdown": "C++ is behind web browsers, game engines, photo and film programs, and the software in cars and spacecraft. It is fast like C, and brings ready-made tools for text, lists and much more.\n\nC++ code is **compiled**: a program called a compiler first turns all of it into instructions for the computer, then those run. If the compiler finds a mistake, nothing runs, and you get a message with the line number.\n\n```\n#include <iostream>\n\nint main() {\n    std::cout << \"Hello, C++!\\n\";\n}\n```\n\nEvery program starts in `main`. `std::cout` shows what the arrows `<<` send to it, and `\\n` ends the line. It comes from `<iostream>`, and `std::` means \"from the standard library\".\n\nA variable is made with its **type** first: `int` holds a whole number, `double` a decimal one and `std::string` a text. Chain several `<<` to show them together.\n\n```\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string fruit = \"apples\";\n    int count = 4;\n    std::cout << count << \" \" << fruit << \"\\n\";\n}\n```\n\n`std::cin >> age` reads what the user types into the variable `age`. Here the arrows point the other way: towards the variable.\n\nA `std::vector` is a list that can grow. `push_back` adds a value at the end, and `for (int score : scores)` goes through all of them.\n\n```\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> scores = {7, 9};\n    scores.push_back(4);\n    for (int score : scores) {\n        std::cout << score << \"\\n\";\n    }\n}\n```\n\nCodeQuest stops your program and names the line if it uses a value outside a vector or memory that is already gone. C++ on its own often carries on with a wrong value.",
+        "sandboxCode": "#include <iostream>\n\nint main() {\n    std::cout << \"Hello, C++!\\n\";\n    std::cout << 6 * 7 << \"\\n\";\n}",
+        "readMore": {
+          "label": "cppreference: C++ language",
+          "url": "https://en.cppreference.com/w/cpp/language",
+          "source": "cppreference.com"
+        }
+      },
+      "challenges": [
+        {
+          "id": "cpp_first_look-say-hello",
+          "typedOk": true,
+          "title": "Easy: Say hello",
+          "promptMarkdown": "Show exactly `Hello, world!`",
+          "starterCode": "#include <iostream>\n\nint main() {\n    std::cout << \"\";\n}",
+          "hint": "Put the text between the quotes. End it with `\\n`.",
+          "solution": "#include <iostream>\n\nint main() {\n    std::cout << \"Hello, world!\\n\";\n}",
+          "validation": {
+            "mode": "cpp_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Hello, world!",
+                "assertion": "{\"prints\":[\"Hello, world!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cpp_first_look-minutes-in-a-trip",
+          "title": "Easy: Minutes in a trip",
+          "promptMarkdown": "A trip takes `hours` hours and `minutes` minutes. Show the whole trip in minutes, as a number on its own.",
+          "starterCode": "#include <iostream>\n\nint main() {\n    int hours = 3;\n    int minutes = 25;\n\n}",
+          "hint": "An hour is 60 minutes. Send the calculation to `std::cout`.",
+          "solution": "#include <iostream>\n\nint main() {\n    int hours = 3;\n    int minutes = 25;\n    std::cout << hours * 60 + minutes << \"\\n\";\n}",
+          "validation": {
+            "mode": "cpp_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 205",
+                "assertion": "{\"prints\":[\"205\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"hours = 3\",\"hours = 2\"],[\"minutes = 25\",\"minutes = 10\"]],\"prints\":[\"130\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cpp_first_look-a-greeting-by-name",
+          "title": "Medium: A greeting by name",
+          "promptMarkdown": "The program is given a name and an age. Read both with `std::cin` and show what the person will be next year. For `Ana 11`, show `Ana will be 12`.",
+          "starterCode": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    int age = 0;\n\n}",
+          "hint": "Read both at once: `std::cin >> name >> age;`",
+          "solution": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    int age = 0;\n    std::cin >> name >> age;\n    std::cout << name << \" will be \" << age + 1 << \"\\n\";\n}",
+          "validation": {
+            "mode": "cpp_tests",
+            "setupCode": "Ana 11\n",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Ana will be 12",
+                "assertion": "{\"prints\":[\"Ana will be 12\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works for other input",
+                "assertion": "{\"again\":{\"input\":\"Ben 39\\n\",\"prints\":[\"Ben will be 40\"]}}"
+              },
+              {
+                "id": "t3",
+                "label": "Uses std::cin",
+                "assertion": "{\"uses\":\"cin\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cpp_first_look-add-up-a-list",
+          "title": "Medium: Add up a list",
+          "promptMarkdown": "Write a function `total` that gives the sum of all the values in a vector. An empty vector gives 0. `main` already calls it.",
+          "starterCode": "#include <iostream>\n#include <vector>\n\n// Write your function here\n\nint main() {\n    std::vector<int> steps = {1200, 800, 3000, 500};\n    std::cout << total(steps) << \"\\n\";\n}",
+          "hint": "Start with `int total(const std::vector<int>& values) {`. The `&` means that the vector isn't copied.",
+          "solution": "#include <iostream>\n#include <vector>\n\nint total(const std::vector<int>& values) {\n    int sum = 0;\n    for (int value : values) {\n        sum += value;\n    }\n    return sum;\n}\n\nint main() {\n    std::vector<int> steps = {1200, 800, 3000, 500};\n    std::cout << total(steps) << \"\\n\";\n}",
+          "validation": {
+            "mode": "cpp_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 5500",
+                "assertion": "{\"prints\":[\"5500\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "total({1, 2, 3, 4}) gives 10",
+                "assertion": "{\"expr\":\"__builtin_fabs(static_cast<double>(total({1, 2, 3, 4})) - (10)) < 0.0001\"}"
+              },
+              {
+                "id": "t3",
+                "label": "total({-5}) gives -5",
+                "assertion": "{\"expr\":\"__builtin_fabs(static_cast<double>(total({-5})) - (-5)) < 0.0001\"}"
+              },
+              {
+                "id": "t4",
+                "label": "total({}) gives 0",
+                "assertion": "{\"expr\":\"__builtin_fabs(static_cast<double>(total({})) - (0)) < 0.0001\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cpp_first_look-swap-two-texts",
+          "title": "Hard: Swap two texts",
+          "promptMarkdown": "Write a function `trade` that swaps the values of two `std::string` variables. It returns nothing (`void`).",
+          "starterCode": "#include <iostream>\n#include <string>\n\n// Write your function here\n\nint main() {\n    std::string left = \"tea\";\n    std::string right = \"milk\";\n    trade(left, right);\n    std::cout << left << \" \" << right << \"\\n\";\n}",
+          "hint": "With `&` after the type, a parameter **is** the caller's variable: `void trade(std::string& a, std::string& b)`. Keep one value in another variable before you change it.",
+          "solution": "#include <iostream>\n#include <string>\n\nvoid trade(std::string& a, std::string& b) {\n    std::string kept = a;\n    a = b;\n    b = kept;\n}\n\nint main() {\n    std::string left = \"tea\";\n    std::string right = \"milk\";\n    trade(left, right);\n    std::cout << left << \" \" << right << \"\\n\";\n}",
+          "validation": {
+            "mode": "cpp_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows milk tea",
+                "assertion": "{\"prints\":[\"milk tea\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "With std::string x = \"sun\", y = \"moon\": after trade(x, y), x == \"moon\" and y == \"sun\"",
+                "assertion": "{\"expr\":\"[&]() -> bool { std::string x = \\\"sun\\\", y = \\\"moon\\\"; trade(x, y); return x == \\\"moon\\\" && y == \\\"sun\\\"; }()\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cpp_first_look-fair-shares",
+          "title": "Expert: Fair shares",
+          "promptMarkdown": "Write a function `share` that divides `sweets` among `children` and gives how many each one gets. When there are no children, or fewer than none, it throws a `std::invalid_argument`.",
+          "starterCode": "#include <iostream>\n#include <stdexcept>\n\n// Write your function here\n\nint main() {\n    std::cout << share(17, 5) << \"\\n\";\n    try {\n        std::cout << share(17, 0) << \"\\n\";\n    } catch (const std::invalid_argument& error) {\n        std::cout << \"Not possible\\n\";\n    }\n}",
+          "hint": "Check `children` first. `throw std::invalid_argument(\"no children\");` leaves the function at once, and `main` catches it.",
+          "solution": "#include <iostream>\n#include <stdexcept>\n\nint share(int sweets, int children) {\n    if (children <= 0) {\n        throw std::invalid_argument(\"no children\");\n    }\n    return sweets / children;\n}\n\nint main() {\n    std::cout << share(17, 5) << \"\\n\";\n    try {\n        std::cout << share(17, 0) << \"\\n\";\n    } catch (const std::invalid_argument& error) {\n        std::cout << \"Not possible\\n\";\n    }\n}",
+          "validation": {
+            "mode": "cpp_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows the right lines",
+                "assertion": "{\"prints\":[\"3\",\"Not possible\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "share(20, 4) gives 5",
+                "assertion": "{\"expr\":\"__builtin_fabs(static_cast<double>(share(20, 4)) - (5)) < 0.0001\"}"
+              },
+              {
+                "id": "t3",
+                "label": "share(2, 3) gives 0",
+                "assertion": "{\"expr\":\"__builtin_fabs(static_cast<double>(share(2, 3)) - (0)) < 0.0001\"}"
+              },
+              {
+                "id": "t4",
+                "label": "share(5, 0) throws std::invalid_argument",
+                "assertion": "{\"expr\":\"[&]() -> bool { try { (void)(share(5, 0)); return false; } catch (const std::invalid_argument&) { return true; } }()\"}"
+              },
+              {
+                "id": "t5",
+                "label": "share(5, -2) throws std::invalid_argument",
+                "assertion": "{\"expr\":\"[&]() -> bool { try { (void)(share(5, -2)); return false; } catch (const std::invalid_argument&) { return true; } }()\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "cpp_first_look-q-7rl8dm",
+            "type": "mcq",
+            "prompt": "Where does a C++ program start?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "In `std::cout`"
+              },
+              {
+                "id": "b",
+                "label": "In `<iostream>`"
+              },
+              {
+                "id": "c",
+                "label": "At the first line of the file"
+              },
+              {
+                "id": "d",
+                "label": "In `main`"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Every C++ program starts in the function called `main`."
+          },
+          {
+            "id": "cpp_first_look-q-3eac9h",
+            "type": "mcq",
+            "prompt": "What does `std::cout << 7 / 2;` show?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "An error"
+              },
+              {
+                "id": "b",
+                "label": "`3`"
+              },
+              {
+                "id": "c",
+                "label": "`3.5`"
+              },
+              {
+                "id": "d",
+                "label": "`4`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Dividing two whole numbers gives a whole number: the part after the point is dropped."
+          },
+          {
+            "id": "cpp_first_look-q-14dqqtc",
+            "type": "mcq",
+            "prompt": "What does this show?\n```\nstd::vector<int> v = {5, 6};\nv.push_back(7);\nstd::cout << v.size();\n```",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`7`"
+              },
+              {
+                "id": "b",
+                "label": "`2`"
+              },
+              {
+                "id": "c",
+                "label": "`3`"
+              },
+              {
+                "id": "d",
+                "label": "`5`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "`push_back` adds one value, so there are three."
+          },
+          {
+            "id": "cpp_first_look-q-1ltsq3f",
+            "type": "shortText",
+            "prompt": "What does this show?\n```\nvoid add_one(int& n) {\n    n++;\n}\n\nint main() {\n    int a = 4;\n    add_one(a);\n    std::cout << a;\n}\n```",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "5"
+            },
+            "explanation": "With `&`, `n` is another name for `a`, so `a` itself changes."
+          }
+        ]
+      }
+    }
+  ]
+}

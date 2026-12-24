@@ -1,32 +1,45 @@
-/** Compiles C with the Clang toolchain: shared by the app's compiler worker and the content checker. */
+/** Compiles C and C++ with the Clang toolchain: shared by the app's compiler worker and the content checker. */
 import { CLANG_DRIVER_DEFAULT_ARGS, compilerDiagnostics, type ClangToolchain } from '@live-codes/clang-wasm/toolchain'
 import { isHeader, type SourceFile } from './cFiles.ts'
 import type { Compiled, CompileOptions } from './cHarness.ts'
+import { CPP_LIBRARY, CPP_LIBRARY_ARGS, CPP_SETTINGS } from '../cpp/cppRuntime.ts'
 import { MEMORY_LIBRARY, MEMORY_LIBRARY_ARGS } from './cMemory.ts'
 
-const LIBRARY = 'codequest/memory'
+/** What is linked into programs. */
+const LIBRARIES = {
+  memory: { language: 'C', name: 'codequest/memory', code: MEMORY_LIBRARY, args: MEMORY_LIBRARY_ARGS },
+  exceptions: { language: 'CPP', name: 'codequest/exceptions', code: CPP_LIBRARY, args: CPP_LIBRARY_ARGS },
+  settings: { language: 'CPP', name: 'codequest/settings', code: CPP_SETTINGS, args: [] },
+} as const
+type Library = keyof typeof LIBRARIES
 
-/** The compilers that have the library of memory checks ready: it is compiled once for each. */
-const prepared = new WeakSet<ClangToolchain>()
+/** The libraries that each compiler has ready: they are compiled once. */
+const prepared = new WeakMap<ClangToolchain, Set<Library>>()
 
-export function compileWith(toolchain: ClangToolchain, files: SourceFile[], { args, checked = false }: CompileOptions): Promise<Compiled> {
+export function compileWith(toolchain: ClangToolchain, files: SourceFile[], { args, language = 'C', checked = false }: CompileOptions): Promise<Compiled> {
   const { runtime } = toolchain
-  const compile = (name: string, code: string, compileArgs: string[]) =>
-    runtime.compile({ input: `${name}.c`, code, obj: `${name}.o`, language: 'C', compileArgs: [...CLANG_DRIVER_DEFAULT_ARGS, ...compileArgs] })
+  const extension = { C: 'c', CPP: 'cpp' }
+  // C++ always needs its exceptions, which need the library of memory checks.
+  const libraries: Library[] = language === 'CPP' ? ['memory', 'exceptions', ...(checked ? [] : ['settings' as const])] : checked ? ['memory'] : []
+  const compile = (name: string, code: string, language: 'C' | 'CPP', compileArgs: readonly string[]) =>
+    runtime.compile({ input: `${name}.${extension[language]}`, code, obj: `${name}.o`, language, compileArgs: [...CLANG_DRIVER_DEFAULT_ARGS, ...compileArgs] })
   return toolchain.lock(async () => {
     const { result, raw, error } = await toolchain.captureCompilerOutput(async () => {
-      if (checked && !prepared.has(toolchain)) {
-        toolchain.addFile(`${LIBRARY}.c`, '')
-        await compile(LIBRARY, MEMORY_LIBRARY, MEMORY_LIBRARY_ARGS)
-        prepared.add(toolchain)
+      const ready = prepared.get(toolchain) ?? new Set()
+      prepared.set(toolchain, ready)
+      for (const library of libraries.filter((library) => !ready.has(library))) {
+        const { language, name, code, args } = LIBRARIES[library]
+        toolchain.addFile(`${name}.${extension[language]}`, '')
+        await compile(name, code, language, args)
+        ready.add(library)
       }
       for (const { name, code } of files) toolchain.addFile(name, code)
-      const sources = files.filter((file) => !isHeader(file)).map((file) => ({ ...file, name: file.name.replace(/\.c$/, '') }))
+      const sources = files.filter((file) => !isHeader(file)).map((file) => ({ ...file, name: file.name.replace(/\.\w+$/, '') }))
       for (const { name, code, before } of sources) {
         if (before !== undefined) toolchain.addFile(`${name}.codequest.h`, before)
-        await compile(name, code, [...args, ...(before === undefined ? [] : ['-include', `${name}.codequest.h`])])
+        await compile(name, code, language, [...args, ...(before === undefined ? [] : ['-include', `${name}.codequest.h`])])
       }
-      await runtime.link([...sources.map(({ name }) => `${name}.o`), ...(checked ? [`${LIBRARY}.o`] : [])], 'main.wasm', 'none', 'C')
+      await runtime.link([...sources.map(({ name }) => `${name}.o`), ...libraries.map((library) => `${LIBRARIES[library].name}.o`)], 'main.wasm', 'none', language)
       return Uint8Array.from(runtime.memfs.getFileContents('main.wasm'))
     })
     return { program: error || !result?.length ? null : result, messages: compilerDiagnostics(raw) }

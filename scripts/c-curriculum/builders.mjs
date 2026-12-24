@@ -17,6 +17,8 @@ export const c = String.raw
 const linesOf = (text) => (text ? text.split('\n') : [])
 
 export class CBuilders extends CourseBuilders {
+  static TEST_MODE = 'c_tests'
+
   /**
    * A C challenge. `tests` are [label, assertion] pairs, made with the helpers below. `input` is
    * what the program reads with `scanf` when it is run and checked. `typedOk: true` is for
@@ -31,7 +33,7 @@ export class CBuilders extends CourseBuilders {
       starterCode: starter,
       hint,
       solution,
-      validation: { mode: 'c_tests', setupCode: input, tests: this._tests(tests) },
+      validation: { mode: this.constructor.TEST_MODE, setupCode: input, tests: this._tests(tests) },
     }
   }
 
