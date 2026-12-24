@@ -6,6 +6,7 @@ import { ownershipTopics } from './ownership.mjs'
 import { structsEnumsTopics } from './structs-enums.mjs'
 import { collectionsTopics } from './collections.mjs'
 import { errorsTopics } from './errors.mjs'
+import { traitsTopics } from './traits.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
@@ -15,4 +16,5 @@ export const COURSE = [
   { sectionId: 'structs_enums', title: 'Structs and enums', filename: 'structs_enums.json', topics: structsEnumsTopics },
   { sectionId: 'collections', title: 'Collections', filename: 'collections.json', topics: collectionsTopics },
   { sectionId: 'errors', title: 'Handling errors', filename: 'errors.json', topics: errorsTopics },
+  { sectionId: 'traits', title: 'Traits and generics', filename: 'traits.json', topics: traitsTopics },
 ]
