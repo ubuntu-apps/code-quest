@@ -35,6 +35,8 @@ export function ReadMoreModal({ levelTitle, url, source, onClose }: ReadMoreModa
         // The embedded page can run its scripts and open links, but can't take over the app.
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
+        // On the Rust course's isolated page (lib/isolation.ts), other sites may only be shown without their cookies.
+        {...(window.crossOriginIsolated ? { credentialless: '' } : {})}
       />
       <p className="cq-muted cq-modal-note">
         Some sites don't allow being shown inside other apps. If the page stays blank, use Open original.

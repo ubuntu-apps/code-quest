@@ -1,0 +1,981 @@
+{
+  "sectionId": "first_steps",
+  "title": "First steps",
+  "levels": [
+    {
+      "id": "first_program",
+      "title": "Your first program",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "several_lines",
+          "label": "Several lines",
+          "code": "fn main() {\n    println!(\"One\");\n    println!(\"Two\\nThree\");\n}"
+        },
+        {
+          "id": "a_mistake",
+          "label": "A mistake",
+          "code": "fn main() {\n    // Shows an error: the semicolon is missing.\n    println!(\"Hello\")\n    println!(\"Bye\");\n}"
+        }
+      ],
+      "intro": {
+        "title": "Your first program",
+        "bodyMarkdown": "Rust is a language for programs that should be **fast and safe**: parts of browsers, of Windows and Linux, and tools that run on millions of servers are written in it. It is known for its strict compiler, which finds many mistakes before the program ever runs. Better still, it explains them well.\n\nEvery program starts in `main`:\n\n```\nfn main() {\n    println!(\"Hello, Rust!\");\n}\n```\n\n`fn` begins a function, and its lines stand between `{` and `}`. Most lines end with a semicolon `;`.\n\n`println!` shows a line. The `!` belongs to it: it says that this is a **macro**, which can do a little more than a function. Each `{}` in the text is a place for a value:\n\n```\nfn main() {\n    println!(\"{} apples and {} pears\", 3, 4);\n    println!(\"Together: {}\", 3 + 4);\n}\n```\n\n`print!` without `ln` stays on the same line. And what stands after `//` is a comment, which Rust skips:\n\n```\nfn main() {\n    // Three pieces, one line\n    print!(\"Ready, \");\n    print!(\"steady, \");\n    println!(\"go!\");\n}\n```\n\nRust is compiled: the whole program is translated first, and then it runs. If something is wrong anywhere, it doesn't start at all, and you see the first mistake with its line.",
+        "sandboxCode": "fn main() {\n    println!(\"Hello from my first Rust program!\");\n    println!(\"2 + 2 is {}\", 2 + 2);\n}",
+        "readMore": {
+          "label": "The Rust Book: Hello, World!",
+          "url": "https://doc.rust-lang.org/book/ch01-02-hello-world.html",
+          "source": "doc.rust-lang.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "first_program-say-hello",
+          "typedOk": true,
+          "title": "Easy: Say hello",
+          "promptMarkdown": "Show the line `Hello, Rust!`.",
+          "starterCode": "fn main() {\n\n}",
+          "hint": "`println!(\"…\");`, with the text in double quotes.",
+          "solution": "fn main() {\n    println!(\"Hello, Rust!\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Hello, Rust!",
+                "assertion": "{\"prints\":[\"Hello, Rust!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_program-two-lines",
+          "typedOk": true,
+          "title": "Easy: Two lines",
+          "promptMarkdown": "Show `Rust is fast` and, in a second line, `Rust is safe`.",
+          "starterCode": "fn main() {\n\n}",
+          "hint": "One `println!` for each line.",
+          "solution": "fn main() {\n    println!(\"Rust is fast\");\n    println!(\"Rust is safe\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows the right lines",
+                "assertion": "{\"prints\":[\"Rust is fast\",\"Rust is safe\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_program-let-rust-calculate",
+          "typedOk": true,
+          "title": "Medium: Let Rust calculate",
+          "promptMarkdown": "Show `A day has 86400 seconds`. Let Rust work out the number: 24 hours, 60 minutes, 60 seconds.",
+          "starterCode": "fn main() {\n\n}",
+          "hint": "Put `{}` where the number belongs, and the calculation after the comma.",
+          "solution": "fn main() {\n    println!(\"A day has {} seconds\", 24 * 60 * 60);\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows A day has 86400 seconds",
+                "assertion": "{\"prints\":[\"A day has 86400 seconds\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Rust does the calculating",
+                "assertion": "{\"matches\":\"\\\\*\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_program-repair-it",
+          "typedOk": true,
+          "title": "Medium: Repair it",
+          "promptMarkdown": "This program has three mistakes. Repair it, so that it shows `Tea: 3` and `Coffee: 4`.",
+          "starterCode": "fn main() {\n    printn!(\"Tea: {}\", 3);\n    println!(\"Coffee: {}\", 4)\n    println(\"Bye\");\n}",
+          "hint": "Look at the name in the first line and at the end of the second. The third line has too little, and isn't wanted at all.",
+          "solution": "fn main() {\n    println!(\"Tea: {}\", 3);\n    println!(\"Coffee: {}\", 4);\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows the right lines",
+                "assertion": "{\"prints\":[\"Tea: 3\",\"Coffee: 4\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_program-all-in-one-line",
+          "typedOk": true,
+          "title": "Hard: All in one line",
+          "promptMarkdown": "Show the line `1-2-3-go!` with **three** `print!` and one `println!`.",
+          "starterCode": "fn main() {\n\n}",
+          "hint": "`print!` doesn't go to a new line.",
+          "solution": "fn main() {\n    print!(\"1-\");\n    print!(\"2-\");\n    print!(\"3-\");\n    println!(\"go!\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 1-2-3-go!",
+                "assertion": "{\"prints\":[\"1-2-3-go!\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Uses print! three times",
+                "assertion": "{\"matches\":\"(?:\\\\bprint!\\\\s*\\\\([\\\\s\\\\S]*){3}\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_program-signs-that-mean-something",
+          "typedOk": true,
+          "title": "Expert: Signs that mean something",
+          "promptMarkdown": "Show exactly these two lines:\n\n```text\nShe said \"hi\" {twice}\nC:\\rust\n```\n\nIn a text, `\\\"` stands for a double quote and `\\\\` for a backslash. A curly bracket is written twice: `{{` and `}}`.",
+          "starterCode": "fn main() {\n\n}",
+          "hint": "Each of these signs needs a partner in front of it, or itself a second time.",
+          "solution": "fn main() {\n    println!(\"She said \\\"hi\\\" {{twice}}\");\n    println!(\"C:\\\\rust\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows the right lines",
+                "assertion": "{\"prints\":[\"She said \\\"hi\\\" {twice}\",\"C:\\\\rust\"]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "first_program-q-1iv2we1",
+            "type": "mcq",
+            "prompt": "Where does every Rust program start?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "In main"
+              },
+              {
+                "id": "b",
+                "label": "In println!"
+              },
+              {
+                "id": "c",
+                "label": "At the end"
+              },
+              {
+                "id": "d",
+                "label": "In the first line"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Whatever stands in `main` runs from top to bottom."
+          },
+          {
+            "id": "first_program-q-14gafk4",
+            "type": "mcq",
+            "prompt": "What does `println!(\"{} + {}\", 1, 2);` show?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "1 + 2"
+              },
+              {
+                "id": "b",
+                "label": "3"
+              },
+              {
+                "id": "c",
+                "label": "{} + {}"
+              },
+              {
+                "id": "d",
+                "label": "1 2"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Each `{}` is replaced by the next value. The `+` is just text."
+          },
+          {
+            "id": "first_program-q-1exngix",
+            "type": "mcq",
+            "prompt": "What is the difference between `print!` and `println!`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "print! shows only numbers"
+              },
+              {
+                "id": "b",
+                "label": "println! ends the line"
+              },
+              {
+                "id": "c",
+                "label": "print! is faster"
+              },
+              {
+                "id": "d",
+                "label": "There is none"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "The `ln` stands for \"line\"."
+          },
+          {
+            "id": "first_program-q-1f5d16x",
+            "type": "mcq",
+            "prompt": "What happens if a semicolon is missing between two lines?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Rust adds it"
+              },
+              {
+                "id": "b",
+                "label": "Only this line is left out"
+              },
+              {
+                "id": "c",
+                "label": "The program stops there when it runs"
+              },
+              {
+                "id": "d",
+                "label": "The program isn't compiled, and you see where it is missing"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Rust checks everything before the program runs."
+          },
+          {
+            "id": "first_program-q-dk11pd",
+            "type": "mcq",
+            "prompt": "What does the `!` in `println!` say?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Nothing"
+              },
+              {
+                "id": "b",
+                "label": "That it is a macro"
+              },
+              {
+                "id": "c",
+                "label": "That the line is important"
+              },
+              {
+                "id": "d",
+                "label": "That it can fail"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Without it, Rust looks for a function called `println`, and there is none."
+          },
+          {
+            "id": "first_program-q-1e0hxee",
+            "type": "shortText",
+            "prompt": "Which two signs begin a comment?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "//"
+            },
+            "explanation": "Rust skips the rest of the line."
+          }
+        ]
+      }
+    },
+    {
+      "id": "variables",
+      "title": "Variables and numbers",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "decimals",
+          "label": "Decimals",
+          "code": "fn main() {\n    let price = 2.5;\n    let pieces = 3;\n    println!(\"{:.2}\", price * pieces as f64);\n}"
+        },
+        {
+          "id": "without_mut",
+          "label": "Without mut",
+          "code": "fn main() {\n    // Shows an error: points may not change.\n    let points = 10;\n    points = 20;\n    println!(\"{points}\");\n}"
+        }
+      ],
+      "intro": {
+        "title": "Variables and numbers",
+        "bodyMarkdown": "`let` makes a variable. Its name can stand right inside the `{}`:\n\n```\nfn main() {\n    let name = \"Ann\";\n    let age = 12;\n    println!(\"{name} is {age}\");\n}\n```\n\nA variable **stays as it is**, unless you allow it to change with `mut` (for \"mutable\"):\n\n```\nfn main() {\n    let mut points = 10;\n    points = points + 5;\n    points += 1;\n    println!(\"{points}\");\n}\n```\n\nThat may seem strict. But whoever reads `let points` knows at once that it will never change.\n\nEvery value has a **type**. Rust mostly finds it out by itself, but you can write it down: `let age: u32 = 12;`. The most important ones:\n\n| Type | For |\n| --- | --- |\n| `i32` | whole numbers, up to about 2 billion, also below 0 |\n| `u32` | whole numbers from 0 |\n| `i64`, `u64` | very large ones |\n| `f64` | decimal numbers |\n| `bool` | `true` or `false` |\n| `char` | one character: `'a'` |\n\nDifferent types never mix by themselves. With `as`, you turn one number into another type:\n\n```\nfn main() {\n    let slices = 7;\n    let people = 2;\n    println!(\"{}\", slices / people);\n    println!(\"{}\", slices as f64 / people as f64);\n    println!(\"{} left\", slices % people);\n}\n```\n\nTwo whole numbers give a whole number again, and `%` the rest. After a colon, you say how many decimals you want to see: `{price:.2}`.\n\nRust also notices when a number no longer fits. Other languages quietly go on with a wrong one:\n\n```\nfn main() {\n    // Shows an error: a u8 ends at 255.\n    let mut level: u8 = 254;\n    for _ in 0..3 {\n        level += 1;\n    }\n    println!(\"{level}\");\n}\n```\n\nTo read something typed in, make an empty text and let `read_line` fill it. `trim` takes away the line break, and `parse` makes a number of it. The `unwrap` says: \"I am sure that this works.\" If it doesn't, the program stops.",
+        "sandboxCode": "use std::io;\n\nfn main() {\n    let mut line = String::new();\n    io::stdin().read_line(&mut line).unwrap();\n    let n: i32 = line.trim().parse().unwrap();\n    println!(\"{n} times 2 is {}\", n * 2);\n}",
+        "readMore": {
+          "label": "The Rust Book: Variables and Mutability",
+          "url": "https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html",
+          "source": "doc.rust-lang.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "variables-who-is-it",
+          "title": "Easy: Who is it?",
+          "promptMarkdown": "Show `Kim is 11 years old`, with the two variables.",
+          "starterCode": "fn main() {\n    let name = \"Kim\";\n    let age = 11;\n\n}",
+          "hint": "The names of the variables go between the curly brackets.",
+          "solution": "fn main() {\n    let name = \"Kim\";\n    let age = 11;\n    println!(\"{name} is {age} years old\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Kim is 11 years old",
+                "assertion": "{\"prints\":[\"Kim is 11 years old\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"\\\"Kim\\\"\",\"\\\"Lea\\\"\"],[\"11\",\"9\"]],\"prints\":[\"Lea is 9 years old\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "variables-it-should-change",
+          "title": "Easy: It should change",
+          "promptMarkdown": "Rust refuses this program. Change one word, so that it shows `Points: 25`.",
+          "starterCode": "fn main() {\n    let points = 10;\n    points += 15;\n    println!(\"Points: {points}\");\n}",
+          "hint": "Allow the variable to change where it is made.",
+          "solution": "fn main() {\n    let mut points = 10;\n    points += 15;\n    println!(\"Points: {points}\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Points: 25",
+                "assertion": "{\"prints\":[\"Points: 25\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"10\",\"1\"]],\"prints\":[\"Points: 16\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "variables-hours-and-minutes",
+          "title": "Medium: Hours and minutes",
+          "promptMarkdown": "Turn the minutes into hours and minutes: `135 minutes are 2 h 15 min`.",
+          "starterCode": "fn main() {\n    let minutes = 135;\n\n}",
+          "hint": "`/` gives the whole hours, and `%` the rest.",
+          "solution": "fn main() {\n    let minutes = 135;\n    println!(\"{minutes} minutes are {} h {} min\", minutes / 60, minutes % 60);\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 135 minutes are 2 h 15 min",
+                "assertion": "{\"prints\":[\"135 minutes are 2 h 15 min\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"135\",\"59\"]],\"prints\":[\"59 minutes are 0 h 59 min\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "variables-the-average",
+          "title": "Medium: The average",
+          "promptMarkdown": "Show the average of the three numbers with two decimals, such as `Average: 7.33`.",
+          "starterCode": "fn main() {\n    let (a, b, c) = (7, 8, 7);\n\n}",
+          "hint": "Turn the sum into an `f64` before you divide, and divide by `3.0`.",
+          "solution": "fn main() {\n    let (a, b, c) = (7, 8, 7);\n    let average = (a + b + c) as f64 / 3.0;\n    println!(\"Average: {average:.2}\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Average: 7.33",
+                "assertion": "{\"prints\":[\"Average: 7.33\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"(7, 8, 7)\",\"(1, 1, 2)\"]],\"prints\":[\"Average: 1.33\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "variables-the-change",
+          "title": "Hard: The change",
+          "promptMarkdown": "Read two numbers, one in each line: a price in cents, and how many cents somebody gives. Show the change in euros, such as `Change: 7.65`, always with two decimals.",
+          "starterCode": "use std::io;\n\nfn main() {\n    let mut line = String::new();\n    io::stdin().read_line(&mut line).unwrap();\n    let price: i32 = line.trim().parse().unwrap();\n\n}",
+          "hint": "Read the second line just like the first, into a new empty text. 100 cents are one euro.",
+          "solution": "use std::io;\n\nfn main() {\n    let mut line = String::new();\n    io::stdin().read_line(&mut line).unwrap();\n    let price: i32 = line.trim().parse().unwrap();\n    let mut line = String::new();\n    io::stdin().read_line(&mut line).unwrap();\n    let given: i32 = line.trim().parse().unwrap();\n    println!(\"Change: {:.2}\", (given - price) as f64 / 100.0);\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "235\n1000\n",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows Change: 7.65",
+                "assertion": "{\"prints\":[\"Change: 7.65\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works for other input",
+                "assertion": "{\"again\":{\"input\":\"500\\n500\\n\",\"prints\":[\"Change: 0.00\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "variables-never-below-zero",
+          "title": "Expert: Never below zero",
+          "promptMarkdown": "Lives in a game are a `u32`, which can't go below 0. Write `hit(lives, damage)`, which returns the lives that are left, and 0 if the damage is greater. Rust stops the program if you simply subtract too much.",
+          "starterCode": "// Write your function here\n\nfn main() {\n    println!(\"{} {}\", hit(10, 3), hit(2, 3));\n}",
+          "hint": "A function gives back its last value, without a semicolon. Compare first. Or look up `saturating_sub`.",
+          "solution": "fn hit(lives: u32, damage: u32) -> u32 {\n    if damage > lives {\n        0\n    } else {\n        lives - damage\n    }\n}\n\nfn main() {\n    println!(\"{} {}\", hit(10, 3), hit(2, 3));\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows 7 0",
+                "assertion": "{\"prints\":[\"7 0\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "hit(5, 5) gives 0",
+                "assertion": "{\"expr\":\"hit(5, 5) == 0\"}"
+              },
+              {
+                "id": "t3",
+                "label": "hit(0, 1) gives 0",
+                "assertion": "{\"expr\":\"hit(0, 1) == 0\"}"
+              },
+              {
+                "id": "t4",
+                "label": "hit(9, 0) gives 9",
+                "assertion": "{\"expr\":\"hit(9, 0) == 9\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "variables-q-5b45b8",
+            "type": "mcq",
+            "prompt": "What does `mut` do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It makes the variable silent"
+              },
+              {
+                "id": "b",
+                "label": "It deletes the variable"
+              },
+              {
+                "id": "c",
+                "label": "It makes a number negative"
+              },
+              {
+                "id": "d",
+                "label": "It allows the variable to change"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Without it, Rust refuses to give the variable another value."
+          },
+          {
+            "id": "variables-q-13457hc",
+            "type": "mcq",
+            "prompt": "What does `7 / 2` give?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "3.5"
+              },
+              {
+                "id": "b",
+                "label": "1"
+              },
+              {
+                "id": "c",
+                "label": "3"
+              },
+              {
+                "id": "d",
+                "label": "4"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Two whole numbers give a whole number, and the rest is dropped."
+          },
+          {
+            "id": "variables-q-18ek0jm",
+            "type": "mcq",
+            "prompt": "What does `7 % 2` give?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "0.5"
+              },
+              {
+                "id": "b",
+                "label": "3"
+              },
+              {
+                "id": "c",
+                "label": "1"
+              },
+              {
+                "id": "d",
+                "label": "14"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "It is the rest: 7 is 3 times 2 and 1."
+          },
+          {
+            "id": "variables-q-t52t05",
+            "type": "mcq",
+            "prompt": "Which type is for decimal numbers?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "f64"
+              },
+              {
+                "id": "b",
+                "label": "i32"
+              },
+              {
+                "id": "c",
+                "label": "char"
+              },
+              {
+                "id": "d",
+                "label": "u32"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The f stands for \"floating point\"."
+          },
+          {
+            "id": "variables-q-13jpspl",
+            "type": "mcq",
+            "prompt": "What happens with `2 * 1.5`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It gives 3.0"
+              },
+              {
+                "id": "b",
+                "label": "It gives 2"
+              },
+              {
+                "id": "c",
+                "label": "It gives 3"
+              },
+              {
+                "id": "d",
+                "label": "It isn't compiled: the types are different"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Write `2.0 * 1.5`, or turn a variable around with `as f64`."
+          },
+          {
+            "id": "variables-q-4o46hz",
+            "type": "shortText",
+            "prompt": "Which word makes a variable?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "let"
+            },
+            "explanation": "`let age = 12;`"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ownership",
+      "title": "One owner for each value",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "a_copy",
+          "label": "A copy",
+          "code": "fn main() {\n    let a = String::from(\"tea\");\n    let b = a.clone();\n    println!(\"{a} {b}\");\n    let n = 5;\n    let m = n;\n    println!(\"{n} {m}\");\n}"
+        },
+        {
+          "id": "looking_and_changing",
+          "label": "Looking and changing",
+          "code": "fn main() {\n    // Shows an error: first still looks into the list.\n    let mut names = vec![\"Ann\", \"Ben\"];\n    let first = &names[0];\n    names.push(\"Kim\");\n    println!(\"{first}\");\n}"
+        }
+      ],
+      "intro": {
+        "title": "One owner for each value",
+        "bodyMarkdown": "This is the idea that makes Rust special. In languages such as C, the program must give memory back itself, and a mistake with it can crash the program or open the door to attackers. Other languages clean up now and then, which takes time. Rust does neither. It has a simple rule: **every value has exactly one owner**. When the owner ends, the value goes with it.\n\nIf you give a `String` to another variable, it **moves** there. The old name can't be used any more:\n\n```\nfn main() {\n    // Shows an error: the text has moved.\n    let a = String::from(\"tea\");\n    let b = a;\n    println!(\"{a} {b}\");\n}\n```\n\nThe same happens when you hand it to a function. Often, though, a function should only **look** at a value. So you **lend** it, with `&`:\n\n```\nfn length(text: &String) -> usize {\n    text.len()\n}\n\nfn main() {\n    let word = String::from(\"chocolate\");\n    let n = length(&word);\n    println!(\"{word} has {n} letters\");\n}\n```\n\nAfterwards `word` is still yours. A `&` value is called a **reference**.\n\nIf the function should change the value, lend it with `&mut`. The variable must be `mut`, too:\n\n```\nfn shout(text: &mut String) {\n    text.push('!');\n}\n\nfn main() {\n    let mut word = String::from(\"Stop\");\n    shout(&mut word);\n    println!(\"{word}\");\n}\n```\n\nAnd there is a second rule: at any time, there may be **either** any number of `&`, **or** a single `&mut`. So nobody can change something while somebody else is looking at it. Rust checks all of this before the program runs, so it costs no time at all.\n\nIf you really need a second copy, make one with `.clone()`. Simple values such as numbers and `bool` are always copied, so nothing moves there.",
+        "sandboxCode": "fn describe(name: &str, scores: &Vec<i32>) {\n    println!(\"{name} has played {} games\", scores.len());\n}\n\nfn main() {\n    let mut scores = vec![3, 5];\n    scores.push(8);\n    describe(\"Ann\", &scores);\n    println!(\"The last score: {}\", scores[scores.len() - 1]);\n}",
+        "readMore": {
+          "label": "The Rust Book: What Is Ownership?",
+          "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+          "source": "doc.rust-lang.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "ownership-two-texts",
+          "title": "Easy: Two texts",
+          "promptMarkdown": "Rust refuses this program, because the text has moved. Make a copy, so that it shows `cat and cat`.",
+          "starterCode": "fn main() {\n    let a = String::from(\"cat\");\n    let b = a;\n    println!(\"{a} and {b}\");\n}",
+          "hint": "`.clone()` makes a second one.",
+          "solution": "fn main() {\n    let a = String::from(\"cat\");\n    let b = a.clone();\n    println!(\"{a} and {b}\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows cat and cat",
+                "assertion": "{\"prints\":[\"cat and cat\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"\\\"cat\\\"\",\"\\\"dog\\\"\"]],\"prints\":[\"dog and dog\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ownership-only-lend-it",
+          "title": "Easy: Only lend it",
+          "promptMarkdown": "`show` takes the list away, so it can't be used any more afterwards. Change the function and the call, so that the list is only lent.",
+          "starterCode": "fn show(list: Vec<i32>) {\n    println!(\"{} numbers\", list.len());\n}\n\nfn main() {\n    let numbers = vec![4, 7, 9];\n    show(numbers);\n    println!(\"The first is {}\", numbers[0]);\n}",
+          "hint": "Two `&` are missing: one before the type, and one at the call.",
+          "solution": "fn show(list: &Vec<i32>) {\n    println!(\"{} numbers\", list.len());\n}\n\nfn main() {\n    let numbers = vec![4, 7, 9];\n    show(&numbers);\n    println!(\"The first is {}\", numbers[0]);\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows the right lines",
+                "assertion": "{\"prints\":[\"3 numbers\",\"The first is 4\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"vec![4, 7, 9]\",\"vec![1]\"]],\"prints\":[\"1 numbers\",\"The first is 1\"]}}"
+              },
+              {
+                "id": "t3",
+                "label": "Without a copy",
+                "assertion": "{\"avoids\":\"clone\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ownership-change-it-for-me",
+          "title": "Medium: Change it for me",
+          "promptMarkdown": "Write `add_bonus(points, bonus)`, which adds the bonus to **every** number in a list that belongs to somebody else.",
+          "starterCode": "// Write your function here\n\nfn main() {\n    let mut points = vec![10, 20, 30];\n    add_bonus(&mut points, 5);\n    println!(\"{points:?}\");\n}",
+          "hint": "The parameter is a `&mut Vec<i32>`. In `for p in points`, each `p` is a reference, too: `*p += bonus;`.",
+          "solution": "fn add_bonus(points: &mut Vec<i32>, bonus: i32) {\n    for p in points {\n        *p += bonus;\n    }\n}\n\nfn main() {\n    let mut points = vec![10, 20, 30];\n    add_bonus(&mut points, 5);\n    println!(\"{points:?}\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows [15, 25, 35]",
+                "assertion": "{\"prints\":[\"[15, 25, 35]\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "With let mut v = vec![1, 2]: after add_bonus(&mut v, -1), v == [0, 1]",
+                "assertion": "{\"expr\":\"let mut v = vec![1, 2]; add_bonus(&mut v, -1); v == [0, 1]\"}"
+              },
+              {
+                "id": "t3",
+                "label": "With let mut v: Vec<i32> = vec![]: after add_bonus(&mut v, 9), v.is_empty()",
+                "assertion": "{\"expr\":\"let mut v: Vec<i32> = vec![]; add_bonus(&mut v, 9); v.is_empty()\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ownership-the-longer-word",
+          "title": "Medium: The longer word",
+          "promptMarkdown": "Write `longer(a, b)`, which gets two texts as `&str` and returns the longer one as a new `String`. If they are equally long, return the first.",
+          "starterCode": "// Write your function here\n\nfn main() {\n    let first = String::from(\"sun\");\n    println!(\"{}\", longer(&first, \"moon\"));\n    println!(\"{first} is still here\");\n}",
+          "hint": "`a.len()` gives the length, and `a.to_string()` a text of its own.",
+          "solution": "fn longer(a: &str, b: &str) -> String {\n    if b.len() > a.len() {\n        b.to_string()\n    } else {\n        a.to_string()\n    }\n}\n\nfn main() {\n    let first = String::from(\"sun\");\n    println!(\"{}\", longer(&first, \"moon\"));\n    println!(\"{first} is still here\");\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows the right lines",
+                "assertion": "{\"prints\":[\"moon\",\"sun is still here\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "longer(\"abc\", \"xyz\") gives \"abc\"",
+                "assertion": "{\"expr\":\"longer(\\\"abc\\\", \\\"xyz\\\") == \\\"abc\\\"\"}"
+              },
+              {
+                "id": "t3",
+                "label": "longer(\"\", \"x\") gives \"x\"",
+                "assertion": "{\"expr\":\"longer(\\\"\\\", \\\"x\\\") == \\\"x\\\"\"}"
+              },
+              {
+                "id": "t4",
+                "label": "longer(\"four\", \"two\") gives \"four\"",
+                "assertion": "{\"expr\":\"longer(\\\"four\\\", \\\"two\\\") == \\\"four\\\"\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ownership-is-there-one",
+          "title": "Hard: Is there one?",
+          "promptMarkdown": "A list may be empty, and then it has no largest number. Other languages often return a made-up value. Rust has `Option` for this: either `Some(value)`, or `None`. Write `largest(list)`, which looks at a `&[i32]` and returns an `Option<i32>`.",
+          "starterCode": "// Write your function here\n\nfn main() {\n    match largest(&[3, 9, 4]) {\n        Some(n) => println!(\"The largest is {n}\"),\n        None => println!(\"The list is empty\"),\n    }\n}",
+          "hint": "First deal with the empty list: `return None;`. Then begin with `list[0]`, and compare all of them. At the end, wrap the result: `Some(best)`.",
+          "solution": "fn largest(list: &[i32]) -> Option<i32> {\n    if list.is_empty() {\n        return None;\n    }\n    let mut best = list[0];\n    for &n in list {\n        if n > best {\n            best = n;\n        }\n    }\n    Some(best)\n}\n\nfn main() {\n    match largest(&[3, 9, 4]) {\n        Some(n) => println!(\"The largest is {n}\"),\n        None => println!(\"The list is empty\"),\n    }\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows The largest is 9",
+                "assertion": "{\"prints\":[\"The largest is 9\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other values",
+                "assertion": "{\"again\":{\"swap\":[[\"&[3, 9, 4]\",\"&[]\"]],\"prints\":[\"The list is empty\"]}}"
+              },
+              {
+                "id": "t3",
+                "label": "largest(&[-5, -2, -9]) gives Some(-2)",
+                "assertion": "{\"expr\":\"largest(&[-5, -2, -9]) == Some(-2)\"}"
+              },
+              {
+                "id": "t4",
+                "label": "largest(&[]) gives None",
+                "assertion": "{\"expr\":\"largest(&[]) == None\"}"
+              },
+              {
+                "id": "t5",
+                "label": "largest(&[7]) gives Some(7)",
+                "assertion": "{\"expr\":\"largest(&[7]) == Some(7)\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ownership-handing-over",
+          "title": "Expert: Handing over",
+          "promptMarkdown": "A toy has one owner. Write a struct `Child` with a `name: String` and `toys: Vec<String>`. Write `give(from, to, toy)`, which moves the toy with this name from one child to the other and returns `true`. If the first child doesn't have it, nothing changes, and it returns `false`. The toy itself should move, without a copy.",
+          "starterCode": "// Write your function here\n\nfn main() {\n    let mut ann = Child { name: \"Ann\".to_string(), toys: vec![\"ball\".to_string(), \"kite\".to_string()] };\n    let mut ben = Child { name: \"Ben\".to_string(), toys: vec![] };\n    println!(\"{}\", give(&mut ann, &mut ben, \"kite\"));\n    println!(\"{}\", give(&mut ann, &mut ben, \"robot\"));\n    println!(\"{}: {:?}, {}: {:?}\", ann.name, ann.toys, ben.name, ben.toys);\n}",
+          "hint": "`from.toys.iter().position(|t| t == toy)` gives `Some(i)` or `None`. `remove(i)` takes the text out of the list and gives it to you.",
+          "solution": "struct Child {\n    name: String,\n    toys: Vec<String>,\n}\n\nfn give(from: &mut Child, to: &mut Child, toy: &str) -> bool {\n    match from.toys.iter().position(|t| t == toy) {\n        Some(i) => {\n            to.toys.push(from.toys.remove(i));\n            true\n        }\n        None => false,\n    }\n}\n\nfn main() {\n    let mut ann = Child { name: \"Ann\".to_string(), toys: vec![\"ball\".to_string(), \"kite\".to_string()] };\n    let mut ben = Child { name: \"Ben\".to_string(), toys: vec![] };\n    println!(\"{}\", give(&mut ann, &mut ben, \"kite\"));\n    println!(\"{}\", give(&mut ann, &mut ben, \"robot\"));\n    println!(\"{}: {:?}, {}: {:?}\", ann.name, ann.toys, ben.name, ben.toys);\n}",
+          "validation": {
+            "mode": "rust_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Shows the right lines",
+                "assertion": "{\"prints\":[\"true\",\"false\",\"Ann: [\\\"ball\\\"], Ben: [\\\"kite\\\"]\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Without a copy",
+                "assertion": "{\"avoids\":\"clone\"}"
+              },
+              {
+                "id": "t3",
+                "label": "With let mut a = Child { name: String::new(), toys: vec![\"x\".to_string(), \"x\".to_string()] }; let mut b = Child { name: String::new(), toys: vec![\"y\".to_string()] }: after give(&mut a, &mut b, \"x\"), a.toys == [\"x\"] and b.toys == [\"y\", \"x\"]",
+                "assertion": "{\"expr\":\"let mut a = Child { name: String::new(), toys: vec![\\\"x\\\".to_string(), \\\"x\\\".to_string()] }; let mut b = Child { name: String::new(), toys: vec![\\\"y\\\".to_string()] }; give(&mut a, &mut b, \\\"x\\\"); a.toys == [\\\"x\\\"] && b.toys == [\\\"y\\\", \\\"x\\\"]\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "ownership-q-14dag2t",
+            "type": "mcq",
+            "prompt": "How many owners does a value have in Rust?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Two"
+              },
+              {
+                "id": "b",
+                "label": "None"
+              },
+              {
+                "id": "c",
+                "label": "As many as you like"
+              },
+              {
+                "id": "d",
+                "label": "Exactly one"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "When the owner ends, the value is cleaned up. So it happens exactly once."
+          },
+          {
+            "id": "ownership-q-om1tfi",
+            "type": "mcq",
+            "prompt": "After `let b = a;` with a String, what about `a`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It is empty"
+              },
+              {
+                "id": "b",
+                "label": "It can't be used any more"
+              },
+              {
+                "id": "c",
+                "label": "It is still the owner"
+              },
+              {
+                "id": "d",
+                "label": "It is a copy"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "The text has moved to `b`."
+          },
+          {
+            "id": "ownership-q-pwxgmi",
+            "type": "mcq",
+            "prompt": "And after `let b = a;` with a whole number?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Both can be used"
+              },
+              {
+                "id": "b",
+                "label": "It isn't compiled"
+              },
+              {
+                "id": "c",
+                "label": "Only a can be used"
+              },
+              {
+                "id": "d",
+                "label": "Only b can be used"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Simple values are copied."
+          },
+          {
+            "id": "ownership-q-1lt8014",
+            "type": "mcq",
+            "prompt": "What does `&word` mean in a call?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The word is only lent"
+              },
+              {
+                "id": "b",
+                "label": "The word is moved"
+              },
+              {
+                "id": "c",
+                "label": "A copy is made"
+              },
+              {
+                "id": "d",
+                "label": "The word is deleted"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The function may look at it, and it stays yours."
+          },
+          {
+            "id": "ownership-q-1pnlsod",
+            "type": "mcq",
+            "prompt": "How many `&mut` to the same value may be in use at the same time?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Any number"
+              },
+              {
+                "id": "b",
+                "label": "None"
+              },
+              {
+                "id": "c",
+                "label": "One"
+              },
+              {
+                "id": "d",
+                "label": "Two"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "And while it exists, nobody else may look, either."
+          },
+          {
+            "id": "ownership-q-vynpyy",
+            "type": "shortText",
+            "prompt": "Which method makes a second copy of a String? Write its name only.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "clone"
+            },
+            "explanation": "`let b = a.clone();`"
+          }
+        ]
+      }
+    }
+  ]
+}

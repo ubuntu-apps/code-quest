@@ -3,25 +3,15 @@ import { CLANG_CACHE } from '../../../runtimeVersions'
 import type { RuntimeAssertionTest } from '../../curriculum/content/types'
 import type { ChallengeCheckResult, CodeRunResult, FriendlyCodeError } from '../LanguagePack'
 import { CodeRuntime, type RuntimeRunOptions, type RunWording } from '../runtime/CodeRuntime'
+import { Interrupted, runInWorker } from '../runtime/programRun'
 import type { CompilerReply, CompilerRequest } from './cCompilerWorker'
 import { explainCError } from './cErrors'
 import type { SourceFile } from './cFiles'
 import { C, checkC, runC, type CError, type CHost, type Compiled, type CompileOptions, type CResult, type Dialect, type Executed } from './cHarness'
-import type { ProgramJob, ProgramMessage } from './cProgramWorker'
+import type { ProgramJob } from './cProgramWorker'
 
 type Status = 'loading' | 'running'
 export type CRunOptions = RuntimeRunOptions<Status>
-
-/** A run that ended before it had a result. */
-class Interrupted extends Error {
-  readonly why: 'stopped' | 'tooLong' | 'died' | 'cannotStart'
-  readonly output: string
-  constructor(why: Interrupted['why'], output = '') {
-    super(why)
-    this.why = why
-    this.output = output
-  }
-}
 
 type Waiting = { resolve: (reply: CompilerReply) => void; reject: (error: Interrupted) => void }
 
@@ -134,38 +124,7 @@ export class CRuntime extends CodeRuntime {
   // ---- The program ----
 
   private execute(job: ProgramJob, wording: RunWording, signal?: AbortSignal, onOutput?: (output: string) => void): Promise<Executed> {
-    return new Promise((resolve, reject) => {
-      if (signal?.aborted) return reject(new Interrupted('stopped'))
-      let output = ''
-      let timer: ReturnType<typeof setTimeout> | undefined
-      const worker = new Worker(new URL('./cProgramWorker.ts', import.meta.url), { type: 'module', name: 'codequest-c-program' })
-      const end = () => {
-        clearTimeout(timer)
-        signal?.removeEventListener('abort', onAbort)
-        worker.terminate()
-      }
-      const interrupt = (why: Interrupted['why']) => {
-        end()
-        reject(new Interrupted(why, output))
-      }
-      const onAbort = () => interrupt('stopped')
-      signal?.addEventListener('abort', onAbort, { once: true })
-      worker.onerror = (event) => {
-        event.preventDefault()
-        interrupt('died')
-      }
-      worker.onmessage = ({ data }: MessageEvent<ProgramMessage>) => {
-        if (data.type === 'started') timer = setTimeout(() => interrupt('tooLong'), wording.runSeconds * 1000)
-        else if (data.type === 'output') {
-          output = data.output
-          onOutput?.(output)
-        } else {
-          end()
-          onOutput?.(data.result.output)
-          resolve(data.result)
-        }
-      }
-      worker.postMessage(job)
-    })
+    const worker = () => new Worker(new URL('./cProgramWorker.ts', import.meta.url), { type: 'module', name: 'codequest-c-program' })
+    return runInWorker<Executed>({ worker, job, seconds: wording.runSeconds, signal, onOutput })
   }
 }

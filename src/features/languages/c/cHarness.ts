@@ -238,13 +238,13 @@ export async function runC(host: CHost, code: string, input = '', dialect = C): 
   return { output, error: runError(code, failure) }
 }
 
-const trimmedLines = (text: string) => {
+export const trimmedLines = (text: string) => {
   const lines = text.split('\n').map((line) => line.replace(/\s+$/, ''))
   while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop()
   return lines
 }
 
-function compareLines(expected: string[], output: string): Pick<CTestLine, 'passed' | 'diff'> {
+export function compareLines(expected: string[], output: string): Pick<CTestLine, 'passed' | 'diff'> {
   const actual = trimmedLines(output)
   const passed = actual.length === expected.length && actual.every((line, i) => line === expected[i])
   return passed ? { passed } : { passed, diff: { expected: expected.join('\n'), actual: actual.join('\n'), text: true } }

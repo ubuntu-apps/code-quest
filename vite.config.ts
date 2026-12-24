@@ -2,11 +2,44 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { CLANG_CACHE, CLANG_CDN_BASE, PYODIDE_CACHE, PYODIDE_CDN_BASE, WEBR_CACHE, WEBR_CDN_BASE } from './src/runtimeVersions'
+import { createReadStream } from 'node:fs'
+import { cp } from 'node:fs/promises'
+import { basename, join } from 'node:path'
+import type { Plugin } from 'vite'
+import { packRust } from './scripts/rust-files.mjs'
+import { CLANG_CACHE, CLANG_CDN_BASE, PYODIDE_CACHE, PYODIDE_CDN_BASE, RUST_CACHE, RUST_PATH, WEBR_CACHE, WEBR_CDN_BASE } from './src/runtimeVersions'
 
 /** Matches URLs that start with `base` (workbox matches cross-origin RegExps from the start). */
 function startsWith(base: string): RegExp {
   return new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+}
+
+/** The Rust compiler's files (scripts/rust-files.mjs): served in development, and copied into the build. */
+function rustFiles(): Plugin {
+  let outDir = ''
+  return {
+    name: 'codequest-rust-files',
+    configResolved(config) {
+      if (config.command === 'build') outDir = join(config.root, config.build.outDir)
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.split('?')[0] ?? ''
+        if (!path.startsWith(`${server.config.base}${RUST_PATH}`)) return next()
+        packRust().then((files) => {
+          const file = files.find((name) => basename(name) === basename(path))
+          if (!file) return next()
+          response.setHeader('Content-Type', 'application/octet-stream')
+          createReadStream(file).pipe(response)
+        }, next)
+      })
+    },
+    async closeBundle() {
+      if (!outDir) return
+      // With their dates, so that a deploy sees that they haven't changed.
+      for (const file of await packRust()) await cp(file, join(outDir, RUST_PATH, basename(file)), { preserveTimestamps: true })
+    },
+  }
 }
 
 // CodeQuest lives at the root of codequest.appfront.cc. The old copy on GitHub Pages is
@@ -26,6 +59,7 @@ export default defineConfig({
   worker: { format: 'es' },
   plugins: [
     react(),
+    rustFiles(),
     VitePWA({
       // Ask before reloading into a new version (see src/pwaUpdate.ts).
       registerType: 'prompt',
@@ -39,6 +73,8 @@ export default defineConfig({
         // Take control on the first visit, so lessons opened then are cached too.
         // (Updates still wait for the learner: registerType is 'prompt'.)
         clientsClaim: true,
+        // Isolates the Rust course's page, for its compiler.
+        importScripts: ['isolate-rust.js'],
         // Only the C course needs its compiler's worker (0.7 MB), so it is cached on first use.
         globIgnores: ['**/node_modules/**/*', '**/cCompilerWorker-*.js'],
         runtimeCaching: [
@@ -79,6 +115,15 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: CLANG_CACHE,
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            // The Rust compiler, from this site, also versioned.
+            urlPattern: new RegExp(`/${RUST_PATH.replaceAll('.', '\\.')}[^/]+$`),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: RUST_CACHE,
               cacheableResponse: { statuses: [200] },
             },
           },

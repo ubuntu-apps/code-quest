@@ -16,3 +16,8 @@ export const WEBR_CACHE = 'codequest-webr'
 export const CLANG_VERSION = '0.3.0'
 export const CLANG_CDN_BASE = `https://cdn.jsdelivr.net/npm/@live-codes/clang-wasm@${CLANG_VERSION}/assets/`
 export const CLANG_CACHE = 'codequest-clang'
+
+/** The Rust compiler, on this site itself (scripts/rust-files.mjs): the version in package.json. */
+export const RUST_VERSION = '1.98.1-11'
+export const RUST_PATH = `rust/${RUST_VERSION}/`
+export const RUST_CACHE = 'codequest-rust'
