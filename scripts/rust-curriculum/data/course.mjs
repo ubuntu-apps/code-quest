@@ -7,6 +7,7 @@ import { structsEnumsTopics } from './structs-enums.mjs'
 import { collectionsTopics } from './collections.mjs'
 import { errorsTopics } from './errors.mjs'
 import { traitsTopics } from './traits.mjs'
+import { iteratorsTopics } from './iterators.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
@@ -17,4 +18,5 @@ export const COURSE = [
   { sectionId: 'collections', title: 'Collections', filename: 'collections.json', topics: collectionsTopics },
   { sectionId: 'errors', title: 'Handling errors', filename: 'errors.json', topics: errorsTopics },
   { sectionId: 'traits', title: 'Traits and generics', filename: 'traits.json', topics: traitsTopics },
+  { sectionId: 'iterators', title: 'Closures, iterators and tests', filename: 'iterators.json', topics: iteratorsTopics },
 ]
