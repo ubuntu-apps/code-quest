@@ -1,98 +1,155 @@
-// Ownership (quest 4, not in the course yet): One owner for each value. From the trial.
-import { after, BOOK, example, fnExample, fnFails, fnGives, fnTask, inMain, makeTopic, mc, qShort, rust, fails, gives, snippet, fnProgram, program } from '../_builders.mjs'
+// Ownership and borrowing: One owner for each value. Lesson, Try-it snippets, challenges and quiz.
+import { avoids, BOOK, example, fails, fnExample, fnFails, fnGives, fnProgram, fnTask, gives, inMain, makeTopic, matches, mc, program, qShort, rust, snippet } from '../_builders.mjs'
 
 export default makeTopic({
   id: 'ownership',
   title: 'One owner for each value',
   paragraphs: [
-    'This is the idea that makes Rust special. In languages such as C, the program must give memory back itself, and a mistake with it can crash the program or open the door to attackers. Other languages clean up now and then, which takes time. Rust does neither. It has a simple rule: **every value has exactly one owner**. When the owner ends, the value goes with it.',
-    `If you give a \`String\` to another variable, it **moves** there. The old name can't be used any more:\n\n${example('// Shows an error: the text has moved.\nlet a = String::from("tea");\nlet b = a;\nprintln!("{a} {b}");')}`,
-    `The same happens when you hand it to a function. Often, though, a function should only **look** at a value. So you **lend** it, with \`&\`:\n\n${fnExample('fn length(text: &String) -> usize {\n    text.len()\n}', 'let word = String::from("chocolate");\nlet n = length(&word);\nprintln!("{word} has {n} letters");')}\n\nAfterwards \`word\` is still yours. A \`&\` value is called a **reference**.`,
-    `If the function should change the value, lend it with \`&mut\`. The variable must be \`mut\`, too:\n\n${fnExample('fn shout(text: &mut String) {\n    text.push(\'!\');\n}', 'let mut word = String::from("Stop");\nshout(&mut word);\nprintln!("{word}");')}`,
-    'And there is a second rule: at any time, there may be **either** any number of `&`, **or** a single `&mut`. So nobody can change something while somebody else is looking at it. Rust checks all of this before the program runs, so it costs no time at all.',
-    'If you really need a second copy, make one with `.clone()`. Simple values such as numbers and `bool` are always copied, so nothing moves there.',
+    'This is the idea that makes Rust special. A program needs memory for its values, and it must give that memory back when they are no longer needed. In C, the programmer does this by hand. Forget it, and memory is lost. Do it twice, or too early, and the program crashes, or attackers get in.',
+    'Other languages send a cleaner through the memory now and then, which takes time. Rust does neither. It has one simple rule: **every value has exactly one owner**. When the owner\'s block ends, the value is cleaned up, exactly once.',
+    `If you give a \`String\` to another variable, it **moves** there. The new variable is the owner now, and the old name can't be used any more:\n\n${example(rust`// Shows an error: the text has moved to b.
+let a = String::from("tea");
+let b = a;
+println!("{a}");`)}`,
+    'Why so strict? If both names owned the same text, both would clean it up at the end. That is one of the worst mistakes in C, and in Rust it can\'t happen.',
+    `Handing a \`String\` to a function moves it as well. The function is the new owner, and cleans up when it is done:\n\n${fnExample(rust`fn eat(food: String) {
+    println!("{food} is gone");
+}`, rust`let cake = String::from("Cake");
+eat(cake);
+// cake can't be used here any more`)}`,
+    'All of this is checked before your program runs. So the safety costs no time while it is running.',
   ],
-  sandboxCode: fnProgram('fn describe(name: &str, scores: &Vec<i32>) {\n    println!("{name} has played {} games", scores.len());\n}', 'let mut scores = vec![3, 5];\nscores.push(8);\ndescribe("Ann", &scores);\nprintln!("The last score: {}", scores[scores.len() - 1]);'),
+  sandboxCode: program(rust`let first = String::from("Rust");
+let second = first;
+println!("{second}");`),
   sandboxSnippets: [
-    snippet('A copy', program('let a = String::from("tea");\nlet b = a.clone();\nprintln!("{a} {b}");\nlet n = 5;\nlet m = n;\nprintln!("{n} {m}");')),
-    snippet('Looking and changing', program('// Shows an error: first still looks into the list.\nlet mut names = vec!["Ann", "Ben"];\nlet first = &names[0];\nnames.push("Kim");\nprintln!("{first}");')),
+    snippet('The end of a block', program(rust`{
+    let word = String::from("short life");
+    println!("{word}");
+} // word is cleaned up here
+println!("It is gone, and its memory is free again");`)),
+    snippet('Eaten twice', fnProgram(rust`// Shows an error: the cake has moved into the function.
+fn eat(food: String) {
+    println!("{food} is gone");
+}`, rust`let cake = String::from("Cake");
+eat(cake);
+eat(cake);`)),
+    snippet('Watch the cleaning', rust`struct Toy(&'static str);
+
+// Don't worry about this part. It shows when a value is cleaned up.
+impl Drop for Toy {
+    fn drop(&mut self) {
+        println!("{} is cleaned up", self.0);
+    }
+}
+
+fn main() {
+    let _ball = Toy("Ball");
+    {
+        let _kite = Toy("Kite");
+        println!("Inside");
+    }
+    println!("End of main");
+}`),
   ],
   readMore: BOOK('ch04-01-what-is-ownership', 'The Rust Book: What Is Ownership?'),
   challenges: [
-    inMain('easy', 'Two texts', {
-      prompt: 'Rust refuses this program, because the text has moved. Make a copy, so that it shows `cat and cat`.',
-      starter: 'let a = String::from("cat");\nlet b = a;\nprintln!("{a} and {b}");',
-      answer: 'let a = String::from("cat");\nlet b = a.clone();\nprintln!("{a} and {b}");',
-      hint: '`.clone()` makes a second one.',
-      shows: 'cat and cat',
-      again: { swap: [['"cat"', '"dog"']], shows: 'dog and dog' },
+    inMain('easy', 'Ask the new owner', {
+      prompt: 'The text has moved, so the last line asks the wrong variable. Repair the **last line**, so that it shows `cat`.',
+      starter: 'let old = String::from("cat");\nlet new = old;\nprintln!("{old}");',
+      answer: 'let old = String::from("cat");\nlet new = old;\nprintln!("{new}");',
+      hint: 'After `let new = old;`, the text belongs to `new`.',
+      shows: 'cat',
+      again: { swap: [['"cat"', '"dog"']], shows: 'dog' },
+      tests: [['The text still moves', matches('let\\s+new\\s*=\\s*old\\s*;')]],
     }),
-    fnTask('easy', 'Only lend it', {
-      prompt: '`show` takes the list away, so it can\'t be used any more afterwards. Change the function and the call, so that the list is only lent.',
-      starter: fnProgram('fn show(list: Vec<i32>) {\n    println!("{} numbers", list.len());\n}', 'let numbers = vec![4, 7, 9];\nshow(numbers);\nprintln!("The first is {}", numbers[0]);'),
-      answer: fnProgram('fn show(list: &Vec<i32>) {\n    println!("{} numbers", list.len());\n}', 'let numbers = vec![4, 7, 9];\nshow(&numbers);\nprintln!("The first is {}", numbers[0]);'),
-      hint: 'Two `&` are missing: one before the type, and one at the call.',
-      shows: '3 numbers\nThe first is 4',
-      again: { swap: [['vec![4, 7, 9]', 'vec![1]']], shows: '1 numbers\nThe first is 1' },
-      tests: [['Without a copy', JSON.stringify({ avoids: 'clone' })]],
+    inMain('easy', 'First look, then give away', {
+      prompt: 'Rust refuses this, because `name` is used after it has moved. Change the **order** of the lines, so that it shows `Ana is here`, and then `Bye, Ana`.',
+      starter: 'let name = String::from("Ana");\nlet guest = name;\nprintln!("{name} is here");\nprintln!("Bye, {guest}");',
+      answer: 'let name = String::from("Ana");\nprintln!("{name} is here");\nlet guest = name;\nprintln!("Bye, {guest}");',
+      hint: 'Use `name` for the last time before you give the text away.',
+      shows: 'Ana is here\nBye, Ana',
+      again: { swap: [['"Ana"', '"Ben"']], shows: 'Ben is here\nBye, Ben' },
+      tests: [['The text still moves', matches('let\\s+guest\\s*=\\s*name\\s*;')]],
     }),
-    fnTask('medium', 'Change it for me', {
-      prompt: 'Write `add_bonus(points, bonus)`, which adds the bonus to **every** number in a list that belongs to somebody else.',
-      write: 'fn add_bonus(points: &mut Vec<i32>, bonus: i32) {\n    for p in points {\n        *p += bonus;\n    }\n}',
-      main: 'let mut points = vec![10, 20, 30];\nadd_bonus(&mut points, 5);\nprintln!("{points:?}");',
-      hint: 'The parameter is a `&mut Vec<i32>`. In `for p in points`, each `p` is a reference, too: `*p += bonus;`.',
-      shows: '[15, 25, 35]',
-      tests: [after('let mut v = vec![1, 2]', 'add_bonus(&mut v, -1)', 'v == [0, 1]'), after('let mut v: Vec<i32> = vec![]', 'add_bonus(&mut v, 9)', 'v.is_empty()')],
+    fnTask('easy', 'Eat it', {
+      prompt: 'Write `eat(food: String)`, which takes a text and shows `Mmm, cake!`.',
+      write: 'fn eat(food: String) {\n    println!("Mmm, {food}!");\n}',
+      main: 'let snack = String::from("cake");\neat(snack);\neat(String::from("tea"));',
+      hint: 'The type `String` without a `&` means that the function gets the text for good.',
+      shows: 'Mmm, cake!\nMmm, tea!',
+      again: { swap: [['"cake"', '"soup"']], shows: 'Mmm, soup!\nMmm, tea!' },
     }),
-    fnTask('medium', 'The longer word', {
-      prompt: 'Write `longer(a, b)`, which gets two texts as `&str` and returns the longer one as a new `String`. If they are equally long, return the first.',
-      write: 'fn longer(a: &str, b: &str) -> String {\n    if b.len() > a.len() {\n        b.to_string()\n    } else {\n        a.to_string()\n    }\n}',
-      main: 'let first = String::from("sun");\nprintln!("{}", longer(&first, "moon"));\nprintln!("{first} is still here");',
-      hint: '`a.len()` gives the length, and `a.to_string()` a text of its own.',
-      shows: 'moon\nsun is still here',
-      calls: [['longer("abc", "xyz")', '"abc"'], ['longer("", "x")', '"x"'], ['longer("four", "two")', '"four"']],
+    fnTask('medium', 'And back again', {
+      prompt: 'A function can give a value back, and so make the caller the owner again. Write `add_sugar(drink: String) -> String`, which takes a text and gives it back with ` with sugar` at the end.',
+      write: 'fn add_sugar(mut drink: String) -> String {\n    drink.push_str(" with sugar");\n    drink\n}',
+      main: 'let tea = String::from("tea");\nlet tea = add_sugar(tea);\nprintln!("{tea}");',
+      hint: 'Write `mut drink: String` if you want to add something to the text you got. The last line is `drink`.',
+      shows: 'tea with sugar',
+      calls: [['add_sugar(String::from("milk"))', '"milk with sugar"'], ['add_sugar(String::new())', '" with sugar"']],
     }),
-    fnTask('hard', 'Is there one?', {
-      prompt: 'A list may be empty, and then it has no largest number. Other languages often return a made-up value. Rust has `Option` for this: either `Some(value)`, or `None`. Write `largest(list)`, which looks at a `&[i32]` and returns an `Option<i32>`.',
-      write: 'fn largest(list: &[i32]) -> Option<i32> {\n    if list.is_empty() {\n        return None;\n    }\n    let mut best = list[0];\n    for &n in list {\n        if n > best {\n            best = n;\n        }\n    }\n    Some(best)\n}',
-      main: 'match largest(&[3, 9, 4]) {\n    Some(n) => println!("The largest is {n}"),\n    None => println!("The list is empty"),\n}',
-      hint: 'First deal with the empty list: `return None;`. Then begin with `list[0]`, and compare all of them. At the end, wrap the result: `Some(best)`.',
-      shows: 'The largest is 9',
-      again: { swap: [['&[3, 9, 4]', '&[]']], shows: 'The list is empty' },
-      calls: [['largest(&[-5, -2, -9])', 'Some(-2)'], ['largest(&[])', 'None'], ['largest(&[7])', 'Some(7)']],
+    inMain('medium', 'Moved in a loop', {
+      prompt: 'In the first round, the text moves into `copy`, so there is nothing left for the second. Remove the move, so that it shows `Hello` three times.',
+      starter: 'let word = String::from("Hello");\nfor _ in 0..3 {\n    let copy = word;\n    println!("{copy}");\n}',
+      answer: 'let word = String::from("Hello");\nfor _ in 0..3 {\n    println!("{word}");\n}',
+      hint: '`println!` only looks at a text, and doesn\'t take it. So you can show `word` itself.',
+      shows: 'Hello\nHello\nHello',
+      again: { swap: [['"Hello"', '"Bye"']], shows: 'Bye\nBye\nBye' },
+      tests: [['Without a copy', avoids('clone')]],
     }),
-    fnTask('expert', 'Handing over', {
-      prompt: 'A toy has one owner. Write a struct `Child` with a `name: String` and `toys: Vec<String>`. Write `give(from, to, toy)`, which moves the toy with this name from one child to the other and returns `true`. If the first child doesn\'t have it, nothing changes, and it returns `false`. The toy itself should move, without a copy.',
-      write: rust`struct Child {
-    name: String,
-    toys: Vec<String>,
-}
-
-fn give(from: &mut Child, to: &mut Child, toy: &str) -> bool {
-    match from.toys.iter().position(|t| t == toy) {
-        Some(i) => {
-            to.toys.push(from.toys.remove(i));
-            true
-        }
-        None => false,
-    }
-}`,
-      main: rust`let mut ann = Child { name: "Ann".to_string(), toys: vec!["ball".to_string(), "kite".to_string()] };
-let mut ben = Child { name: "Ben".to_string(), toys: vec![] };
-println!("{}", give(&mut ann, &mut ben, "kite"));
-println!("{}", give(&mut ann, &mut ben, "robot"));
-println!("{}: {:?}, {}: {:?}", ann.name, ann.toys, ben.name, ben.toys);`,
-      hint: '`from.toys.iter().position(|t| t == toy)` gives `Some(i)` or `None`. `remove(i)` takes the text out of the list and gives it to you.',
-      shows: 'true\nfalse\nAnn: ["ball"], Ben: ["kite"]',
-      tests: [['Without a copy', JSON.stringify({ avoids: 'clone' })], after('let mut a = Child { name: String::new(), toys: vec!["x".to_string(), "x".to_string()] }; let mut b = Child { name: String::new(), toys: vec!["y".to_string()] }', 'give(&mut a, &mut b, "x")', 'a.toys == ["x"] && b.toys == ["y", "x"]')],
+    fnTask('medium', 'Who has the ball?', {
+      prompt: 'Write `pass(ball: String, name: &str) -> String`, which shows `Ana has the red ball` and gives the ball back, so that it can go on to the next one.',
+      write: 'fn pass(ball: String, name: &str) -> String {\n    println!("{name} has the {ball}");\n    ball\n}',
+      main: 'let mut ball = String::from("red ball");\nfor name in ["Ana", "Ben", "Mia"] {\n    ball = pass(ball, name);\n}\nprintln!("At the end: {ball}");',
+      hint: 'Show it first, and then give it back with the last line: `ball`.',
+      shows: 'Ana has the red ball\nBen has the red ball\nMia has the red ball\nAt the end: red ball',
+      again: { swap: [['"red ball"', '"frisbee"']], shows: 'Ana has the frisbee\nBen has the frisbee\nMia has the frisbee\nAt the end: frisbee' },
+    }),
+    fnTask('hard', 'Glue two texts', {
+      prompt: 'Write `join(first: String, second: String) -> String`, which gives both texts with a `-` between them. Use the memory of the first one and only add to it. Don\'t make a copy.',
+      write: 'fn join(mut first: String, second: String) -> String {\n    first.push(\'-\');\n    first.push_str(&second);\n    first\n}',
+      main: 'let a = String::from("rain");\nlet b = String::from("coat");\nprintln!("{}", join(a, b));',
+      hint: 'With `mut first: String`, you may add to the text. `push_str` wants to look only, so write `&second`.',
+      shows: 'rain-coat',
+      calls: [['join(String::from("a"), String::from("b"))', '"a-b"'], ['join(String::new(), String::new())', '"-"']],
+      tests: [['Without a copy', avoids('clone')]],
+    }),
+    fnTask('hard', 'Moved or not?', {
+      prompt: 'A text moves only in **one** case here, but Rust must be sure in every case. Repair `main`, so that it shows `Sent: hi` or `Kept: hi`. Leave `send` as it is.',
+      starter: fnProgram('fn send(text: String) {\n    println!("Sent: {text}");\n}', 'let online = false;\nlet message = String::from("hi");\nif online {\n    send(message);\n}\nprintln!("Kept: {message}");'),
+      answer: fnProgram('fn send(text: String) {\n    println!("Sent: {text}");\n}', 'let online = false;\nlet message = String::from("hi");\nif online {\n    send(message);\n} else {\n    println!("Kept: {message}");\n}'),
+      hint: 'The last line belongs into an `else`. Then the text is never used after it has moved.',
+      shows: 'Kept: hi',
+      again: { swap: [['online = false', 'online = true']], shows: 'Sent: hi' },
+      tests: [['Without a copy', avoids('clone')]],
+    }),
+    fnTask('expert', 'The longer one stays', {
+      prompt: 'Write `longer(a: String, b: String) -> String`, which takes two texts and gives back the one with more characters. If both are the same length, it is the first. `main` uses it to find the longest word.',
+      write: 'fn longer(a: String, b: String) -> String {\n    if b.chars().count() > a.chars().count() { b } else { a }\n}',
+      main: 'let mut best = String::new();\nfor word in "a very remarkable day".split(\' \') {\n    best = longer(best, word.to_string());\n}\nprintln!("{best}");',
+      hint: 'Compare `chars().count()`. The text that isn\'t given back is cleaned up at the end of the function.',
+      shows: 'remarkable',
+      calls: [['longer("one".to_string(), "two".to_string())', '"one"'], ['longer("é".to_string(), "ab".to_string())', '"ab"'], ['longer("ééé".to_string(), "abcd".to_string())', '"abcd"']],
+      tests: [['Without a copy', avoids('clone')]],
+    }),
+    fnTask('expert', 'A chain of owners', {
+      prompt: 'Write three functions that hand a text on, each taking a `String` and giving one back: `wash` puts `clean ` in front, `cut` adds ` in slices`, and `serve` puts it into square brackets. Together, `apple` becomes `[clean apple in slices]`.',
+      write: 'fn wash(food: String) -> String {\n    format!("clean {food}")\n}\n\nfn cut(mut food: String) -> String {\n    food.push_str(" in slices");\n    food\n}\n\nfn serve(food: String) -> String {\n    format!("[{food}]")\n}',
+      main: 'let plate = serve(cut(wash(String::from("apple"))));\nprintln!("{plate}");',
+      hint: '`format!` only looks at the text and builds a new one. With `mut food`, you can also add to the old one.',
+      shows: '[clean apple in slices]',
+      calls: [['wash("pear".to_string())', '"clean pear"'], ['cut("pear".to_string())', '"pear in slices"'], ['serve("pear".to_string())', '"[pear]"']],
     }),
   ],
   questions: [
-    mc('How many owners does a value have in Rust?', ['Exactly one', 'As many as you like', 'None', 'Two'], 0, 'When the owner ends, the value is cleaned up. So it happens exactly once.', fnGives('used\nbye', 'struct Toy;\nimpl Drop for Toy {\n    fn drop(&mut self) {\n        println!("bye");\n    }\n}', 'let _toy = Toy;\nprintln!("used");')),
-    mc('After `let b = a;` with a String, what about `a`?', ['It can\'t be used any more', 'It is empty', 'It is a copy', 'It is still the owner'], 0, 'The text has moved to `b`.', fails('E0382', 'let a = String::from("x");\nlet b = a;\nprintln!("{a}{b}");')),
-    mc('And after `let b = a;` with a whole number?', ['Both can be used', 'Only b can be used', 'Only a can be used', 'It isn\'t compiled'], 0, 'Simple values are copied.', gives('5 5', 'let a = 5;\nlet b = a;\nprintln!("{a} {b}");')),
-    mc('What does `&word` mean in a call?', ['The word is only lent', 'A copy is made', 'The word is deleted', 'The word is moved'], 0, 'The function may look at it, and it stays yours.', fnGives('3 tea', 'fn length(text: &str) -> usize {\n    text.len()\n}', 'let word = String::from("tea");\nprintln!("{} {word}", length(&word));')),
-    mc('How many `&mut` to the same value may be in use at the same time?', ['One', 'Two', 'Any number', 'None'], 0, 'And while it exists, nobody else may look, either.', fnFails('E0499', 'fn both(a: &mut i32, b: &mut i32) {\n    *a += *b;\n}', 'let mut n = 1;\nboth(&mut n, &mut n);\nprintln!("{n}");')),
-    qShort('Which method makes a second copy of a String? Write its name only.', 'clone', '`let b = a.clone();`'),
+    mc('How many owners does a value have in Rust?', ['Exactly one', 'As many as you like', 'None', 'Two'], 0, 'So it is cleaned up exactly once.'),
+    mc('After `let b = a;` with a `String`: what about `a`?', ['It can\'t be used any more', 'It is an empty text', 'It has a copy', 'It is still the owner'], 0, 'The text has moved to `b`.', fails('E0382', 'let a = String::from("x");\nlet b = a;\nprintln!("{a}{b}");')),
+    mc('When is a value cleaned up?', ['At the end of its owner\'s block', 'At the end of the program, always', 'When you write free', 'When the memory is full'], 0, 'Rust puts the cleaning in the right place for you.', { code: 'struct Toy;\nimpl Drop for Toy {\n    fn drop(&mut self) {\n        print!("clean ");\n    }\n}\n\nfn main() {\n    {\n        let _t = Toy;\n    }\n    println!("end");\n}', output: 'clean end' }),
+    mc('What happens to a `String` that you hand to `fn f(text: String)`?', ['It moves into the function', 'The function gets a copy', 'It is only lent', 'Nothing'], 0, 'After the call, the caller can\'t use it any more.', fnFails('E0382', 'fn f(text: String) {\n    println!("{text}");\n}', 'let t = String::from("x");\nf(t);\nf(t);')),
+    mc('Which mistake from C can\'t happen because of the single owner?', ['Giving the same memory back twice', 'Dividing by zero', 'Adding wrongly', 'A misspelled word'], 0, 'Only the owner cleans up, and there is only one.'),
+    mc('When does Rust check who owns what?', ['Before the program runs', 'While the program runs', 'At the end of the program', 'Only if you ask for it'], 0, 'That is why it costs no time at all later.'),
+    mc('Does `println!("{word}")` take the text away?', ['No, it only looks at it', 'Yes', 'Only the first time', 'Only for long texts'], 0, 'You can show a text as often as you like.', gives('hihi', 'let w = String::from("hi");\nprint!("{w}");\nprint!("{w}");')),
+    mc('How can a function give a text back to its caller?', ['As its result', 'Not at all', 'With println!', 'With the word back'], 0, 'With `-> String`, the caller becomes the owner.', fnGives('tea', 'fn f(t: String) -> String {\n    t\n}', 'let t = f(String::from("tea"));\nprintln!("{t}");')),
+    qShort('A `String` goes from one variable to another, and the old name can\'t be used any more. The text has … ? One word.', 'moved', 'The compiler says "value used here after move".'),
   ],
 })
