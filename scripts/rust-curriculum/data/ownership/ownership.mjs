@@ -1,4 +1,4 @@
-// First steps: One owner for each value. Lesson, Try-it snippets, challenges and quiz.
+// Ownership (quest 4, not in the course yet): One owner for each value. From the trial.
 import { after, BOOK, example, fnExample, fnFails, fnGives, fnTask, inMain, makeTopic, mc, qShort, rust, fails, gives, snippet, fnProgram, program } from '../_builders.mjs'
 
 export default makeTopic({

@@ -17,6 +17,7 @@ const PANICS: Pattern[] = [
   [/^attempt to (?:add|subtract|multiply|negate) with overflow/, 'Number doesn\'t fit', 'The result is too large or too small for its type. A `u32` can\'t go below 0, and an `i32` ends at 2147483647. Use a larger type such as `i64`, or `checked_sub` and the like.'],
   [/^attempt to (?:divide by zero|calculate the remainder with a divisor of zero)/, 'Division by zero', 'Check the number after `/` or `%` before dividing.'],
   [/^called `Option::unwrap\(\)` on a `None` value/, 'There was nothing', '`unwrap` takes the value out, but here it was `None`. Use `if let Some(x) = …`, `match`, or `unwrap_or(…)` with a value to fall back on.'],
+  [/^called `Result::unwrap\(\)` on an `Err` value: Parse(?:Int|Float)Error/, 'Not a number', '`parse` couldn\'t make a number of this text. Is the line break taken away with `trim()`? Are there other signs in it, or decimals although the type is a whole number?'],
   [/^called `Result::unwrap\(\)` on an `Err` value/, 'It was an error', '`unwrap` takes the value out, but here it was an `Err`. Use `match`, or hand the error on with `?`.'],
   [/already (?:mutably )?borrowed/, 'Borrowed twice', 'A `RefCell` allows many readers or one writer at a time, and checks that while the program runs. End the first borrow before the second begins, for example with a block `{ }` around it.'],
   [/^assertion/, 'An assert isn\'t true', 'The program says that something must be true here, but it wasn\'t. Compare the values: which of them is wrong, and where does it come from?'],
@@ -48,7 +49,7 @@ const BY_CODE: Record<string, Explained> = {
   E0308: ['Types don\'t match', 'Compare what was expected with what was found. A `;` too many at the end of a function takes its result away. Text is `&str` or `String`: `"Ann".to_string()` turns one into the other.'],
   E0277: ['The type can\'t do this', 'A type can only do what it has a trait for. To calculate, both numbers need the same type: `x as f64`. To show a struct, use `{:?}` with `#[derive(Debug)]`.'],
   E0369: ['The types don\'t go together', 'This sign isn\'t made for these types. To compare your own type, write `#[derive(PartialEq)]` above it. To join texts, use `format!("{a}{b}")`.'],
-  E0425: ['Name not found', 'Rust doesn\'t know this name here. Check the spelling, and whether it was made inside other `{ }`.'],
+  E0425: ['Name not found', 'Rust doesn\'t know this name here. Check the spelling, with small and capital letters, and whether it was made inside other `{ }`. If it should be a text, it needs double quotes.'],
   E0412: ['Type not known', 'Check the spelling. Types begin with a capital letter, except for the small ones such as `i32`. Some need a `use` line at the top.'],
   E0433: ['Name not found', 'Check the spelling of the path. Some things need a line at the top, such as `use std::collections::HashMap;`.'],
   E0432: ['Not found', 'Check the path in the `use` line. For a file of your own, `main.rs` needs a line such as `mod shapes;`.'],
@@ -70,6 +71,7 @@ const BY_CODE: Record<string, Explained> = {
   E0133: ['Not in this course', 'This needs `unsafe`, which switches Rust\'s checks off. There is a safe way for everything here.'],
   E0204: ['Can\'t be Copy', 'Only types that are made of simple values can be `Copy`. With a `String` or a `Vec` inside, use `Clone`.'],
   E0282: ['Which type?', 'Rust can\'t tell the type by itself. Write it down: `let numbers: Vec<i32> = …`, or `.parse::<i32>()`.'],
+  E0284: ['Which type?', 'Rust can\'t tell the type by itself. Write it down where you make the variable: `let n: i32 = line.trim().parse().unwrap();`.'],
   E0283: ['Which type?', 'Several types would fit. Write down which one you want, such as `let total: i32 = …`.'],
   E0317: ['An else is missing', 'An `if` that gives a value needs an `else` which gives one too.'],
   E0373: ['It may live longer', 'The closure may still run when the variable is gone. Write `move` before its `|…|`, so that it takes the value along.'],
@@ -109,8 +111,9 @@ const BY_MESSAGE: Pattern[] = [
   [/unclosed delimiter|mismatched closing|unexpected closing/, 'Brackets don\'t match', 'Check that every `(`, `[` and `{` has its partner.'],
   [/requires at least a format string|format argument must be a string literal/, 'Format missing', 'The first thing in `println!` is always a text in double quotes: `println!("{}", x);`.'],
   [/positional argument.* in format string|argument never used|arguments? never used/, 'The values don\'t fit the text', 'There must be exactly one value for each `{}`.'],
-  [/invalid format string/, 'Something is wrong in the text', 'A `{` in `println!` begins a value. To show a bracket itself, write it twice: `{{`.'],
-  [/cannot find macro/, 'Name not found', 'Check the spelling: `println!` has an `l` and an `n` at the end.'],
+  [/invalid format string/, 'Something is wrong in the text', 'Between `{` and `}` there may only be a name. A calculation goes after the comma: `println!("{}", age + 1);`. To show a bracket itself, write it twice: `{{`.'],
+  [/missing type for `const`/, 'The type is missing', 'A constant always needs its type: `const MINUTES: i32 = 60;`.'],
+  [/cannot find macro/, 'Name not found', 'Check the spelling: `println!` has only small letters, with an `l` and an `n` before the `!`.'],
   [/comparison operators cannot be chained/, 'One comparison at a time', 'Write `a < b && b < c`. For a type after a function\'s name, write `::<…>`.'],
   [/character literal may only contain one/, 'Single quotes are for one character', 'Text goes in double quotes: `"abc"`.'],
   [/unknown start of token|unknown character/, 'A strange character', 'Type the line again. Quotes that were copied from a document often look right, but aren\'t.'],
@@ -121,8 +124,13 @@ const BY_MESSAGE: Pattern[] = [
 
 const FALLBACK: Explained = ['The code didn\'t compile', 'Read the message, then look at the line it points to and the one above it.']
 
+/** Errors whose number stands for several mistakes, by what the message says. */
+const FIRST_BY_MESSAGE: Pattern[] = [
+  [/^expected function, found macro/, 'The ! is missing', '`println`, `print` and `format` are macros: write a `!` after the name, as in `println!("Hi");`.'],
+]
+
 function explainCompile({ message, code, line, column, labels, help }: CompileError): FriendlyCodeError {
-  const [title, tip] = (code ? BY_CODE[code] : undefined) ?? fitting(BY_MESSAGE, message) ?? FALLBACK
+  const [title, tip] = fitting(FIRST_BY_MESSAGE, message) ?? (code ? BY_CODE[code] : undefined) ?? fitting(BY_MESSAGE, message) ?? FALLBACK
   const marks = [...labels].sort((a, b) => a.line - b.line).map(({ line, text }) => `Line ${line}: ${text}`)
   return {
     title,

@@ -9,3 +9,5 @@ export const {
 
 /** A page of the Rust book, which most stages point to. */
 export const BOOK = (page, label) => ({ label, url: `https://doc.rust-lang.org/book/${page}.html`, source: 'doc.rust-lang.org' })
+/** A page of the standard library's reference. */
+export const STD = (page, label) => ({ label, url: `https://doc.rust-lang.org/std/${page}.html`, source: 'doc.rust-lang.org' })

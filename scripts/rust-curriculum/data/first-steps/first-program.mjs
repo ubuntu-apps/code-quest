@@ -1,5 +1,5 @@
 // First steps: Your first program. Lesson, Try-it snippets, challenges and quiz.
-import { BOOK, example, fails, gives, inMain, makeTopic, mc, qShort, rust, snippet, program } from '../_builders.mjs'
+import { avoids, BOOK, example, fails, gives, inMain, makeTopic, matches, mc, qShort, rust, snippet, program } from '../_builders.mjs'
 
 export default makeTopic({
   id: 'first_program',
@@ -9,7 +9,7 @@ export default makeTopic({
     `Every program starts in \`main\`:\n\n${example('println!("Hello, Rust!");')}`,
     '`fn` begins a function, and its lines stand between `{` and `}`. Most lines end with a semicolon `;`.',
     `\`println!\` shows a line. The \`!\` belongs to it: it says that this is a **macro**, which can do a little more than a function. Each \`{}\` in the text is a place for a value:\n\n${example('println!("{} apples and {} pears", 3, 4);\nprintln!("Together: {}", 3 + 4);')}`,
-    `\`print!\` without \`ln\` stays on the same line. And what stands after \`//\` is a comment, which Rust skips:\n\n${example('// Three pieces, one line\nprint!("Ready, ");\nprint!("steady, ");\nprintln!("go!");')}`,
+    `\`print!\` without \`ln\` stays on the same line. And what stands after \`//\` is a comment, which Rust skips. In a text, \`\\n\` begins a new line:\n\n${example('// Three pieces, one line\nprint!("Ready, ");\nprint!("steady, ");\nprintln!("go!");')}`,
     'Rust is compiled: the whole program is translated first, and then it runs. If something is wrong anywhere, it doesn\'t start at all, and you see the first mistake with its line.',
   ],
   sandboxCode: program('println!("Hello from my first Rust program!");\nprintln!("2 + 2 is {}", 2 + 2);'),
@@ -33,12 +33,20 @@ export default makeTopic({
       shows: 'Rust is fast\nRust is safe',
       typedOk: true,
     }),
+    inMain('easy', 'One line please', {
+      prompt: 'This shows two lines. Change it so that it shows `Good morning` on one line.',
+      starter: 'println!("Good ");\nprintln!("morning");',
+      answer: 'print!("Good ");\nprintln!("morning");',
+      hint: 'Take the `ln` away from the first one.',
+      shows: 'Good morning',
+      typedOk: true,
+    }),
     inMain('medium', 'Let Rust calculate', {
       prompt: 'Show `A day has 86400 seconds`. Let Rust work out the number: 24 hours, 60 minutes, 60 seconds.',
       add: 'println!("A day has {} seconds", 24 * 60 * 60);',
       hint: 'Put `{}` where the number belongs, and the calculation after the comma.',
       shows: 'A day has 86400 seconds',
-      tests: [['Rust does the calculating', JSON.stringify({ matches: '\\*' })]],
+      tests: [['Rust does the calculating', matches('\\*')]],
       typedOk: true,
     }),
     inMain('medium', 'Repair it', {
@@ -49,12 +57,29 @@ export default makeTopic({
       shows: 'Tea: 3\nCoffee: 4',
       typedOk: true,
     }),
+    inMain('medium', 'Switch a line off', {
+      prompt: 'Don\'t delete anything: turn the line about snow into a comment, so that only `Sunny` is shown.',
+      starter: 'println!("Sunny");\nprintln!("Snow");',
+      answer: 'println!("Sunny");\n// println!("Snow");',
+      hint: 'Put `//` in front of the line.',
+      shows: 'Sunny',
+      tests: [['The snow line is a comment', avoids('Snow')]],
+      typedOk: true,
+    }),
     inMain('hard', 'All in one line', {
       prompt: 'Show the line `1-2-3-go!` with **three** `print!` and one `println!`.',
       add: 'print!("1-");\nprint!("2-");\nprint!("3-");\nprintln!("go!");',
       hint: '`print!` doesn\'t go to a new line.',
       shows: '1-2-3-go!',
-      tests: [['Uses print! three times', JSON.stringify({ matches: '(?:\\bprint!\\s*\\([\\s\\S]*){3}' })]],
+      tests: [['Uses print! three times', matches('(?:\\bprint!\\s*\\([\\s\\S]*){3}')]],
+      typedOk: true,
+    }),
+    inMain('hard', 'A little staircase', {
+      prompt: 'Show this with a single `println!`:\n\n```text\n#\n##\n###\n```',
+      add: rust`println!("#\n##\n###");`,
+      hint: 'Inside a text, `\\n` begins a new line.',
+      shows: '#\n##\n###',
+      tests: [['Uses println! once', matches('^(?:(?!print)[\\s\\S])*println!(?:(?!print)[\\s\\S])*$')]],
       typedOk: true,
     }),
     inMain('expert', 'Signs that mean something', {
@@ -65,6 +90,14 @@ println!("C:\\rust");`,
       shows: 'She said "hi" {twice}\nC:\\rust',
       typedOk: true,
     }),
+    inMain('expert', 'Four mistakes', {
+      prompt: 'There are four mistakes in this program. Repair them so that it shows:\n\n```text\nBread\nButter\n```',
+      starter: 'Println!("Bread")\nprintln("Butter);',
+      answer: 'println!("Bread");\nprintln!("Butter");',
+      hint: 'Look for a capital letter, a missing `;`, a missing `!` and a missing quote.',
+      shows: 'Bread\nButter',
+      typedOk: true,
+    }),
   ],
   questions: [
     mc('Where does every Rust program start?', ['In main', 'In the first line', 'In println!', 'At the end'], 0, 'Whatever stands in `main` runs from top to bottom.', gives('1\n2', 'println!("1");\nprintln!("2");')),
@@ -72,6 +105,9 @@ println!("C:\\rust");`,
     mc('What is the difference between `print!` and `println!`?', ['println! ends the line', 'print! is faster', 'print! shows only numbers', 'There is none'], 0, 'The `ln` stands for "line".', gives('ab', 'print!("a");\nprintln!("b");')),
     mc('What happens if a semicolon is missing between two lines?', ['The program isn\'t compiled, and you see where it is missing', 'Rust adds it', 'Only this line is left out', 'The program stops there when it runs'], 0, 'Rust checks everything before the program runs.', fails('expected `;`', 'println!("a")\nprintln!("b");')),
     mc('What does the `!` in `println!` say?', ['That it is a macro', 'That the line is important', 'That it can fail', 'Nothing'], 0, 'Without it, Rust looks for a function called `println`, and there is none.', fails('E0423', 'println("a");')),
+    mc('What does the compiler do?', ['It translates the whole program before it runs', 'It runs the program line by line', 'It corrects your mistakes', 'It shows the output'], 0, 'A mistake anywhere means that nothing runs yet.'),
+    mc('What does this show?\n```\nprint!("1");\n// print!("2");\nprint!("3");\n```', ['13', '123', '1 and 3 on two lines', '3'], 0, 'The middle line is a comment, and `print!` stays on the same line.', gives('13', 'print!("1");\n// print!("2");\nprint!("3");')),
+    mc('Why is `Println!` an error?', ['Capital letters matter', 'It can only be used once', 'It needs a number', 'It isn\'t an error'], 0, '`Println` and `println` are different names.', fails('Println', 'Println!("a");')),
     qShort('Which two signs begin a comment?', '//', 'Rust skips the rest of the line.'),
   ],
 })

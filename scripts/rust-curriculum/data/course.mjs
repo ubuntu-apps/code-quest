@@ -1,4 +1,4 @@
-/** The Rust course's sections, in order. For now a trial with one quest. */
+/** The Rust course, quest by quest. Hidden (`comingSoon` in public/content/index.json) until it is complete. */
 import { firstStepsTopics } from './first-steps.mjs'
 
 export const COURSE = [

@@ -2,10 +2,21 @@
  * Compiles and runs Rust for RustChecker in Node, with the same compiler and harness as the app.
  * The compiler comes with the npm package, so there is nothing else to install.
  */
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
+import { deserialize, serialize } from 'node:v8'
 import { checkRust, runRust } from '../../src/features/languages/rust/rustHarness.ts'
 import { RustCompiler } from '../../src/features/languages/rust/RustCompiler.ts'
-import { readCompiler, readLibrary } from '../rust-files.mjs'
+import { readCompiler, readLibrary, RUST_FILES } from '../rust-files.mjs'
+
+/**
+ * What the compiler made of each program, kept in .rust-files (not in git), so that checking a
+ * section again compiles only what is new. The compiler gives the same result for the same program.
+ */
+const KEPT = join(RUST_FILES, 'checked')
+const compilerCode = readFileSync(new URL('../../src/features/languages/rust/RustCompiler.ts', import.meta.url))
 
 const THREAD = new URL('./rust-thread.mjs', import.meta.url)
 
@@ -35,12 +46,24 @@ export class RustEngine {
       }
     })
     this.host = {
-      compile: (sources, more) => this.compiler.compile(sources, more, AbortSignal.timeout(this.timeoutMs)),
+      compile: (sources, more) => this.compile(sources, more),
       execute: (program, options) => this.execute(program, options),
     }
   }
 
   async stop() {}
+
+  async compile(sources, more = []) {
+    const name = createHash('sha256').update(compilerCode).update(JSON.stringify([sources, more])).digest('hex')
+    const file = join(KEPT, name)
+    if (existsSync(file)) return deserialize(readFileSync(file))
+    const outcome = await this.compiler.compile(sources, more, AbortSignal.timeout(this.timeoutMs))
+    mkdirSync(KEPT, { recursive: true })
+    // Under another name first, so half a file is never taken for a whole one.
+    writeFileSync(`${file}.${process.pid}`, serialize({ program: outcome.program && new Uint8Array(outcome.program), output: outcome.output }))
+    renameSync(`${file}.${process.pid}`, file)
+    return outcome
+  }
 
   /** Runs a program in a worker of its own, which is ended when it takes too long. */
   execute(program, options) {
