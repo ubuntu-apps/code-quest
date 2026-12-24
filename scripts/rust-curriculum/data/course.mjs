@@ -1,8 +1,10 @@
 /** The Rust course, quest by quest. Hidden (`comingSoon` in public/content/index.json) until it is complete. */
 import { decisionsLoopsTopics } from './decisions-loops.mjs'
 import { firstStepsTopics } from './first-steps.mjs'
+import { functionsTopics } from './functions.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
   { sectionId: 'decisions_loops', title: 'Decisions and loops', filename: 'decisions_loops.json', topics: decisionsLoopsTopics },
+  { sectionId: 'functions', title: 'Functions', filename: 'functions.json', topics: functionsTopics },
 ]
