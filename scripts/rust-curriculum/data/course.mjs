@@ -8,6 +8,7 @@ import { collectionsTopics } from './collections.mjs'
 import { errorsTopics } from './errors.mjs'
 import { traitsTopics } from './traits.mjs'
 import { iteratorsTopics } from './iterators.mjs'
+import { projectsTopics } from './projects.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
@@ -19,4 +20,5 @@ export const COURSE = [
   { sectionId: 'errors', title: 'Handling errors', filename: 'errors.json', topics: errorsTopics },
   { sectionId: 'traits', title: 'Traits and generics', filename: 'traits.json', topics: traitsTopics },
   { sectionId: 'iterators', title: 'Closures, iterators and tests', filename: 'iterators.json', topics: iteratorsTopics },
+  { sectionId: 'projects', title: 'Capstone projects', filename: 'projects.json', topics: projectsTopics },
 ]
