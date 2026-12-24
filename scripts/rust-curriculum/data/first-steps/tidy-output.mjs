@@ -42,7 +42,7 @@ println!("[{:>9}]", "tea");`)),
       again: { swap: [['points = 42', 'points = 9000']], shows: '[  9000]' },
     }),
     inMain('easy', 'On the right', {
-      prompt: 'Show `drink` in 8 places, but on the right: `[     tea]`.',
+      prompt: 'Show `drink` in 8 places, but on the right:\n\n`[     tea]`',
       given: rust`let drink = "tea";`,
       add: rust`println!("[{drink:>8}]");`,
       hint: '`>` before the 8 moves it to the right.',
