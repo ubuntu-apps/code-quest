@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { CodeEditor } from '../codeEditor'
 import type { SandboxSnippet, SqlTable } from '../content/types'
+import { PagePreview } from './PagePreview'
 import { CodeErrorPanel } from './CodeErrorPanel'
 import { SqlTablesNote } from './SqlTablesNote'
 import { sqlTableNames } from '../../languages/sql/sqlTables'
@@ -129,6 +130,7 @@ export function CodeSandboxSection({
           />
         </>
       )}
+      {pack.showsPage && runtimeSupported ? <PagePreview code={code} /> : null}
       {!runtimeSupported && (
         <p className="cq-muted cq-sandbox-unsupported" role="note">
           {CODE_RUNTIME_UNSUPPORTED_MESSAGE}
@@ -141,7 +143,7 @@ export function CodeSandboxSection({
           onClick={handleRun}
           disabled={running || !runtimeSupported}
         >
-          {running ? 'Running...' : 'Run code'}
+          {pack.showsPage ? 'Find mistakes' : running ? 'Running...' : 'Run code'}
         </button>
         {running && onStop ? (
           <button type="button" className="cq-btn" onClick={onStop}>
@@ -152,10 +154,19 @@ export function CodeSandboxSection({
           Reset code
         </button>
       </div>
-      <div className="cq-label">Output</div>
-      <pre className={`cq-sandbox-output${pack.tableOutput ? ' cq-sandbox-output--table' : ''}`}>
-        {output || 'Run code to see output.'}
-      </pre>
+      {pack.showsPage ? (
+        // The page is the output. This only says what the button found.
+        <p className="cq-muted" role="status">
+          {error ? '' : output}
+        </p>
+      ) : (
+        <>
+          <div className="cq-label">Output</div>
+          <pre className={`cq-sandbox-output${pack.tableOutput ? ' cq-sandbox-output--table' : ''}`}>
+            {output || 'Run code to see output.'}
+          </pre>
+        </>
+      )}
       {error && (
         <CodeErrorPanel
           error={error}

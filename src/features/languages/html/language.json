@@ -1,0 +1,65 @@
+{
+  "id": "html",
+  "label": "HTML and CSS",
+  "testMode": "html_tests",
+  "features": {
+    "runChallenges": false,
+    "readsInput": false,
+    "tableOutput": false,
+    "database": false,
+    "setupCode": false,
+    "pagePreview": true
+  },
+  "words": {
+    "elements": ["a", "article", "aside", "b", "blockquote", "body", "br", "button", "caption", "code", "details", "div", "em", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header", "hr", "html", "img", "input", "label", "legend", "li", "link", "main", "mark", "meta", "nav", "ol", "option", "p", "pre", "section", "select", "small", "span", "strong", "style", "sub", "summary", "sup", "table", "tbody", "td", "textarea", "th", "thead", "time", "title", "tr", "ul"],
+    "properties": ["align-items", "background", "background-color", "border", "border-color", "border-radius", "border-width", "box-shadow", "box-sizing", "color", "cursor", "display", "flex", "flex-direction", "flex-wrap", "font-family", "font-size", "font-style", "font-weight", "gap", "grid-template-columns", "grid-template-rows", "height", "justify-content", "letter-spacing", "line-height", "list-style", "margin", "margin-bottom", "margin-left", "margin-right", "margin-top", "max-width", "min-height", "min-width", "object-fit", "opacity", "overflow", "padding", "padding-bottom", "padding-left", "padding-right", "padding-top", "position", "text-align", "text-decoration", "text-transform", "transform", "transition", "width"],
+    "values": ["absolute", "auto", "black", "blue", "bold", "border-box", "center", "column", "darkblue", "darkgreen", "dashed", "dotted", "flex", "flex-end", "flex-start", "gold", "gray", "green", "grid", "inline-block", "italic", "lightblue", "lightgreen", "lightyellow", "navy", "none", "normal", "orange", "pink", "purple", "red", "relative", "right", "row", "sans-serif", "serif", "solid", "space-around", "space-between", "stretch", "teal", "tomato", "transparent", "underline", "uppercase", "white", "wrap", "yellow"]
+  },
+  "highlight": {
+    "tokens": [
+      { "kind": "comment", "pattern": "<!--[\\s\\S]*?(?:-->|$)|/\\*[\\s\\S]*?(?:\\*/|$)" },
+      { "kind": "keyword", "pattern": "</?[A-Za-z][\\w-]*|<!doctype|<!DOCTYPE|/?>" },
+      { "kind": "string", "pattern": "\"[^\"\\n]*\"?" },
+      { "kind": "decorator", "pattern": "[a-z][a-z-]*(?==\")" },
+      { "kind": "builtin", "pattern": "[a-z-]+(?=\\s*:[^<\\n]*;)" },
+      { "kind": "number", "pattern": "#[0-9a-fA-F]{3,8}\\b|\\b\\d+(?:\\.\\d+)?(?:px|rem|em|vw|vh|fr|%)" },
+      { "kind": "name", "pattern": "[A-Za-z_][\\w-]*" }
+    ],
+    "names": []
+  },
+  "tryIt": {
+    "commentPrefix": "<!--",
+    "firstLine": "^\\s*<",
+    "errorDemo": "<!--.*\\b(mistake|error)\\b"
+  },
+  "editor": {
+    "indentSize": 2,
+    "suggestKeywords": ["properties"],
+    "suggestFunctions": ["values"],
+    "comments": { "block": { "open": "<!--", "close": "-->" } }
+  },
+  "keys": {
+    "add": [
+      { "pair": ["<", ">"], "aria": "Tag" },
+      { "text": "</", "aria": "Closing tag" },
+      { "text": ":", "aria": "Colon" },
+      { "text": ";", "aria": "Semicolon" },
+      { "text": "#", "aria": "Hash" }
+    ]
+  },
+  "sandbox": {
+    "defaultCode": "<h1>Hello from CodeQuest!</h1>\n<p>This is my page.</p>",
+    "samples": [
+      { "id": "hello", "label": "Hello", "code": "<h1>Hello!</h1>\n<p>This is my page.</p>" },
+      { "id": "colour", "label": "Colour", "code": "<style>\n  h1 {\n    color: teal;\n  }\n</style>\n\n<h1>Hello!</h1>" }
+    ]
+  },
+  "limits": { "runSeconds": 10 },
+  "messages": {
+    "start": "Looking…",
+    "status": { "running": "Looking…" },
+    "errors": { "tooLong": { "title": "The page took too long" } }
+  },
+  "offline": { "stepLabel": "Getting HTML and CSS ready…" },
+  "course": { "unit": "stages", "shuffleChoices": true, "omitFromQuestions": ["check"] }
+}

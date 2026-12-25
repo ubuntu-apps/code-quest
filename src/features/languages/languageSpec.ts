@@ -57,6 +57,8 @@ export const languageSpecSchema = z
       database: z.boolean(),
       /** Challenges have setup code that runs before the learner's. */
       setupCode: z.boolean(),
+      /** The code is a web page, shown next to it while the learner types (PagePreview.tsx). */
+      pagePreview: z.boolean().optional(),
     }),
     /** Named word lists, used by the colouring rules and the editor's suggestions. */
     words: z.record(z.string(), z.array(z.string())),

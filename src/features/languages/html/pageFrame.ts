@@ -1,0 +1,23 @@
+/** The sealed frame a learner's page is shown and checked in (PagePreview.tsx, pageHarness.ts). */
+
+/** The widths a page is shown and checked at. */
+export const PHONE = 360
+export const WIDE = 800
+
+const HEAD =
+  '<!doctype html><meta charset="utf-8" data-cq>' +
+  `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:" data-cq>` +
+  '<meta name="viewport" content="width=device-width, initial-scale=1" data-cq>'
+
+/** What a frame may do: nothing. The app may read it (same origin), but no script runs in it. */
+export const FRAME_RIGHTS = 'allow-same-origin'
+
+/** The learner's code as a whole page, for a frame's `srcdoc`. */
+export function pageSource(code: string): string {
+  return HEAD + code
+}
+
+/** Takes out what `pageSource` added, once the page is open (its rules stay in force). */
+export function tidyPage(page: Document): void {
+  page.querySelectorAll('[data-cq]').forEach((element) => element.remove())
+}
