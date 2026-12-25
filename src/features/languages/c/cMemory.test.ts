@@ -11,6 +11,8 @@ let host: CHost
 beforeAll(async () => {
   const toolchain = await createToolchain()
   host = { compile: (files, options) => compileWith(toolchain, files, options), execute: executeProgram }
+  // The first program also starts the compiler, which takes long on a busy computer.
+  await runC(host, 'int main(void) { return 0; }', '')
 }, 60_000)
 
 /** Three #include lines, then `above`, then main on the next line: the body starts on line 5 + the lines above. */

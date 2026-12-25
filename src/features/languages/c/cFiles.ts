@@ -1,6 +1,6 @@
 /**
  * Programs with more than one file, in one editor. A line such as `// ---- shapes.h ----` begins
- * a new file, up to the next such line. Each `.c` file is compiled by itself and then linked, as
+ * a new file, up to the next such line. Each `.c` or `.cpp` file is compiled by itself and then linked, as
  * with a real compiler, so a missing `#include` or a function that is written twice is noticed.
  *
  * In each file the lines of the others are left empty, so every line keeps the number it has in
@@ -13,16 +13,16 @@ export interface SourceFile {
   before?: string
 }
 
-const FILE_LINE = /^\/\/ ?-{2,} ?([A-Za-z_][\w-]*\.[ch]) ?-{2,}\s*$/
+const FILE_LINE = /^\/\/ ?-{2,} ?([A-Za-z_][\w-]*\.(?:c|h|cpp|hpp)) ?-{2,}\s*$/
 
-/** The files of a program. Code without such lines is one file, main.c. */
-export function filesOf(code: string): SourceFile[] {
+/** The files of a program. Code without such lines is one file, main.c (or main.cpp). */
+export function filesOf(code: string, only = 'main.c'): SourceFile[] {
   const lines = code.split('\n')
   const starts = lines.flatMap((line, at) => {
     const name = FILE_LINE.exec(line)?.[1]
     return name ? [{ name, at }] : []
   })
-  if (starts.length === 0) return [{ name: 'main.c', code }]
+  if (starts.length === 0) return [{ name: only, code }]
   starts[0]!.at = 0 // What stands above the first file belongs to it.
   return starts.map(({ name, at }, i) => {
     const end = starts[i + 1]?.at ?? lines.length
@@ -30,7 +30,7 @@ export function filesOf(code: string): SourceFile[] {
   })
 }
 
-export const isHeader = ({ name }: SourceFile) => name.endsWith('.h')
+export const isHeader = ({ name }: SourceFile) => /\.h(?:pp)?$/.test(name)
 
 /** The file with `main`: tests of functions go there. */
 export function mainFile(files: SourceFile[]): SourceFile | undefined {

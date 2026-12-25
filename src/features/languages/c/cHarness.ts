@@ -1,5 +1,5 @@
 /**
- * Runs learners' C and checks it: the part shared by the app (CRuntime.ts, with Web Workers)
+ * Runs learners' C (and C++, with the Dialect of ../cpp/cppDialect.ts) and checks it: the part shared by the app (CRuntime.ts, with Web Workers)
  * and the content checker (scripts/content-check/ClangEngine.mjs, in Node), so a check runs
  * the same way everywhere. Imports name their file in full, so Node can load this file directly.
  *
@@ -43,6 +43,8 @@ interface AgainTest {
 
 export interface CompileOptions {
   args: string[]
+  /** The compiler's name for the language; C when left out. */
+  language?: 'C' | 'CPP'
   /** Link the library of memory checks (cMemory.ts), which `args` make the code call. */
   checked?: boolean
 }
@@ -97,10 +99,25 @@ export interface CResult {
 
 // ---- Compiling ----
 
-const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses', 'sizeof-array-argument', 'sizeof-pointer-div', 'tautological-compare', 'array-compare', 'excess-initializers', 'string-compare', 'multichar', 'fortify-source', 'unterminated-string-initialization', 'return-stack-address', 'unused-value', 'pointer-integer-compare']
-const LANGUAGE_ARGS = ['-std=gnu17', ...BUG_WARNINGS.flatMap((w) => [`-W${w}`, `-Werror=${w}`]), '-Wno-logical-op-parentheses']
+/** What differs between C and C++. */
+export interface Dialect {
+  language: 'C' | 'CPP'
+  /** The name of a program that is one file. */
+  file: string
+  /** The compiler's options for the learner's code by itself, and with the checks. */
+  languageArgs: string[]
+  programArgs: string[]
+  /** The learner's files with what the checks need. Called again without `macros` when that doesn't compile. */
+  withChecks(files: SourceFile[], macros: boolean, tests: string): SourceFile[]
+  /** Runs one of these expressions instead of `main` when the host asks for one (CQ_TEST). */
+  testCode(expressions: string[]): string
+}
+
+export const BUG_WARNINGS = ['format', 'return-type', 'uninitialized', 'array-bounds', 'int-conversion', 'incompatible-pointer-types', 'implicit-function-declaration', 'division-by-zero', 'empty-body', 'parentheses', 'sizeof-array-argument', 'sizeof-pointer-div', 'tautological-compare', 'array-compare', 'excess-initializers', 'string-compare', 'multichar', 'fortify-source', 'unterminated-string-initialization', 'return-stack-address', 'unused-value', 'pointer-integer-compare']
+export const asErrors = (warnings: string[]) => warnings.flatMap((w) => [`-W${w}`, `-Werror=${w}`])
+const LANGUAGE_ARGS = ['-std=gnu17', ...asErrors(BUG_WARNINGS), '-Wno-logical-op-parentheses']
 const SANITIZERS = 'null,alignment,object-size,array-bounds,signed-integer-overflow,integer-divide-by-zero,shift-base,shift-exponent,pointer-overflow,vla-bound'
-const PROGRAM_ARGS = [...LANGUAGE_ARGS, '-O0', `-fsanitize=${SANITIZERS}`, ...MEMORY_ARGS]
+export const CHECK_ARGS = ['-O0', `-fsanitize=${SANITIZERS}`, ...MEMORY_ARGS]
 
 /** The learner's files with what the memory checks need (cMemory.ts), and the tests after the file with
  * `main`. Only headers the code itself includes are used, so a forgotten one is still an error. */
@@ -152,37 +169,49 @@ ${expressions.map((e, i) => `    case ${i}: passed = !!(${e}); break;`).join('\n
 `
 }
 
-/** The first error in the compiler's messages, in the learner's own code if there is one there. */
+export const C: Dialect = { language: 'C', file: 'main.c', languageArgs: LANGUAGE_ARGS, programArgs: [...LANGUAGE_ARGS, ...CHECK_ARGS], withChecks, testCode }
+
+/**
+ * The first error in the compiler's messages, in the learner's own code if there is one there.
+ * C++ often finds a mistake inside the library's code; the notes after it say which line of the
+ * learner's led there.
+ */
 export function firstError(messages: string[]): { message: string; line?: number; column?: number } | null {
   let linker: string | null = null
+  let library: string | null = null
   for (const text of messages) {
-    const own = /^(?:\.\/)?[\w-]+\.[ch]:(\d+):(\d+): (?:fatal )?error: (.*)$/.exec(text)
-    if (own) return { line: Number(own[1]), column: Number(own[2]), message: own[3]!.replace(/ \[-W[^\]]*\]$/, '') }
+    const own = /^(?:\.\/)?[\w-]+\.(?:c|h|cpp|hpp):(\d+):(\d+): ((?:fatal )?error|note): (.*)$/.exec(text)
+    const message = (own?.[4] ?? '').replace(/ \[-W[^\]]*\]$/, '')
+    if (own && own[3] !== 'note') return { line: Number(own[1]), column: Number(own[2]), message }
+    if (own && library && /requested here|required (?:here|from)/.test(message)) return { line: Number(own[1]), column: Number(own[2]), message: library }
+    library ??= /^\/?[^:]*\/[^:]*:\d+:\d+: (?:fatal )?error: (.*)$/.exec(text)?.[1]?.replace(/ \[-W[^\]]*\]$/, '') ?? null
     const problem = /wasm-ld: error: .*?((?:undefined|duplicate) symbol: .*)$/.exec(text)
     if (problem) linker ??= problem[1]!
   }
-  return linker ? { message: linker } : null
+  const other = library ?? linker
+  return other ? { message: other } : null
 }
 
 type Built = { program: Uint8Array; testsMissing: boolean } | { error: CError }
 
-async function build(host: CHost, code: string, expressions: string[] = []): Promise<Built> {
-  const files = filesOf(code)
+async function build(host: CHost, dialect: Dialect, code: string, expressions: string[] = []): Promise<Built> {
+  const { language, languageArgs, programArgs } = dialect
+  const files = filesOf(code, dialect.file)
   const problem = fileProblem(files)
   if (problem) return { error: { stage: 'compile', ...problem } }
-  const compileChecked = (macros: boolean) => host.compile(withChecks(files, macros, testCode(expressions)), { args: PROGRAM_ARGS, checked: true })
+  const compileChecked = (macros: boolean) => host.compile(dialect.withChecks(files, macros, dialect.testCode(expressions)), { args: programArgs, language, checked: true })
   const full = await compileChecked(true)
   if (full.program) return { program: full.program, testsMissing: false }
   // Something is wrong. Compile the learner's code on its own, so the message is about their
   // code (a missing bracket at the end would otherwise be reported in ours).
-  const own = await host.compile(files, { args: LANGUAGE_ARGS })
+  const own = await host.compile(files, { args: languageArgs, language })
   if (!own.program) {
     const error = firstError(own.messages) ?? { message: own.messages.join('\n') || 'The compiler stopped without a message.' }
     return { error: { stage: 'compile', ...error } }
   }
   // Their code is fine: the tests don't fit it (a function they ask for isn't there yet).
   if (expressions.length > 0) {
-    const plain = await build(host, code)
+    const plain = await build(host, dialect, code)
     return 'error' in plain ? plain : { ...plain, testsMissing: true }
   }
   // Our lines before the code don't suit it. Without them, only a few messages are less exact.
@@ -202,8 +231,8 @@ function runError(code: string, failure: CFailure | null): CError | null {
   return { stage: 'run', ...failure }
 }
 
-export async function runC(host: CHost, code: string, input = ''): Promise<CResult> {
-  const built = await build(host, code)
+export async function runC(host: CHost, code: string, input = '', dialect = C): Promise<CResult> {
+  const built = await build(host, dialect, code)
   if ('error' in built) return { output: '', error: built.error }
   const { output, failure } = await host.execute(built.program, { input })
   return { output, error: runError(code, failure) }
@@ -226,7 +255,7 @@ export function withoutComments(code: string): string {
   return code.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, (part) => (part.startsWith('/') ? ' ' : part))
 }
 
-async function runAgain(host: CHost, code: string, program: Uint8Array, { input = '', swap = [], prints }: Omit<AgainTest, 'prints'> & { prints?: string[] }): Promise<Pick<CTestLine, 'passed' | 'detail'>> {
+async function runAgain(host: CHost, dialect: Dialect, code: string, program: Uint8Array, { input = '', swap = [], prints }: Omit<AgainTest, 'prints'> & { prints?: string[] }): Promise<Pick<CTestLine, 'passed' | 'detail'>> {
   let changed = code
   for (const [from, to] of swap) {
     // Without the starter's value there is nothing to swap, and an answer typed in would pass.
@@ -235,7 +264,7 @@ async function runAgain(host: CHost, code: string, program: Uint8Array, { input 
   }
   let other = program
   if (changed !== code) {
-    const built = await build(host, changed)
+    const built = await build(host, dialect, changed)
     if ('error' in built) return { passed: false, detail: 'The program stopped working when a value in it was changed.' }
     other = built.program
   }
@@ -248,10 +277,10 @@ async function runAgain(host: CHost, code: string, program: Uint8Array, { input 
 }
 
 /** A challenge's Check. `input` is what the program reads when it runs. */
-export async function checkC(host: CHost, code: string, input: string, tests: RuntimeAssertionTest[]): Promise<CResult> {
+export async function checkC(host: CHost, code: string, input: string, tests: RuntimeAssertionTest[], dialect = C): Promise<CResult> {
   const parsed = tests.map((t) => ({ id: t.id, label: t.label, test: JSON.parse(t.assertion) as CTest }))
   const expressions = parsed.flatMap(({ test }) => ('expr' in test ? [test.expr] : []))
-  const built = await build(host, code, expressions)
+  const built = await build(host, dialect, code, expressions)
   if ('error' in built) return { output: '', error: built.error }
   const { program, testsMissing } = built
   const main = await host.execute(program, { input })
@@ -264,8 +293,8 @@ export async function checkC(host: CHost, code: string, input: string, tests: Ru
   for (const { id, label, test } of parsed) {
     let result: Pick<CTestLine, 'passed' | 'detail' | 'diff'>
     if ('prints' in test) result = compareLines(test.prints, main.output)
-    else if ('again' in test) result = await runAgain(host, code, program, test.again)
-    else if ('stops' in test) result = await runAgain(host, code, program, test.stops)
+    else if ('again' in test) result = await runAgain(host, dialect, code, program, test.again)
+    else if ('stops' in test) result = await runAgain(host, dialect, code, program, test.stops)
     else if ('uses' in test) result = { passed: source.includes(test.uses) }
     else if ('avoids' in test) result = { passed: !source.includes(test.avoids) }
     else if ('matches' in test) result = { passed: new RegExp(test.matches).test(source) }
@@ -274,7 +303,7 @@ export async function checkC(host: CHost, code: string, input: string, tests: Ru
       result = { passed: false, detail: 'The check couldn\'t use your code. Is the function there, with the name and parameters the challenge asks for?' }
     } else {
       const run = await host.execute(program, { input: '', test: expression++ })
-      result = { passed: run.testPassed === true, ...(run.failure ? { detail: run.failure.kind === 'leak' ? 'Memory from `malloc` was left over here: something is never freed.' : 'Your function stopped with an error here.' } : {}) }
+      result = { passed: run.testPassed === true, ...(run.failure ? { detail: run.failure.kind === 'leak' ? `Memory from \`${dialect === C ? 'malloc' : 'new'}\` was left over here: something is never ${dialect === C ? 'freed' : 'deleted'}.` : 'Your function stopped with an error here.' } : {}) }
     }
     results.push({ id, label, ...result })
   }

@@ -1,10 +1,13 @@
 /**
  * Checks every course's lessons by running them, the same way the app does (see ContentChecker.mjs).
  *
- * Usage: node scripts/content-check/check.mjs [--language r] [--section python/data_and_apis] [--all-strict] [--verbose] [--require-engines]
+ * Usage: node scripts/content-check/check.mjs [--language r] [--section python/data_and_apis] [--stage grids,sorting] [--part 1/3] [--all-strict] [--verbose] [--require-engines]
  *   (npm run check:content)
  *
- * JavaScript runs in Node itself, C in Clang from the npm packages. Python and SQL run on Python 3 (python3 or python on PATH, or set CQ_PYTHON; pandas for the
+ * --stage checks only some stages. --part 1/3 checks every third stage, so that a slow section can
+ * be checked by three commands at the same time.
+ *
+ * JavaScript runs in Node itself, C and C++ in Clang from the npm packages. Python and SQL run on Python 3 (python3 or python on PATH, or set CQ_PYTHON; pandas for the
  * pandas lessons). R runs in webR: npm install --no-save webr@0.4.2 first. A course whose engine
  * isn't installed gets the shared checks only, unless it is asked for with --language, or every
  * engine is required with --require-engines (CI): then the check stops with an error.
@@ -25,12 +28,15 @@ import { WebREngine } from './WebREngine.mjs'
 import { JavaScriptChecker } from './JavaScriptChecker.mjs'
 import { NodeJsEngine } from './NodeJsEngine.mjs'
 import { CChecker } from './CChecker.mjs'
+import { CppChecker } from './CppChecker.mjs'
 import { ClangEngine } from './ClangEngine.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const args = process.argv.slice(2)
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null)
 const language = option('--language')
+const stageIds = option('--stage')?.split(',')
+const [part, parts] = (option('--part') ?? '1/1').split('/').map(Number)
 
 const python = new PythonEngine(root)
 /** Each language's checker. A new language is one more line here. */
@@ -40,6 +46,7 @@ const checkers = {
   r: (spec) => new RChecker(spec, new WebREngine(), RCourse),
   javascript: (spec) => new JavaScriptChecker(spec, new NodeJsEngine(), JSCourse),
   c: (spec) => new CChecker(spec, new ClangEngine(), CCourse),
+  cpp: (spec) => new CppChecker(spec, new ClangEngine({ language: 'cpp' }), CppCourse),
 }
 // The R stages' data (for `typedOk` and the questions' checks), loaded only when R is checked.
 const RCourse = !language || language === 'r' ? (await import('../r-curriculum/data/course.mjs')).COURSE : []
@@ -47,6 +54,7 @@ const RCourse = !language || language === 'r' ? (await import('../r-curriculum/d
 const JSCourse = !language || language === 'javascript' ? (await import('../javascript-curriculum/data/course.mjs')).COURSE : []
 // The C stages' data. The C compiler comes with the npm packages.
 const CCourse = !language || language === 'c' ? (await import('../c-curriculum/data/course.mjs')).COURSE : []
+const CppCourse = !language || language === 'cpp' ? (await import('../cpp-curriculum/data/course.mjs')).COURSE : []
 
 const checker = new ContentChecker({
   source: new FileContentSource(root),
@@ -54,6 +62,7 @@ const checker = new ContentChecker({
   config: JSON.parse(readFileSync(join(root, 'scripts', 'curriculum-check.json'), 'utf8')),
   language,
   section: option('--section'),
+  stages: (id, i) => (!stageIds || stageIds.includes(id)) && i % parts === part - 1,
   allStrict: args.includes('--all-strict'),
 })
 const report = await checker.run()

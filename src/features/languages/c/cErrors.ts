@@ -1,8 +1,20 @@
 import type { FriendlyCodeError } from '../LanguagePack'
 import type { CError } from './cHarness'
 
+export interface RunError {
+  title: string
+  detail: string
+  tip: string
+  /** What the failure's `other` number says, such as the line of the `free`. */
+  other?: (n: number) => string
+}
+/** A compiler message's pattern, with the title and tip for it. The first that fits is used. */
+export type CompileTip = [RegExp, string, string]
+
+const freedOn = (n: number) => ` It was freed on line ${n}.`
+
 /** What stopped a running program (cHarness.ts), explained. */
-const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }> = {
+export const RUN_ERRORS: Record<string, RunError> = {
   pointer: {
     title: 'Bad pointer',
     detail: 'The program used a pointer that doesn\'t point at a usable value.',
@@ -22,11 +34,13 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
     title: 'Used after free',
     detail: 'The program used memory that it had already given back with `free`.',
     tip: 'Do everything you need with the memory first, and call `free` last. After `realloc`, only the new address is good.',
+    other: freedOn,
   },
   'double-free': {
     title: 'Freed twice',
     detail: 'The program called `free` for memory that it had already given back.',
     tip: 'Every `malloc` needs exactly one `free`. Setting the pointer to `NULL` after `free` helps: `free(NULL)` does nothing.',
+    other: freedOn,
   },
   'bad-free': {
     title: 'This can\'t be freed',
@@ -37,6 +51,7 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
     title: 'Memory never freed',
     detail: 'The program ended, but the memory from this line was never given back.',
     tip: 'Call `free` when you no longer need it. For a list, free every part, and check the ways out of a function too, such as an early `return`.',
+    other: (n) => (n > 1 ? ` ${n} pieces of memory were left over.` : ''),
   },
   empty: {
     title: 'Nothing stored there yet',
@@ -81,8 +96,8 @@ const RUN_ERRORS: Record<string, { title: string; detail: string; tip: string }>
   trap: { title: 'The program crashed', detail: 'The program did something it isn\'t allowed to and was stopped.', tip: 'Check pointers, array indexes and anything passed to `scanf` (it needs `&` before a number\'s name).' },
 }
 
-/** The compiler's usual messages, with what to look for. The first that fits is used. */
-const COMPILE_TIPS: [RegExp, string, string][] = [
+/** The compiler's usual messages, with what to look for. */
+const COMPILE_TIPS: CompileTip[] = [
   [/ignoring return value of function declared with 'warn_unused_result'/, 'The address is lost', 'Store what the function gives you in a pointer: `int *p = malloc(4);`. Otherwise you can never use or free that memory.'],
   [/no main function/, 'No main function', 'Every C program starts in `main`. Put your code inside `int main(void) { … }`.'],
   [/array index .* (?:past the end|before the beginning)/, 'Outside the array', 'Indexes start at 0, so an array of 3 has 0, 1 and 2. In a loop, use `i < size`, not `i <= size`.'],
@@ -162,16 +177,20 @@ const COMPILE_TIPS: [RegExp, string, string][] = [
 ]
 
 export function explainCError(error: CError): FriendlyCodeError {
+  return explain(error, RUN_ERRORS, COMPILE_TIPS)
+}
+
+/** Explains an error in a language's own words. */
+export function explain(error: CError, runErrors: Record<string, RunError>, compileTips: CompileTip[]): FriendlyCodeError {
   const at = { ...(error.line ? { line: error.line } : {}) }
   if (error.stage === 'run') {
-    const { title, detail, tip } = RUN_ERRORS[error.kind] ?? RUN_ERRORS.trap!
+    const { title, detail, tip, other } = runErrors[error.kind] ?? runErrors.trap!
     let more = ''
     if (error.kind === 'assert') more = error.message ? ` The condition is \`${error.message}\`.` : ''
-    else if (error.other && error.kind === 'leak') more = error.other > 1 ? ` ${error.other} pieces of memory were left over.` : ''
-    else if (error.other) more = ` It was freed on line ${error.other}.`
+    else if (error.other) more = other?.(error.other) ?? ''
     return { title, detail: `${error.line ? `Line ${error.line}: ` : ''}${detail}${more}`, tip, ...at, errorType: 'RuntimeError' }
   }
-  const [, title, tip] = COMPILE_TIPS.find(([pattern]) => pattern.test(error.message)) ?? [
+  const [, title, tip] = compileTips.find(([pattern]) => pattern.test(error.message)) ?? [
     null,
     'The code didn\'t compile',
     'Read the message, then look at the line it points to and the one above it.',

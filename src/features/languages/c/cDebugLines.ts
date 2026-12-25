@@ -6,6 +6,8 @@
 export interface SourceLine {
   file: string
   line: number
+  /** False for the library's code in C++ headers, such as `vector`. */
+  own: boolean
 }
 
 class Reader {
@@ -84,10 +86,10 @@ function readRows(program: Uint8Array): Row[] {
     const opcodeBase = r.u8()
     const operands = Array.from({ length: opcodeBase - 1 }, () => r.u8())
     while (r.text());
-    const files = ['']
+    // The program's own files have no folder; the library's headers do.
+    const files = [{ file: '', own: false }]
     for (let name = r.text(); name; name = r.text()) {
-      files.push(name.split('/').pop()!)
-      r.leb()
+      files.push({ file: name.split('/').pop()!, own: r.leb() === 0 })
       r.leb()
       r.leb()
     }
@@ -95,7 +97,7 @@ function readRows(program: Uint8Array): Row[] {
     let address = 0
     let file = 1
     let line = 1
-    const row = (to = line) => rows.push({ from: code + address, file: files[file] ?? '', line: to })
+    const row = (to = line) => rows.push({ from: code + address, ...(files[file] ?? files[0]!), line: to })
     while (r.at < end) {
       const op = r.u8()
       if (op >= opcodeBase) {
@@ -139,7 +141,7 @@ export function lineFinder(program: Uint8Array): (place: number) => SourceLine |
       else high = middle
     }
     const row = rows[low - 1]
-    return row && row.line > 0 ? { file: row.file, line: row.line } : null
+    return row && row.line > 0 ? { file: row.file, line: row.line, own: row.own } : null
   }
 }
 

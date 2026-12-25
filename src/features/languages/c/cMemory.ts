@@ -69,7 +69,7 @@ extern int __cq_fflush(void *) __asm__("fflush");
 __attribute__((import_module("codequest"), import_name("fail"))) extern void __cq_report(const char *, unsigned, unsigned);
 typedef unsigned long __cq_size;
 typedef unsigned char __cq_byte;
-extern __cq_byte __cq_heap_base __asm__("__heap_base");
+extern __cq_byte __cq_heap_base __asm__("__heap_base"), __cq_stack_high __asm__("__stack_high");
 enum { __CQ_HEAP = 64 << 20, __CQ_SPACE = 96 << 20, __CQ_FILL = 0xCB, __CQ_WIDE = 256, __CQ_NARROW = 32, __CQ_LITERALS = 2000 };
 unsigned __cq_line;
 unsigned long __cq_room = ~0ul;
@@ -78,6 +78,7 @@ static __cq_size __cq_start, __cq_top, __cq_live, __cq_made;
 static struct { __cq_size from, to; } __cq_literals[__CQ_LITERALS];
 static int __cq_literal_count;
 static __cq_size __cq_literal_from = ~0ul, __cq_literal_to;
+static int __cq_thrown;
 
 _Noreturn static void __cq_stop(const char *kind, unsigned line, unsigned other) {
   __cq_fflush(0);
@@ -86,7 +87,9 @@ _Noreturn static void __cq_stop(const char *kind, unsigned line, unsigned other)
 }
 
 /* A block of the heap: this, then guarded space, the learner's bytes, and guarded space again. */
-typedef struct { __cq_size whole, space, size; unsigned line, freed_at, state; } __cq_block;
+typedef struct { __cq_size whole, space, size; unsigned line, freed_at, state, how; } __cq_block;
+/* How a block was made: with malloc, or with new or new[] of C++ (../cpp/cppRuntime.ts). */
+enum { __CQ_MALLOC, __CQ_NEW, __CQ_NEW_ARRAY };
 enum { __CQ_LIVE = 0x4c495645, __CQ_FREE = 0x46524545 };
 
 static __cq_block *__cq_block_of(__cq_size at) {
@@ -121,7 +124,7 @@ static void __cq_check(__cq_size at, __cq_size size) {
   if (at < 1024 || end < at || end > __CQ_SPACE || (__cq_start && at >= __cq_top)) __cq_stop("pointer", 0, 0);
   for (__cq_size s = at >> 3; s <= (end - 1) >> 3; s++) {
     __cq_byte v = __cq_shadow[s];
-    if (v == 0) continue;
+    if (v == 0 || (v == 0xf5 && __cq_thrown)) continue;
     if (v >= 8 || (end - (s << 3) > v)) __cq_bad(at > (s << 3) ? at : s << 3, s);
   }
 }
@@ -143,6 +146,8 @@ static void __cq_check_empty(__cq_size at, __cq_size size) {
   for (__cq_size i = at; i < at + size; i++) if (!__cq_is_empty(i)) return;
   __cq_stop("empty", 0, 0);
 }
+
+void __cq_halt(const char *kind, unsigned line, unsigned other) { __cq_stop(kind, line, other); }
 
 /* What assert (from <assert.h>) calls when its condition isn't true. */
 _Noreturn void __assert_fail(const char *condition, const char *file, int line, const char *function) {
@@ -231,6 +236,7 @@ static __cq_byte __cq_frame_used[11][__CQ_FRAMES / 64];
 static unsigned __cq_frame_next[11];
 int __asan_option_detect_stack_use_after_return = 1;
 static __cq_size __cq_frame(int kind, __cq_size size) {
+  if (__cq_thrown) return 0;
   __cq_size each = 64ul << kind, count = __CQ_FRAMES / each;
   for (__cq_size tries = 0; tries < count && tries < 32; tries++) {
     unsigned i = __cq_frame_next[kind]++ % count;
@@ -247,6 +253,16 @@ static void __cq_frame_end(int kind, __cq_size at) {
   __cq_size each = 64ul << kind;
   **(__cq_byte **)(at + each - sizeof(void *)) = 0;
   __cq_mark(at, each, 0xf5);
+}
+/* C++ calls this for each \`throw\`. When an exception passes through a function with something to
+   tidy up, Clang gives that function's frame back too early, as if it had returned. So from the
+   first exception on, frames aren't used again, and 0xf5 (its variables are gone) isn't believed.
+   Functions that the exception leaves don't tidy their guarded space on the stack, so it goes here. */
+void __cq_throws(void) {
+  __cq_byte here;
+  __cq_thrown = 1;
+  __cq_size from = (__cq_size)&here & ~7ul;
+  __cq_mark(from, (__cq_size)&__cq_stack_high - from, 0);
 }
 #define __CQ_FRAME(k) \\
   __cq_size __asan_stack_malloc_##k(__cq_size n) { return __cq_frame(k, n); } \\
@@ -283,6 +299,8 @@ static __cq_block *__cq_reuse(__cq_size whole) {
   }
   return 0;
 }
+/* The line of the learner's code that is running now. */
+__attribute__((import_module("codequest"), import_name("line"))) extern unsigned __cq_where(void);
 static void *__cq_new(__cq_size size, unsigned line) {
   if (size > __CQ_HEAP) return 0;
   /* A wide guard, so that an index far too large is noticed too, until there are very many blocks. */
@@ -297,7 +315,8 @@ static void *__cq_new(__cq_size size, unsigned line) {
     __cq_top += whole;
   } else if (!(b = __cq_reuse(whole))) return 0;
   __cq_size at = (__cq_size)b + space;
-  *b = (__cq_block){b->whole, space, size, line, 0, __CQ_LIVE};
+  if (!line && !__cq_noted && __cq_made < 2000) line = __cq_where();
+  *b = (__cq_block){b->whole, space, size, line, 0, __CQ_LIVE, __CQ_MALLOC};
   __cq_mark((__cq_size)b, b->whole, 0xfa);
   __cq_open(at, size);
   __builtin_memset((void *)at, __CQ_FILL, size);
@@ -322,7 +341,6 @@ static __cq_block *__cq_own(void *p) {
   }
   __cq_stop("bad-free", 0, 0);
 }
-__attribute__((import_module("codequest"), import_name("line"))) extern unsigned __cq_where(void);
 static void __cq_give_back(__cq_block *b) {
   b->state = __CQ_FREE;
   /* Finding the line takes a moment, so not for every one of very many blocks. */
@@ -340,8 +358,24 @@ void *__cq_calloc(__cq_size n, __cq_size each) {
   if (p) { __builtin_memset(p, 0, n * each); __cq_note_stored((__cq_size)p, n * each); }
   return p;
 }
+/* What was made with new must be given back with delete, new[] with delete[], and malloc with free. */
+void __cq_unmake(void *p, unsigned how) {
+  if (!p) return;
+  if (how == __CQ_NEW && __cq_in_heap((__cq_size)p)) {
+    __cq_block *b = __cq_block_of((__cq_size)p);
+    if (b && b->state == __CQ_LIVE && b->how == __CQ_NEW_ARRAY) __cq_stop("mismatch", 0, b->line);
+  }
+  __cq_block *b = __cq_own(p);
+  if (b->how != how) __cq_stop("mismatch", 0, b->line);
+  __cq_give_back(b);
+}
 void __cq_free(void *p) __asm__("free");
-void __cq_free(void *p) { if (p) __cq_give_back(__cq_own(p)); }
+void __cq_free(void *p) { __cq_unmake(p, __CQ_MALLOC); }
+void *__cq_make(__cq_size n, unsigned how) {
+  void *p = __cq_new(n, 0);
+  if (p) __cq_block_of((__cq_size)p)->how = how;
+  return p;
+}
 /* Always a new place, so an old copy of the address is noticed. */
 void *__cq_realloc(void *p, __cq_size n) __asm__("realloc");
 void *__cq_realloc(void *p, __cq_size n) {
@@ -365,9 +399,10 @@ __CQ_REPLACE(void, __libc_free, (void *p)) { __cq_free(p); }
 /* When the program is over, everything must have been given back. The library also uses malloc,
    for itself: when the learner's calls are noted (__cq_noted), a block without a line is its own. */
 static __cq_size __cq_leaks_from;
+unsigned __cq_skip_leaks;
 void __cq_from_here(void) { __cq_leaks_from = __cq_top; __cq_live = 0; }
 void __cq_check_leaks(void) {
-  if (!__cq_live) return;
+  if (!__cq_live || __cq_skip_leaks) return;
   for (__cq_size at = __cq_leaks_from ? __cq_leaks_from : __cq_start; at < __cq_top; at += ((__cq_block *)at)->whole)
     if (((__cq_block *)at)->state == __CQ_LIVE && (((__cq_block *)at)->line || !__cq_noted)) __cq_stop("leak", ((__cq_block *)at)->line, __cq_live);
 }

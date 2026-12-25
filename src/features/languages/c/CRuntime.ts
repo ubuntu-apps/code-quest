@@ -6,7 +6,7 @@ import { CodeRuntime, type RuntimeRunOptions, type RunWording } from '../runtime
 import type { CompilerReply, CompilerRequest } from './cCompilerWorker'
 import { explainCError } from './cErrors'
 import type { SourceFile } from './cFiles'
-import { checkC, runC, type CHost, type Compiled, type CompileOptions, type CResult, type Executed } from './cHarness'
+import { C, checkC, runC, type CError, type CHost, type Compiled, type CompileOptions, type CResult, type Dialect, type Executed } from './cHarness'
 import type { ProgramJob, ProgramMessage } from './cProgramWorker'
 
 type Status = 'loading' | 'running'
@@ -26,7 +26,7 @@ class Interrupted extends Error {
 type Waiting = { resolve: (reply: CompilerReply) => void; reject: (error: Interrupted) => void }
 
 /**
- * C, compiled in the browser by Clang (cCompilerWorker.ts, about 29 MB to download the first
+ * C (or C++), compiled in the browser by Clang (cCompilerWorker.ts, about 29 MB to download the first
  * time) and run in a worker of its own (cProgramWorker.ts). The time limit covers the
  * program's run only, not the download or the compiling.
  */
@@ -35,17 +35,25 @@ export class CRuntime extends CodeRuntime {
   private readonly waiting = new Map<number, Waiting>()
   private lastId = 0
   private loaded = false
+  private readonly dialect: Dialect
+  private readonly explainError: (error: CError) => FriendlyCodeError
+
+  constructor(dialect = C, explainError = explainCError) {
+    super()
+    this.dialect = dialect
+    this.explainError = explainError
+  }
 
   async run(code: string, input: string, options: CRunOptions): Promise<CodeRunResult> {
-    const outcome = await this.attempt(options, (host) => runC(host, code, input))
+    const outcome = await this.attempt(options, (host) => runC(host, code, input, this.dialect))
     if ('interrupted' in outcome) return this.ran(outcome.output, outcome.interrupted)
-    return this.ran(outcome.output, outcome.error ? explainCError(outcome.error) : null)
+    return this.ran(outcome.output, outcome.error ? this.explainError(outcome.error) : null)
   }
 
   async check(code: string, input: string, tests: RuntimeAssertionTest[], options: CRunOptions): Promise<ChallengeCheckResult> {
-    const outcome = await this.attempt(options, (host) => checkC(host, code, input, tests))
+    const outcome = await this.attempt(options, (host) => checkC(host, code, input, tests, this.dialect))
     if ('interrupted' in outcome) return this.failed(outcome.interrupted, outcome.output)
-    if (outcome.error) return this.failed(explainCError(outcome.error), outcome.output)
+    if (outcome.error) return this.failed(this.explainError(outcome.error), outcome.output)
     return this.checked(outcome.tests ?? [], outcome.output)
   }
 
