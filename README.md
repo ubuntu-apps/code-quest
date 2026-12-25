@@ -166,7 +166,7 @@ It runs every solution (must pass) and starter code (must fail), every sandbox s
 
 CodeQuest is served from **https://codequest.appfront.cc** on AWS (S3 and CloudFront). Deploy with `npm run deploy` from a window signed in to AWS; the first-time setup is in [`infra/README.md`](infra/README.md).
 
-The old address, `ubuntu-apps.github.io/code-quest`, still deploys from `main` through `.github/workflows/deploy-pages.yml`, with a banner that sends learners to the new address and helps them take their progress along. Pull requests run the checks in `.github/workflows/ci.yml`, including the AWS stack's tests.
+The old address, `ubuntu-apps.github.io/code-quest`, still deploys from `main` through `.github/workflows/deploy-pages.yml`, with a banner that sends learners to the new address and helps them take their progress along. Pull requests run the checks in `.github/workflows/ci.yml`, including the AWS stack's tests. Both run every lesson's code in parallel jobs (`.github/workflows/check-lessons.yml`).
 
 ## License
 

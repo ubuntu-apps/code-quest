@@ -30,24 +30,11 @@ jobs:
       - name: Lint, test, and build
         run: npm run check
 
-      # Runs every Python challenge's solution, starter and empty code (see scripts/content-check/).
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Check lesson content
-        run: |
-          # Pyodide 0.27.2 ships pandas 2.2; match it so the check sees what the app runs.
-          pip install "pandas==2.2.*"
-          npm run check:content
-
-      # Runs every R challenge's solution, starter and typed-in answer in webR (see scripts/content-check/RChecker.mjs).
-      # webR isn't an app dependency (the app loads it from a CDN), so it is installed here, at the version in src/runtimeVersions.ts.
-      - name: Check R lesson content
-        run: |
-          npm install --no-save --no-audit --no-fund webr@0.4.2
-          npm run check:r
+  # Runs every lesson's code, each course in jobs of its own.
+  lessons:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-lessons.yml
 
   infra:
     runs-on: ubuntu-latest

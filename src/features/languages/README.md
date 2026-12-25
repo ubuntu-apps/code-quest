@@ -28,6 +28,6 @@ For a language with id `javascript`:
 3. **`javascript/JavaScriptEditorLanguage.ts`.** Extend `EditorLanguage` with `completionSource()` (suggestions; `this.words` has the language's words). Colours come from `highlight` in the JSON, and Ctrl+/ from `editor.comments`; override `syntax()` only to use a CodeMirror language package instead.
 4. **`index.ts`.** Add `new JavaScriptPack()` to `LANGUAGE_PACKS`.
 5. **The course.** In `scripts/javascript-curriculum/`: builders that extend `CourseBuilders` (with a `task()` for its challenges), and a `generate.mjs` that runs `new CourseGenerator({ language, course: COURSE })` (with a `TypedInProtection` subclass if its challenges need one). Its settings go in the `course` block of `language.json`. Then a line in `public/content/index.json`.
-6. **The checks.** A `LanguageChecker` subclass in `scripts/content-check/` that runs the code, and a line in `check.mjs`. Until then, the course gets the shared checks only.
+6. **The checks.** A `LanguageChecker` subclass in `scripts/content-check/` that runs the code, and a line in `check.mjs`. Until then, the course gets the shared checks only, and GitHub's checks fail. GitHub finds the course by itself (`scripts/content-check/jobs.mjs`); if its engine has to be installed there, add that step to `.github/workflows/check-lessons.yml`.
 
 Then `npm run check:content`, `npm test`, and try a lesson in `npm run dev`.

@@ -1,0 +1,92 @@
+# Runs every lesson's code, in jobs that work at the same time. Used by ci.yml (pull requests) and
+# deploy-pages.yml (before a deploy).
+name: Check lessons
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # Makes the list of jobs from the published courses, so a new course is never left out.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.jobs.outputs.jobs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: List the jobs
+        id: jobs
+        run: |
+          jobs=$(node scripts/content-check/jobs.mjs)
+          echo "$jobs"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: ${{ matrix.job.name }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      # One broken lesson doesn't stop the other jobs, so a run shows everything that is wrong.
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # SQL's checks run in Python too.
+      - name: Setup Python
+        if: matrix.job.language == 'python' || matrix.job.language == 'sql'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Pyodide 0.27.2 ships pandas 2.2; match it so the check sees what the app runs.
+      - name: Install pandas
+        if: matrix.job.language == 'python' || matrix.job.language == 'sql'
+        run: pip install "pandas==2.2.*"
+
+      # webR isn't an app dependency (the app loads it from a CDN), so it is installed here, at the
+      # version in src/runtimeVersions.ts.
+      - name: Install webR
+        if: matrix.job.language == 'r'
+        run: npm install --no-save --no-audit --no-fund webr@0.4.2
+
+      # What the Rust compiler made of each program (scripts/content-check/RustEngine.mjs), so that only
+      # new and changed programs are compiled. Every program still runs. Saved only when the check
+      # passes, and started again from nothing when the compiler or how it is used changes.
+      - name: Keep compiled Rust programs
+        if: matrix.job.language == 'rust'
+        uses: actions/cache@v4
+        with:
+          path: .rust-files/*/checked
+          key: rust-checked-${{ matrix.job.name }}-${{ hashFiles('node_modules/@ai-ecoverse/wasi-rustc/package.json', 'src/runtimeVersions.ts', 'src/features/languages/rust/RustCompiler.ts') }}-${{ hashFiles('public/content/rust/**', 'scripts/rust-curriculum/**', 'scripts/content-check/**', 'src/features/languages/rust/**') }}
+          restore-keys: |
+            rust-checked-${{ matrix.job.name }}-${{ hashFiles('node_modules/@ai-ecoverse/wasi-rustc/package.json', 'src/runtimeVersions.ts', 'src/features/languages/rust/RustCompiler.ts') }}-
+
+      # --language makes the check fail when the course's engine is missing.
+      - name: Check lesson content
+        run: node scripts/content-check/check.mjs --language "$LANGUAGE" --section "$SECTIONS"
+        env:
+          LANGUAGE: ${{ matrix.job.language }}
+          SECTIONS: ${{ matrix.job.sections }}

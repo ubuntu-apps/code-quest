@@ -18,16 +18,16 @@ export class ContentChecker {
    * @param {Record<string, (spec: object) => import('./LanguageChecker.mjs').LanguageChecker>} options.checkers Language id → makes its checker.
    * @param {object} options.config scripts/curriculum-check.json
    * @param {string | null} [options.language] Check only this course.
-   * @param {string | null} [options.section] Check only this section (`python/data_and_apis`).
+   * @param {string[] | null} [options.sections] Check only these sections (`python/data_and_apis`).
    * @param {(id: string, index: number) => boolean} [options.stages] Which stages of a section to check (all by default).
    * @param {boolean} [options.allStrict] Treat every section as strict.
    * @param {(message: string) => void} [options.log]
    */
-  constructor({ source, checkers, config, language = null, section = null, stages = () => true, allStrict = false, log = console.log }) {
+  constructor({ source, checkers, config, language = null, sections = null, stages = () => true, allStrict = false, log = console.log }) {
     this.source = source
     this.checkers = checkers
     this.language = language
-    this.section = section
+    this.sections = sections
     this.stages = stages
     this.log = log
     this.report = new Report(config, { allStrict })
@@ -39,7 +39,7 @@ export class ContentChecker {
     const root = await this.source.content('index.json')
     for (const course of root.languages) {
       if (this.language && course.id !== this.language) continue
-      if (this.section && !this.section.startsWith(`${course.id}/`)) continue
+      if (this.sections && !this.sections.some((id) => id.startsWith(`${course.id}/`))) continue
       await this.checkCourse(course)
     }
     return this.report
@@ -52,7 +52,7 @@ export class ContentChecker {
     await checker?.start()
     try {
       for (const ref of index.sections) {
-        if (this.section && `${course.id}/${ref.id}` !== this.section) continue
+        if (this.sections && !this.sections.includes(`${course.id}/${ref.id}`)) continue
         const section = this.report.section(course.id, ref.id)
         const file = await this.source.content(`${folder}${ref.path}`)
         file.levels = file.levels.filter((level, i) => this.stages(level.id, i))
@@ -67,7 +67,10 @@ export class ContentChecker {
   /** The course's checker, if it has one and it can run here. */
   async checkerFor(id) {
     const make = this.checkers[id]
-    if (!make) return null
+    if (!make) {
+      this.skipped.push(`${id}: it has no checker yet (scripts/content-check/check.mjs), so only the shared checks ran`)
+      return null
+    }
     const checker = make(await this.source.languageSpec(id))
     if (await checker.available()) return checker
     this.skipped.push(`${id}: its engine isn't installed here, so only the shared checks ran`)
@@ -112,6 +115,15 @@ export class ContentChecker {
       return 'no expected answer'
     }
     return null
+  }
+
+  /** What was asked for but not checked, such as a course or section that doesn't exist (a typing mistake would pass otherwise). */
+  get missed() {
+    const checked = this.report.sections
+    const missed = (this.sections ?? []).filter((id) => !checked.some((s) => s.key === id))
+    if (this.language && !checked.some((s) => s.key.startsWith(`${this.language}/`))) missed.push(this.language)
+    if (!missed.length && !checked.some((s) => s.challenges > 0)) missed.push('any challenge')
+    return missed
   }
 
   /** Prints the report (and the courses whose code wasn't run). */

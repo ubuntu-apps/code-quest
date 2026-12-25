@@ -41,36 +41,24 @@ jobs:
           CODEQUEST_BASE: /code-quest/
           VITE_MOVED_TO: https://codequest.appfront.cc/
 
-      # Runs every Python challenge's solution, starter and empty code (see scripts/content-check/).
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Check lesson content
-        run: |
-          # Pyodide 0.27.2 ships pandas 2.2; match it so the check sees what the app runs.
-          pip install "pandas==2.2.*"
-          npm run check:content
-
-      # Runs every R challenge's solution, starter and typed-in answer in webR (see scripts/content-check/RChecker.mjs).
-      # webR isn't an app dependency (the app loads it from a CDN), so it is installed here, at the version in src/runtimeVersions.ts.
-      - name: Check R lesson content
-        run: |
-          npm install --no-save --no-audit --no-fund webr@0.4.2
-          npm run check:r
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  # Runs every lesson's code, each course in jobs of its own.
+  lessons:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check-lessons.yml
 
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    # Nothing goes live unless every check has passed.
+    needs: [build, lessons]
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

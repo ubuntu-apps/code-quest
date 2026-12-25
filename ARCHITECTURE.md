@@ -239,7 +239,23 @@ Other features (badges, ranks, certificates, review, reminders, settings) save t
 
 ### Content checker
 
-Run with `npm run check:content`, or `npm run check:r` for R only. Options include `--language`, `--section`, `--all-strict`, `--verbose` and `--require-engines`. It exits with 1 when something fails, and with 2 when a language engine was missing but required.
+Run with `npm run check:content`, or `npm run check:r` for R only. Options include `--language`, `--section`, `--all-strict`, `--verbose` and `--require-engines`. It exits with 1 when something fails, and with 2 when a language engine was missing but required, or when the course or section asked for doesn't exist.
+
+GitHub runs it for pull requests and before each Pages deploy, in jobs that work at the same time (`.github/workflows/check-lessons.yml`). `jobs.mjs` makes the list of jobs from `public/content/index.json`, so a new course or section is always checked. Each course gets one job; `SPLIT` in that file splits the slow ones: C++ into 5 jobs and Rust into 10. What the Rust compiler made of each program is kept between runs, so later runs compile only what changed.
+
+Expected times, worked out from the runs of December 2026 (not measured on GitHub yet):
+
+| What | One after the other | In parallel jobs |
+|---|---|---|
+| Python, SQL and JavaScript | 5 to 6 min together | under 6 min each |
+| R | 30 s | 1 to 2 min |
+| C | 3 to 4 min | 4 to 5 min |
+| C++ | 31 min | 6 to 8 min a job |
+| Rust, nothing kept | 58 min | 6 to 9 min a job |
+| Rust, everything kept | (nothing was kept) | 1 to 3 min a job |
+| **The whole run** | **1 h 39 min** | **about 10 min, or about 8 with Rust kept** |
+
+A job includes about 40 seconds to set up. GitHub runs 20 jobs at a time for the whole organization, so two runs at once take longer.
 
 ```mermaid
 flowchart LR
