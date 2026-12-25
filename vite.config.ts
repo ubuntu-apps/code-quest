@@ -2,7 +2,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { PYODIDE_CACHE, PYODIDE_CDN_BASE, WEBR_CACHE, WEBR_CDN_BASE } from './src/runtimeVersions'
+import { CLANG_CACHE, CLANG_CDN_BASE, PYODIDE_CACHE, PYODIDE_CDN_BASE, WEBR_CACHE, WEBR_CDN_BASE } from './src/runtimeVersions'
 
 /** Matches URLs that start with `base` (workbox matches cross-origin RegExps from the start). */
 function startsWith(base: string): RegExp {
@@ -22,6 +22,8 @@ export default defineConfig({
     // Down-level the whole bundle so the app boots on these old browsers.
     target: ['es2015', 'safari12'],
   },
+  // The C workers load parts of the Clang package on demand, which needs module workers.
+  worker: { format: 'es' },
   plugins: [
     react(),
     VitePWA({
@@ -37,6 +39,8 @@ export default defineConfig({
         // Take control on the first visit, so lessons opened then are cached too.
         // (Updates still wait for the learner: registerType is 'prompt'.)
         clientsClaim: true,
+        // Only the C course needs its compiler's worker (0.7 MB), so it is cached on first use.
+        globIgnores: ['**/node_modules/**/*', '**/cCompilerWorker-*.js'],
         runtimeCaching: [
           {
             // Lessons: always try the network so content updates show up, and fall
@@ -67,6 +71,24 @@ export default defineConfig({
             options: {
               cacheName: WEBR_CACHE,
               cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // The C compiler, also versioned.
+            urlPattern: startsWith(CLANG_CDN_BASE),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: CLANG_CACHE,
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            // The worker that holds it (left out of the precache above; its name has a hash).
+            urlPattern: /\/assets\/cCompilerWorker-[^/]+\.js$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: CLANG_CACHE,
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],

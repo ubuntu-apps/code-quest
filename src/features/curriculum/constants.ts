@@ -9,7 +9,7 @@ export const LEVEL_STEPS: readonly { id: LevelStep; label: string }[] = [
   { id: 'quiz', label: 'Gate' },
 ]
 
-export const PASS_DEFAULT = 70
+export const PASS_DEFAULT = 80
 /**
  * Lock a section until every topic quiz in the previous section is passed. (A section
  * with easy/medium projects always gates the next one on those projects instead.)

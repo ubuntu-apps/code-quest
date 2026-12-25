@@ -16,7 +16,7 @@ import { TypedInProtection } from './TypedInProtection.mjs'
 
 export class CourseGenerator {
   /** The share of quiz answers needed to pass a lesson. */
-  static PASSING_SCORE_PERCENT = 70
+  static PASSING_SCORE_PERCENT = 80
 
   /**
    * @param {object} options

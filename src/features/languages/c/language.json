@@ -1,0 +1,233 @@
+{
+  "id": "c",
+  "label": "C",
+  "testMode": "c_tests",
+  "features": {
+    "runChallenges": true,
+    "readsInput": true,
+    "tableOutput": false,
+    "database": false,
+    "setupCode": true
+  },
+  "words": {
+    "keywords": [
+      "int",
+      "char",
+      "float",
+      "double",
+      "long",
+      "short",
+      "unsigned",
+      "signed",
+      "void",
+      "const",
+      "static",
+      "struct",
+      "union",
+      "enum",
+      "typedef",
+      "sizeof",
+      "if",
+      "else",
+      "for",
+      "while",
+      "do",
+      "switch",
+      "case",
+      "default",
+      "break",
+      "continue",
+      "return",
+      "extern",
+      "goto",
+      "size_t",
+      "bool"
+    ],
+    "constants": [
+      "NULL",
+      "true",
+      "false",
+      "EOF",
+      "INT_MAX",
+      "INT_MIN"
+    ],
+    "functions": [
+      "printf",
+      "scanf",
+      "puts",
+      "putchar",
+      "getchar",
+      "fgets",
+      "sprintf",
+      "snprintf",
+      "sscanf",
+      "strlen",
+      "strcpy",
+      "strncpy",
+      "strcat",
+      "strcmp",
+      "strchr",
+      "strstr",
+      "malloc",
+      "calloc",
+      "realloc",
+      "free",
+      "rand",
+      "srand",
+      "abs",
+      "atoi",
+      "exit",
+      "sqrt",
+      "pow",
+      "fabs",
+      "floor",
+      "ceil",
+      "round",
+      "isalpha",
+      "isdigit",
+      "isspace",
+      "toupper",
+      "tolower",
+      "memcpy",
+      "memset",
+      "qsort",
+      "main"
+    ]
+  },
+  "highlight": {
+    "tokens": [
+      {
+        "kind": "comment",
+        "pattern": "//[^\\n]*|/\\*[\\s\\S]*?(?:\\*/|$)"
+      },
+      {
+        "kind": "decorator",
+        "pattern": "#[ \\t]*[a-z]+(?:[ \\t]*<[^>\\n]*>)?"
+      },
+      {
+        "kind": "string",
+        "pattern": "\"(?:\\\\[\\s\\S]|[^\"\\\\\\n])*\"?|'(?:\\\\[\\s\\S]|[^'\\\\\\n])*'?"
+      },
+      {
+        "kind": "number",
+        "pattern": "\\b(?:0[xX][\\da-fA-F]+|\\d+(?:\\.\\d*)?(?:[eE][+-]?\\d+)?)[uUlLfF]*|\\.\\d+(?:[eE][+-]?\\d+)?[fF]?"
+      },
+      {
+        "kind": "name",
+        "pattern": "[A-Za-z_]\\w*"
+      }
+    ],
+    "names": [
+      {
+        "kind": "keyword",
+        "words": "keywords"
+      },
+      {
+        "kind": "constant",
+        "words": "constants"
+      },
+      {
+        "kind": "builtin",
+        "call": true
+      }
+    ]
+  },
+  "tryIt": {
+    "commentPrefix": "//",
+    "codeLines": [
+      "\\bmain\\s*\\("
+    ],
+    "errorDemo": "//.*\\b(error|Error)\\b"
+  },
+  "editor": {
+    "indentSize": 4,
+    "suggestKeywords": [
+      "keywords",
+      "constants"
+    ],
+    "suggestFunctions": [
+      "functions"
+    ],
+    "comments": {
+      "line": "//",
+      "block": {
+        "open": "/*",
+        "close": "*/"
+      }
+    }
+  },
+  "keys": {
+    "add": [
+      ";",
+      {
+        "text": "%",
+        "aria": "Percent"
+      },
+      {
+        "text": "&",
+        "aria": "Ampersand"
+      },
+      {
+        "text": "\\n",
+        "aria": "New line, backslash n"
+      },
+      {
+        "text": "#",
+        "aria": "Hash"
+      },
+      {
+        "text": "->",
+        "aria": "Arrow"
+      },
+      "|"
+    ]
+  },
+  "sandbox": {
+    "defaultCode": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello from CodeQuest!\\n\");\n    return 0;\n}",
+    "samples": [
+      {
+        "id": "hello",
+        "label": "Hello",
+        "code": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello, C!\\n\");\n    return 0;\n}"
+      },
+      {
+        "id": "loop",
+        "label": "Loop",
+        "code": "#include <stdio.h>\n\nint main(void) {\n    for (int i = 1; i <= 3; i++) {\n        printf(\"Step %d\\n\", i);\n    }\n    return 0;\n}"
+      }
+    ],
+    "input": {
+      "detect": "\\b(?:scanf|getchar|fgets)\\s*\\(",
+      "call": "scanf()"
+    }
+  },
+  "limits": {
+    "runSeconds": 10
+  },
+  "messages": {
+    "status": {
+      "loading": "Downloading the C compiler (first run only, about 29 MB)…",
+      "running": "Compiling and running…"
+    },
+    "runtimeLoadFailed": "Could not download the C compiler. Check your internet connection and try again.",
+    "errors": {
+      "tooLong": {
+        "title": "Code took too long",
+        "tip": "Look for a loop that never ends, such as `while (1)` without a `break`, or a loop condition that never becomes false."
+      },
+      "stopped": {
+        "tip": "If it seemed stuck, look for a loop whose condition never becomes false."
+      }
+    }
+  },
+  "offline": {
+    "stepLabel": "Downloading the C compiler (about 29 MB)…"
+  },
+  "course": {
+    "unit": "stages",
+    "shuffleChoices": true,
+    "omitFromQuestions": [
+      "check"
+    ]
+  }
+}

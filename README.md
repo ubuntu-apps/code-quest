@@ -4,7 +4,7 @@
 
 # CodeQuest
 
-**Learn to code for free, right in your browser.** CodeQuest teaches Python, SQL, R and JavaScript through quests: each quest is a series of short stages with hands-on challenges, and each stage ends with a gate, a short quiz that opens the next one. Your code runs on your own device, so there is nothing to install, no account to create and no ads.
+**Learn to code for free, right in your browser.** CodeQuest teaches Python, SQL, R, JavaScript and C through quests: each quest is a series of short stages with hands-on challenges, and each stage ends with a gate, a short quiz that opens the next one. Your code runs on your own device, so there is nothing to install, no account to create and no ads.
 
 ### [Start learning now](https://codequest.appfront.cc/)
 
@@ -13,7 +13,7 @@ Open the link on a laptop, a school Chromebook, a tablet or a phone, press **Sta
 ## Why CodeQuest
 
 - **Free, with no catch.** No ads, no paywall, no sign-up.
-- **Nothing to install.** Python, SQL, R and JavaScript run inside the browser, so it works on locked-down school and work computers too.
+- **Nothing to install.** Python, SQL, R, JavaScript and C run inside the browser, so it works on locked-down school and work computers too.
 - **Made for phones as well as laptops.** A phone-friendly code editor with extra keys for brackets, quotes and indents.
 - **Learn by doing.** Every stage has a live sandbox and challenges that run your code and tell you exactly which characters of the output were different.
 - **Keeps you going.** XP and ranks, a daily streak with streak freezes, 23 badges, an optional calendar reminder and a daily review of gate questions you got wrong.
@@ -29,6 +29,7 @@ Open the link on a laptop, a school Chromebook, a tablet or a phone, press **Sta
 | **SQL** | Querying a table, functions and expressions, summarising data, joins, subqueries and sets, changing data, designing tables, window functions, advanced queries, and a capstone quest | 10 quests, about 120 stages, over 1,000 challenges |
 | **JavaScript** | First steps, decisions and loops, arrays and objects, functions, working with lists, errors and debugging, classes, asynchronous JavaScript, text, data and modules, and a capstone quest | 10 quests, about 120 stages, over 1,000 challenges |
 | **R** | First steps, vectors, types, text and factors, data frames, summarising data, functions and control flow, cleaning data, statistics, reshaping and combining data, and a capstone quest | 10 quests, about 105 stages, over 950 challenges |
+| **C** | First steps, decisions and loops, functions, arrays, text, pointers, structs, memory, bigger programs (header files, modules, testing and debugging), and a capstone quest | 10 quests, about 120 stages, over 1,000 challenges |
 
 No experience is needed. If you already know some of a quest, you can take a skip-ahead gate to jump past it.
 
@@ -38,7 +39,7 @@ Each course is a path of quests. A quest has about ten stages, then easy, medium
 
 1. **Intro**: a short explanation with examples. Press **Try it** on any example to load it into the sandbox and run it.
 2. **Challenges**: write code to solve a small task. **Run** shows what your code prints; **Check** tests it and highlights any difference from the expected output. Hints are there if you get stuck.
-3. **Gate**: a few quiz questions, each with a one-line explanation. Clear it (70% or more) to open the next stage.
+3. **Gate**: a few quiz questions, each with a one-line explanation. Clear it (80% or more) to open the next stage.
 
 Finishing quests also raises your rank, from Tinkerer to Builder, Engineer, Architect and Wizard.
 
@@ -59,7 +60,7 @@ If you use CodeQuest with learners, I would love to hear how it goes: [send feed
 
 ## For developers
 
-CodeQuest is an installable web app (PWA) built with React, TypeScript and Vite. In the code and content files, a quest is a **section**, a stage is a **level** (`kind: 'project'` for side quests), and a gate is a level's **test** (its quiz). Python runs with [Pyodide](https://pyodide.org) in a Web Worker, SQL runs on SQLite through Pyodide's `sqlite3`, R runs with [WebR](https://docs.r-wasm.org/webr/), and JavaScript runs on the browser's own engine in a Web Worker. The Java files in `public/content/java/` are a draft that is not listed in the app; to publish them, add a `java` entry to `public/content/index.json`.
+CodeQuest is an installable web app (PWA) built with React, TypeScript and Vite. In the code and content files, a quest is a **section**, a stage is a **level** (`kind: 'project'` for side quests), and a gate is a level's **test** (its quiz). Python runs with [Pyodide](https://pyodide.org) in a Web Worker, SQL runs on SQLite through Pyodide's `sqlite3`, R runs with [WebR](https://docs.r-wasm.org/webr/), JavaScript runs on the browser's own engine in a Web Worker, and C is compiled by Clang (as WebAssembly) and runs with memory checks on. The Java files in `public/content/java/` are a draft that is not listed in the app; to publish them, add a `java` entry to `public/content/index.json`.
 
 ### Getting started
 

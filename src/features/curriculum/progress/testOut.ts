@@ -8,7 +8,7 @@ import type { Level, TestQuestion } from '../content/types'
  * doesn't mark lessons as passed, so XP and progress still show the work actually done.
  */
 
-/** Higher than a lesson quiz (70%): skipping a whole section should need a clear pass. */
+/** The same as a lesson quiz: skipping a whole section should need a clear pass too. */
 export const TEST_OUT_PASS_PERCENT = 80
 /** Questions taken from each lesson's quiz. */
 export const TEST_OUT_PER_LESSON = 2
