@@ -13,7 +13,7 @@ export interface SourceFile {
   before?: string
 }
 
-const FILE_LINE = /^\/\/ ?-{2,} ?([A-Za-z_][\w-]*\.(?:c|h|cpp|hpp)) ?-{2,}\s*$/
+const FILE_LINE = /^\/\/ ?-{2,} ?([A-Za-z_][\w-]*\.(?:c|h|cpp|hpp|rs)) ?-{2,}\s*$/
 
 /** The files of a program. Code without such lines is one file, main.c (or main.cpp). */
 export function filesOf(code: string, only = 'main.c'): SourceFile[] {

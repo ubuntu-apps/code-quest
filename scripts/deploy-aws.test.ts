@@ -16,9 +16,10 @@ describe('deploy to AWS', () => {
   it('caches hashed files for a year and lessons not at all, and sends index.html last', () => {
     const steps = plan({ bucket: 'site', distributionId: 'D1', dryRun: false, prune: false, distDir: '/d' })
     expect(steps[0]).toEqual(['s3', 'sync', '/d/assets', 's3://site/assets', '--cache-control', CACHE.hashed])
-    const everythingElse = steps[2]
+    expect(steps[1]).toEqual(['s3', 'sync', '/d/rust', 's3://site/rust', '--cache-control', CACHE.hashed, '--size-only'])
+    const everythingElse = steps[3]
     expect(everythingElse).toContain(CACHE.fresh)
-    expect(everythingElse.join(' ')).toContain('--exclude assets/*')
+    expect(everythingElse.join(' ')).toContain('--exclude assets/* --exclude rust/*')
     const copies = steps.filter((s) => s[1] === 'cp').map((s) => s[3])
     expect(copies).toEqual(LAST.map((f) => `s3://site/${f}`))
     expect(copies.at(-1)).toBe('s3://site/index.html')

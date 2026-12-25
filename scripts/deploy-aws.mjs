@@ -61,10 +61,12 @@ export function plan({ bucket, distributionId, dryRun, prune, distDir = dist }) 
   const steps = [
     // 1. New hashed files first.
     ['s3', 'sync', path.join(distDir, 'assets'), `${s3}/assets`, '--cache-control', CACHE.hashed, ...del, ...dry],
+    // The Rust compiler: its folder has the version in its name, so a file never changes.
+    ['s3', 'sync', path.join(distDir, 'rust'), `${s3}/rust`, '--cache-control', CACHE.hashed, '--size-only', ...dry],
     // 2. Images outside assets/.
     ['s3', 'sync', distDir, s3, '--exclude', '*', ...inc(IMAGES), '--exclude', 'assets/*', '--cache-control', CACHE.image, ...dry],
     // 3. Everything else: lessons, the manifest, the Python worker…
-    ['s3', 'sync', distDir, s3, '--exclude', 'assets/*', ...ex(IMAGES), ...ex(LAST), '--cache-control', CACHE.fresh, ...del, ...dry],
+    ['s3', 'sync', distDir, s3, '--exclude', 'assets/*', '--exclude', 'rust/*', ...ex(IMAGES), ...ex(LAST), '--cache-control', CACHE.fresh, ...del, ...dry],
     // 4. Last, the files that switch browsers to the new version.
     ...LAST.map((f) => ['s3', 'cp', path.join(distDir, f), `${s3}/${f}`, '--cache-control', CACHE.fresh, ...dry]),
   ]

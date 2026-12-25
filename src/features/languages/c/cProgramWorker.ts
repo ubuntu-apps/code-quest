@@ -1,5 +1,6 @@
 /** The Web Worker that runs one compiled C program: a new one each time, so Stop can end it. */
 import { executeProgram } from './cProgram'
+import type { ProgramMessage } from '../runtime/programRun'
 import type { Executed } from './cHarness'
 
 export interface ProgramJob {
@@ -7,9 +8,8 @@ export interface ProgramJob {
   input: string
   test?: number
 }
-export type ProgramMessage = { type: 'started' } | { type: 'output'; output: string } | { type: 'done'; result: Executed }
 
-const post = (message: ProgramMessage) => self.postMessage(message)
+const post = (message: ProgramMessage<Executed>) => self.postMessage(message)
 
 /** Output reaches the page at most every 100 ms, so a loop that prints a lot doesn't flood it. */
 const THROTTLE_MS = 100
