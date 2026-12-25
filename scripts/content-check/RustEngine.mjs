@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Worker } from 'node:worker_threads'
-import { deserialize, serialize } from 'node:v8'
+import { deserialize, serialize, setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { checkRust, runRust } from '../../src/features/languages/rust/rustHarness.ts'
 import { RustCompiler } from '../../src/features/languages/rust/RustCompiler.ts'
 import { readCompiler, readLibrary, RUST_FILES } from '../rust-files.mjs'
@@ -17,6 +18,13 @@ import { readCompiler, readLibrary, RUST_FILES } from '../rust-files.mjs'
  */
 const KEPT = join(RUST_FILES, 'checked')
 const compilerCode = readFileSync(new URL('../../src/features/languages/rust/RustCompiler.ts', import.meta.url))
+
+/**
+ * Gives back the memory of compilers that have ended. Node doesn't notice how big it is and waits too
+ * long, so that checking the whole course would fill the computer's memory.
+ */
+setFlagsFromString('--expose-gc')
+const freeMemory = runInNewContext('gc')
 
 const THREAD = new URL('./rust-thread.mjs', import.meta.url)
 
@@ -57,7 +65,7 @@ export class RustEngine {
     const name = createHash('sha256').update(compilerCode).update(JSON.stringify([sources, more])).digest('hex')
     const file = join(KEPT, name)
     if (existsSync(file)) return deserialize(readFileSync(file))
-    const outcome = await this.compiler.compile(sources, more, AbortSignal.timeout(this.timeoutMs))
+    const outcome = await this.compiler.compile(sources, more, AbortSignal.timeout(this.timeoutMs)).finally(freeMemory)
     mkdirSync(KEPT, { recursive: true })
     // Under another name first, so half a file is never taken for a whole one.
     writeFileSync(`${file}.${process.pid}`, serialize({ program: outcome.program && new Uint8Array(outcome.program), output: outcome.output }))

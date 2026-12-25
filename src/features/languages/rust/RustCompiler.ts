@@ -46,9 +46,11 @@ export class RustCompiler {
   compile(sources: { name: string; code: string }[], more: string[] = [], signal?: AbortSignal): Promise<RustOutcome> {
     const shared = sharedState()
     const workers: ThreadWorker[] = []
+    let stop = () => {}
     return new Promise<RustOutcome>((resolve, reject) => {
       if (signal?.aborted) return reject(new Error('stopped'))
-      signal?.addEventListener('abort', () => reject(new Error('stopped')), { once: true })
+      stop = () => reject(new Error('stopped'))
+      signal?.addEventListener('abort', stop, { once: true })
       const start = (job: ThreadJob, onReady?: () => void) => {
         const worker = this.makeWorker()
         workers.push(worker)
@@ -70,6 +72,10 @@ export class RustCompiler {
       // The main thread starts last: it gives the others work at once.
       let waiting = THREADS - 1
       for (let n = 1; n < THREADS; n++) start(thread(n), () => --waiting === 0 && start(thread(0)))
-    }).finally(() => workers.forEach((worker) => worker.end()))
+    }).finally(() => {
+      // The signal can live on after this; its listener would keep the compiler's memory (192 MB or more).
+      signal?.removeEventListener('abort', stop)
+      workers.forEach((worker) => worker.end())
+    })
   }
 }
