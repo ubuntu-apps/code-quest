@@ -4,7 +4,8 @@
  * Usage: node scripts/content-check/check.mjs [--language r] [--section python/data_and_apis] [--stage grids,sorting] [--part 1/3] [--all-strict] [--verbose] [--require-engines]
  *   (npm run check:content)
  *
- * --stage checks only some stages. --part 1/3 checks every third stage, so that a slow section can
+ * --section takes one section or several (python/functions,python/projects). GitHub checks each course
+ * in jobs of its own, which jobs.mjs makes. --stage checks only some stages. --part 1/3 checks every third stage, so that a slow section can
  * be checked by three commands at the same time.
  *
  * JavaScript runs in Node itself, C and C++ in Clang and Rust in its own compiler, both from npm packages. Python and SQL run on Python 3 (python3 or python on PATH, or set CQ_PYTHON; pandas for the
@@ -65,11 +66,15 @@ const checker = new ContentChecker({
   checkers,
   config: JSON.parse(readFileSync(join(root, 'scripts', 'curriculum-check.json'), 'utf8')),
   language,
-  section: option('--section'),
+  sections: option('--section')?.split(',') ?? null,
   stages: (id, i) => (!stageIds || stageIds.includes(id)) && i % parts === part - 1,
   allStrict: args.includes('--all-strict'),
 })
 const report = await checker.run()
 checker.print({ verbose: args.includes('--verbose') })
+if (checker.missed.length) {
+  console.error(`Not checked, because it wasn't found: ${checker.missed.join(', ')}.`)
+  process.exit(2)
+}
 if ((language || args.includes('--require-engines')) && checker.skipped.length) process.exit(2)
 process.exit(report.problems.length ? 1 : 0)

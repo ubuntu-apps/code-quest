@@ -30,7 +30,7 @@ export async function checkR(sectionId) {
     config: { strictTypedIn: ['r'] },
     allStrict: true,
     language: 'r',
-    section: sectionId ? `r/${sectionId}` : null,
+    sections: sectionId ? [`r/${sectionId}`] : null,
   })
   const report = await checker.run()
   const challenges = report.sections.reduce((n, s) => n + s.challenges, 0)
