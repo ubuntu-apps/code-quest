@@ -9,7 +9,7 @@
  * be checked by three commands at the same time.
  *
  * JavaScript runs in Node itself, C and C++ in Clang and Rust in its own compiler, both from npm packages. Python and SQL run on Python 3 (python3 or python on PATH, or set CQ_PYTHON; pandas for the
- * pandas lessons). R runs in webR: npm install --no-save webr@0.4.2 first. A course whose engine
+ * pandas lessons). HTML and CSS run in Chrome or Edge (CQ_BROWSER, or where they are usually installed). R runs in webR: npm install --no-save webr@0.4.2 first. A course whose engine
  * isn't installed gets the shared checks only, unless it is asked for with --language, or every
  * engine is required with --require-engines (CI): then the check stops with an error.
  *
@@ -32,6 +32,8 @@ import { CChecker } from './CChecker.mjs'
 import { CppChecker } from './CppChecker.mjs'
 import { ClangEngine } from './ClangEngine.mjs'
 import { RustChecker } from './RustChecker.mjs'
+import { HtmlChecker } from './HtmlChecker.mjs'
+import { PageEngine } from './PageEngine.mjs'
 import { RustEngine } from './RustEngine.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -51,6 +53,7 @@ const checkers = {
   c: (spec) => new CChecker(spec, new ClangEngine(), CCourse),
   cpp: (spec) => new CppChecker(spec, new ClangEngine({ language: 'cpp' }), CppCourse),
   rust: (spec) => new RustChecker(spec, new RustEngine(), RustCourse),
+  html: (spec) => new HtmlChecker(spec, new PageEngine(), HtmlCourse),
 }
 // The R stages' data (for `typedOk` and the questions' checks), loaded only when R is checked.
 const RCourse = !language || language === 'r' ? (await import('../r-curriculum/data/course.mjs')).COURSE : []
@@ -60,6 +63,7 @@ const JSCourse = !language || language === 'javascript' ? (await import('../java
 const CCourse = !language || language === 'c' ? (await import('../c-curriculum/data/course.mjs')).COURSE : []
 const CppCourse = !language || language === 'cpp' ? (await import('../cpp-curriculum/data/course.mjs')).COURSE : []
 const RustCourse = !language || language === 'rust' ? (await import('../rust-curriculum/data/course.mjs')).COURSE : []
+const HtmlCourse = !language || language === 'html' ? (await import('../html-curriculum/data/course.mjs')).COURSE : []
 
 const checker = new ContentChecker({
   source: new FileContentSource(root),

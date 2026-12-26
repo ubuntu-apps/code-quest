@@ -1,0 +1,1729 @@
+{
+  "sectionId": "first_steps",
+  "title": "First steps",
+  "levels": [
+    {
+      "id": "first_page",
+      "title": "Your first page",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "headings",
+          "label": "Headings",
+          "code": "<h1>The biggest</h1>\n<h2>Smaller</h2>\n<h3>Smaller still</h3>\n<p>And a paragraph.</p>"
+        },
+        {
+          "id": "a_list",
+          "label": "A list",
+          "code": "<h2>To do</h2>\n<ul>\n  <li>Water the plants</li>\n  <li>Call Sam</li>\n</ul>"
+        },
+        {
+          "id": "a_mistake",
+          "label": "A mistake",
+          "code": "<!-- A mistake: the heading is never closed. -->\n<h1>Hello\n<p>Is this a heading too?</p>"
+        }
+      ],
+      "intro": {
+        "title": "Your first page",
+        "bodyMarkdown": "Every website you have ever visited is made with **HTML**. HTML says what is on a page: this is a heading, this is a paragraph, this is a list. You write it as text, and the browser turns it into a page.\n\nHere is a heading:\n\n```\n<h1>My cat</h1>\n```\n\nThis is an **element**. It starts with an opening tag `<h1>`, ends with a closing tag `</h1>`, and what stands between them is shown on the page. The closing tag has a `/`.\n\n`h1` is the most important heading, and a page usually has just one. Smaller headings are `h2`, `h3` and so on, down to `h6`. A paragraph is `p`:\n\n```\n<h1>My cat</h1>\n<p>Her name is Luna.</p>\n<h2>What she likes</h2>\n<p>Boxes. Any box.</p>\n```\n\nA list has an element inside an element. `ul` is the list, and each `li` is one item of it:\n\n```\n<ul>\n  <li>Boxes</li>\n  <li>Naps</li>\n</ul>\n```\n\nWhat was opened last is closed first, like boxes that fit into each other. The two spaces before `<li>` make no difference to the browser. They only help you to see what is inside what.\n\nUse `strong` for words that matter. It can stand in the middle of a paragraph:\n\n```\n<p>Please <strong>do not</strong> feed the cat.</p>\n```\n\nBelow the code you see your page, and it changes while you type. In the challenges, press **Goal** to see what the page should look like.",
+        "sandboxCode": "<h1>My cat</h1>\n<p>Her name is Luna, and she <strong>loves</strong> boxes.</p>\n\n<ul>\n  <li>Big boxes</li>\n  <li>Small boxes</li>\n</ul>",
+        "readMore": {
+          "label": "MDN: Basic HTML syntax",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax",
+          "source": "developer.mozilla.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "first_page-say-hello-to-the-web",
+          "title": "Easy: Say hello to the web",
+          "promptMarkdown": "Make a main heading that says `Hello, web!`",
+          "starterCode": "",
+          "hint": "The main heading is `h1`. Write the opening tag, the text and the closing tag.",
+          "solution": "<h1>Hello, web!</h1>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The page has a main heading",
+                "assertion": "{\"exists\":\"h1\"}"
+              },
+              {
+                "id": "t2",
+                "label": "The heading says `Hello, web!`",
+                "assertion": "{\"text\":[\"h1\",\"Hello, web!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-under-the-heading",
+          "title": "Easy: Under the heading",
+          "promptMarkdown": "Add a paragraph below the heading. It should say `Open every day from 8 to 6.`",
+          "starterCode": "<h1>Corner Bakery</h1>\n",
+          "hint": "A paragraph is `<p>…</p>`.",
+          "solution": "<h1>Corner Bakery</h1>\n<p>Open every day from 8 to 6.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading is still there",
+                "assertion": "{\"text\":[\"h1\",\"Corner Bakery\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The paragraph says `Open every day from 8 to 6.`",
+                "assertion": "{\"text\":[\"p\",\"Open every day from 8 to 6.\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The heading comes first",
+                "assertion": "{\"order\":[\"h1\",\"p\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-close-it",
+          "title": "Easy: Close it",
+          "promptMarkdown": "Something is missing here, so the paragraph is as big as the heading. Repair it.",
+          "starterCode": "<h1>Lost cat\n<p>Black, with one white paw.</p>",
+          "hint": "Every element needs a closing tag. Which one doesn't have one?",
+          "solution": "<h1>Lost cat</h1>\n<p>Black, with one white paw.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading says only `Lost cat`",
+                "assertion": "{\"text\":[\"h1\",\"Lost cat\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The paragraph is still there",
+                "assertion": "{\"text\":[\"p\",\"Black, with one white paw.\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-two-sizes",
+          "title": "Medium: Two sizes",
+          "promptMarkdown": "Turn these lines into a page: `Trip to the lake` is the main heading, `What to bring` is a second-level heading, and the last line is a paragraph.",
+          "starterCode": "Trip to the lake\nWhat to bring\nA towel and a hat.",
+          "hint": "You need `h1`, `h2` and `p`, one for each line.",
+          "solution": "<h1>Trip to the lake</h1>\n<h2>What to bring</h2>\n<p>A towel and a hat.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The main heading is `Trip to the lake`",
+                "assertion": "{\"text\":[\"h1\",\"Trip to the lake\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The second heading is `What to bring`",
+                "assertion": "{\"text\":[\"h2\",\"What to bring\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The paragraph is `A towel and a hat.`",
+                "assertion": "{\"text\":[\"p\",\"A towel and a hat.\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-shopping-list",
+          "title": "Medium: Shopping list",
+          "promptMarkdown": "Make a list with three items: `Milk`, `Eggs` and `Bread`.",
+          "starterCode": "",
+          "hint": "One `<ul>` around everything, and one `<li>` for each item.",
+          "solution": "<ul>\n  <li>Milk</li>\n  <li>Eggs</li>\n  <li>Bread</li>\n</ul>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There is one list",
+                "assertion": "{\"count\":[\"ul\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "The list has three items",
+                "assertion": "{\"count\":[\"ul > li\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "The first is `Milk`",
+                "assertion": "{\"text\":[\"li:nth-child(1)\",\"Milk\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The second is `Eggs`",
+                "assertion": "{\"text\":[\"li:nth-child(2)\",\"Eggs\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "The third is `Bread`",
+                "assertion": "{\"text\":[\"li:nth-child(3)\",\"Bread\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-make-it-matter",
+          "title": "Medium: Make it matter",
+          "promptMarkdown": "In this sentence, only the word `never` should be strong.",
+          "starterCode": "<p>You should never swim here.</p>",
+          "hint": "Put `<strong>` before the word and `</strong>` after it, inside the paragraph.",
+          "solution": "<p>You should <strong>never</strong> swim here.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The sentence is still the same",
+                "assertion": "{\"text\":[\"p\",\"You should never swim here.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Only `never` is strong",
+                "assertion": "{\"text\":[\"p strong\",\"never\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-count-down",
+          "title": "Hard: Count down",
+          "promptMarkdown": "A list with numbers is called `ol`, for \"ordered list\". Its items are `li`, just as before. Turn this into a numbered list with the same three steps.",
+          "starterCode": "<h2>Tea</h2>\n<ul>\n  <li>Boil the water</li>\n  <li>Add the tea</li>\n  <li>Wait three minutes</li>\n</ul>",
+          "hint": "Two tags have to change: the one that opens the list and the one that closes it.",
+          "solution": "<h2>Tea</h2>\n<ol>\n  <li>Boil the water</li>\n  <li>Add the tea</li>\n  <li>Wait three minutes</li>\n</ol>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There is a numbered list",
+                "assertion": "{\"count\":[\"ol\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "It has three steps",
+                "assertion": "{\"count\":[\"ol > li\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "The old list is gone",
+                "assertion": "{\"count\":[\"ul\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-three-mistakes",
+          "title": "Hard: Three mistakes",
+          "promptMarkdown": "This page has three mistakes. Repair them all, and don't change the text.",
+          "starterCode": "<h1>Movie night</h2>\n<p>We start at 7.<p>\n<ul>\n  <li>Popcorn</li>\n  <li>Lemonade\n</ul>",
+          "hint": "Look at the end of the heading, the end of the paragraph and the last item of the list.",
+          "solution": "<h1>Movie night</h1>\n<p>We start at 7.</p>\n<ul>\n  <li>Popcorn</li>\n  <li>Lemonade</li>\n</ul>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading is `Movie night`",
+                "assertion": "{\"text\":[\"h1\",\"Movie night\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "There is one paragraph",
+                "assertion": "{\"count\":[\"p\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "It says `We start at 7.`",
+                "assertion": "{\"text\":[\"p\",\"We start at 7.\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The list has two items",
+                "assertion": "{\"count\":[\"ul > li\",2]}"
+              },
+              {
+                "id": "t5",
+                "label": "The last is `Lemonade`",
+                "assertion": "{\"text\":[\"li:last-child\",\"Lemonade\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-a-page-about-a-town",
+          "title": "Expert: A page about a town",
+          "promptMarkdown": "Build this page:\n\n- the main heading `Green Hill`\n- a paragraph: `A small town with a big park.`, in which `big` is strong\n- a second-level heading `Places to see`\n- a list with `The park` and `The old mill`",
+          "starterCode": "",
+          "hint": "Write it from top to bottom, one element after the other: `h1`, `p`, `h2`, `ul`.",
+          "solution": "<h1>Green Hill</h1>\n<p>A small town with a <strong>big</strong> park.</p>\n<h2>Places to see</h2>\n<ul>\n  <li>The park</li>\n  <li>The old mill</li>\n</ul>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The main heading is `Green Hill`",
+                "assertion": "{\"text\":[\"h1\",\"Green Hill\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The paragraph is right",
+                "assertion": "{\"text\":[\"p\",\"A small town with a big park.\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "`big` is strong",
+                "assertion": "{\"text\":[\"p strong\",\"big\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The second heading is `Places to see`",
+                "assertion": "{\"text\":[\"h2\",\"Places to see\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "The list has two places",
+                "assertion": "{\"count\":[\"ul > li\",2]}"
+              },
+              {
+                "id": "t6",
+                "label": "The first is `The park`",
+                "assertion": "{\"text\":[\"li:first-child\",\"The park\"]}"
+              },
+              {
+                "id": "t7",
+                "label": "The second is `The old mill`",
+                "assertion": "{\"text\":[\"li:last-child\",\"The old mill\"]}"
+              },
+              {
+                "id": "t8",
+                "label": "Everything is in the right order",
+                "assertion": "{\"order\":[\"h1\",\"p\",\"h2\",\"ul\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_page-a-list-in-a-list",
+          "title": "Expert: A list in a list",
+          "promptMarkdown": "An item can hold a list of its own. Put a list with `Apples` and `Pears` inside the item `Fruit`.\n\nThe new list stands after the word `Fruit`, but before that item's `</li>`.",
+          "starterCode": "<ul>\n  <li>Fruit</li>\n  <li>Bread</li>\n</ul>",
+          "hint": "Move the first `</li>` down, and write a second `<ul>` with its own items before it.",
+          "solution": "<ul>\n  <li>Fruit\n    <ul>\n      <li>Apples</li>\n      <li>Pears</li>\n    </ul>\n  </li>\n  <li>Bread</li>\n</ul>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There is a list inside an item",
+                "assertion": "{\"exists\":\"ul > li:first-child > ul\"}"
+              },
+              {
+                "id": "t2",
+                "label": "The inner list has two items",
+                "assertion": "{\"count\":[\"li li\",2]}"
+              },
+              {
+                "id": "t3",
+                "label": "The first is `Apples`",
+                "assertion": "{\"text\":[\"li li:first-child\",\"Apples\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The second is `Pears`",
+                "assertion": "{\"text\":[\"li li:last-child\",\"Pears\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "The outer list still has two items",
+                "assertion": "{\"count\":[\"body > ul > li\",2]}"
+              },
+              {
+                "id": "t6",
+                "label": "The last is `Bread`",
+                "assertion": "{\"text\":[\"body > ul > li:last-child\",\"Bread\"]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "first_page-q-1bu3nz4",
+            "type": "mcq",
+            "prompt": "What does HTML say about a page?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "What is on it"
+              },
+              {
+                "id": "b",
+                "label": "Which colours it has"
+              },
+              {
+                "id": "c",
+                "label": "How fast it loads"
+              },
+              {
+                "id": "d",
+                "label": "Who may see it"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "HTML describes the content: headings, paragraphs, lists. Colours come from CSS, in the next stage."
+          },
+          {
+            "id": "first_page-q-13q48an",
+            "type": "mcq",
+            "prompt": "Which of these is a complete element?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`p Hi p`"
+              },
+              {
+                "id": "b",
+                "label": "`<p>Hi<p>`"
+              },
+              {
+                "id": "c",
+                "label": "`<p>Hi</p>`"
+              },
+              {
+                "id": "d",
+                "label": "`</p>Hi<p>`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "An opening tag, the content, and a closing tag with a `/`."
+          },
+          {
+            "id": "first_page-q-mtifg9",
+            "type": "mcq",
+            "prompt": "Which heading is the most important one?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`h0`"
+              },
+              {
+                "id": "b",
+                "label": "`h1`"
+              },
+              {
+                "id": "c",
+                "label": "`head`"
+              },
+              {
+                "id": "d",
+                "label": "`h6`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "`h1` is the main heading, and `h6` the smallest."
+          },
+          {
+            "id": "first_page-q-s3yqgp",
+            "type": "mcq",
+            "prompt": "What does `ul` stand around?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The whole list"
+              },
+              {
+                "id": "b",
+                "label": "A heading"
+              },
+              {
+                "id": "c",
+                "label": "A paragraph"
+              },
+              {
+                "id": "d",
+                "label": "One item of a list"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Each item inside it is an `li`."
+          },
+          {
+            "id": "first_page-q-cuy6t2",
+            "type": "mcq",
+            "prompt": "What is wrong with `<h1>News</h2>`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The text is too short"
+              },
+              {
+                "id": "b",
+                "label": "The `/` stands in the wrong place"
+              },
+              {
+                "id": "c",
+                "label": "The two tags don't belong together"
+              },
+              {
+                "id": "d",
+                "label": "Nothing"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "An `h1` has to be closed with `</h1>`."
+          },
+          {
+            "id": "first_page-q-1wh1f2l",
+            "type": "mcq",
+            "prompt": "Which is nested correctly?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`<p><strong>Hi</strong></p>`"
+              },
+              {
+                "id": "b",
+                "label": "`<p><strong>Hi</p></strong>`"
+              },
+              {
+                "id": "c",
+                "label": "`<strong><p>Hi</strong></p>`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "What was opened last is closed first."
+          },
+          {
+            "id": "first_page-q-tjm3qu",
+            "type": "mcq",
+            "prompt": "What happens to the spaces at the start of a line, before `<li>`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The browser ignores them"
+              },
+              {
+                "id": "b",
+                "label": "They make the item bigger"
+              },
+              {
+                "id": "c",
+                "label": "They are a mistake"
+              },
+              {
+                "id": "d",
+                "label": "They are shown on the page"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "They are only there for the people who read the code."
+          },
+          {
+            "id": "first_page-q-rlzg43",
+            "type": "mcq",
+            "prompt": "What should `<strong>` be used for?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Words that matter"
+              },
+              {
+                "id": "b",
+                "label": "Every heading"
+              },
+              {
+                "id": "c",
+                "label": "Making the page wider"
+              },
+              {
+                "id": "d",
+                "label": "The first word of a sentence"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "It tells everyone, screen readers too, that this is important."
+          },
+          {
+            "id": "first_page-q-1qu2reh",
+            "type": "shortText",
+            "prompt": "Which element makes a paragraph? Write only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "p"
+            },
+            "explanation": "`p` is short for paragraph."
+          }
+        ]
+      }
+    },
+    {
+      "id": "colour_and_text",
+      "title": "Colour and text",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "one_rule",
+          "label": "One rule",
+          "code": "<style>\n  p {\n    color: purple;\n  }\n</style>\n\n<p>Every paragraph</p>\n<p>is purple.</p>"
+        },
+        {
+          "id": "dark_page",
+          "label": "Dark page",
+          "code": "<style>\n  body {\n    background-color: #1e293b;\n    color: white;\n  }\n\n  h1 {\n    color: gold;\n  }\n</style>\n\n<h1>Good night</h1>\n<p>The stars are out.</p>"
+        },
+        {
+          "id": "a_mistake",
+          "label": "A mistake",
+          "code": "<!-- A mistake: the semicolon after teal is missing. -->\n<style>\n  h1 {\n    color: teal\n    font-size: 40px;\n  }\n</style>\n\n<h1>Hello</h1>"
+        }
+      ],
+      "intro": {
+        "title": "Colour and text",
+        "bodyMarkdown": "HTML says what is on the page. **CSS** says what it looks like: its colours, sizes and spaces. Together they make every page on the web.\n\nCSS can stand at the top of the page, inside a `style` element:\n\n```\n<style>\n  h1 {\n    color: teal;\n  }\n</style>\n\n<h1>Good morning</h1>\n```\n\nThe part from `h1` to `}` is a **rule**. First it says **what** it is for: every `h1`. Between `{` and `}` it says **how** that should look. Each line has a **property** (`color`), a colon, a **value** (`teal`) and a semicolon.\n\nCSS uses American spelling, so it is always `color`, never `colour`.\n\nHere are some properties you will need all the time:\n\n```\n<style>\n  body {\n    background-color: lightyellow;\n  }\n\n  p {\n    color: navy;\n    font-size: 20px;\n    text-align: center;\n  }\n</style>\n\n<p>Blue text on a yellow page.</p>\n```\n\n`body` is the whole page. `font-size` is the size of the letters in pixels (`px`), with no space before the unit. Normal text is `16px`.\n\nThere are 148 colours with a name, like `tomato` and `navy`. All the others have a code: `#ff6347` is the same as `tomato`. Many websites help you pick one.\n\nAnd if only **some** paragraphs should look different? Give them a **class**, a name that you make up. In CSS, a class starts with a dot:\n\n```\n<style>\n  .price {\n    color: green;\n    font-weight: bold;\n  }\n</style>\n\n<p>Tea</p>\n<p class=\"price\">$2</p>\n```\n\nText has to be easy to read, for everyone. Dark letters on a light background always work, and so does the opposite. Light gray on white doesn't.",
+        "sandboxCode": "<style>\n  body {\n    background-color: lightyellow;\n  }\n\n  h1 {\n    color: tomato;\n  }\n\n  .price {\n    color: green;\n    font-weight: bold;\n  }\n</style>\n\n<h1>Lemonade</h1>\n<p>Fresh and cold.</p>\n<p class=\"price\">$2</p>",
+        "readMore": {
+          "label": "MDN: Getting started with CSS",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Getting_started",
+          "source": "developer.mozilla.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "colour_and_text-a-red-heading",
+          "title": "Easy: A red heading",
+          "promptMarkdown": "Make the heading `red`.",
+          "starterCode": "<style>\n  h1 {\n    \n  }\n</style>\n\n<h1>Stop!</h1>",
+          "hint": "Between `{` and `}`, write the property `color`, a colon, the value and a semicolon.",
+          "solution": "<style>\n  h1 {\n    color: red;\n  }\n</style>\n\n<h1>Stop!</h1>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading still says `Stop!`",
+                "assertion": "{\"text\":[\"h1\",\"Stop!\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The heading is red",
+                "assertion": "{\"style\":[\"h1\",\"color\",\"red\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-paint-the-page",
+          "title": "Easy: Paint the page",
+          "promptMarkdown": "Give the whole page the background color `lightblue`.",
+          "starterCode": "<style>\n\n</style>\n\n<h1>Swimming pool</h1>\n<p>Open until 9.</p>",
+          "hint": "The whole page is `body`, and the property is `background-color`.",
+          "solution": "<style>\n  body {\n    background-color: lightblue;\n  }\n</style>\n\n<h1>Swimming pool</h1>\n<p>Open until 9.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The text is still there",
+                "assertion": "{\"text\":[\"p\",\"Open until 9.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The page is light blue",
+                "assertion": "{\"style\":[\"body\",\"background-color\",\"lightblue\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-bigger-please",
+          "title": "Easy: Bigger, please",
+          "promptMarkdown": "My grandmother can't read this. Make the paragraph `24px` big.",
+          "starterCode": "<style>\n  p {\n    font-size: 9px;\n  }\n</style>\n\n<p>Dinner is at six.</p>",
+          "hint": "Only the number has to change. The unit follows it without a space.",
+          "solution": "<style>\n  p {\n    font-size: 24px;\n  }\n</style>\n\n<p>Dinner is at six.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The text is still there",
+                "assertion": "{\"text\":[\"p\",\"Dinner is at six.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The letters are 24 pixels big",
+                "assertion": "{\"style\":[\"p\",\"font-size\",\"24px\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-two-rules",
+          "title": "Medium: Two rules",
+          "promptMarkdown": "Make the heading `darkgreen` and center it. Make the paragraph `gray`.",
+          "starterCode": "<style>\n\n</style>\n\n<h1>The forest</h1>\n<p>Quiet, except for the birds.</p>",
+          "hint": "You need one rule for `h1` with two lines, and one for `p`. The property for centering is `text-align`.",
+          "solution": "<style>\n  h1 {\n    color: darkgreen;\n    text-align: center;\n  }\n\n  p {\n    color: gray;\n  }\n</style>\n\n<h1>The forest</h1>\n<p>Quiet, except for the birds.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading is dark green",
+                "assertion": "{\"style\":[\"h1\",\"color\",\"darkgreen\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The heading is centered",
+                "assertion": "{\"style\":[\"h1\",\"text-align\",\"center\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The paragraph is gray",
+                "assertion": "{\"style\":[\"p\",\"color\",\"gray\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The text is still there",
+                "assertion": "{\"text\":[\"p\",\"Quiet, except for the birds.\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-only-the-warning",
+          "title": "Medium: Only the warning",
+          "promptMarkdown": "Only the second paragraph should be `red`. Give it the class `warning`, and write a rule for that class.",
+          "starterCode": "<style>\n\n</style>\n\n<p>The path is open.</p>\n<p>Beware of the geese.</p>\n<p>Have fun!</p>",
+          "hint": "In the HTML it is `<p class=\"warning\">`. In the CSS, a dot stands before the name.",
+          "solution": "<style>\n  .warning {\n    color: red;\n  }\n</style>\n\n<p>The path is open.</p>\n<p class=\"warning\">Beware of the geese.</p>\n<p>Have fun!</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The second paragraph has the class `warning`",
+                "assertion": "{\"attribute\":[\"p:nth-of-type(2)\",\"class\",\"warning\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "It is red",
+                "assertion": "{\"style\":[\"p:nth-of-type(2)\",\"color\",\"red\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The first is still black",
+                "assertion": "{\"style\":[\"p:nth-of-type(1)\",\"color\",\"black\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The third is still black",
+                "assertion": "{\"style\":[\"p:nth-of-type(3)\",\"color\",\"black\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-repair-the-rule",
+          "title": "Medium: Repair the rule",
+          "promptMarkdown": "This rule has three mistakes, so the heading isn't `navy` and centered yet. Repair it.",
+          "starterCode": "<style>\n  h1 {\n    colour: navy\n    text-align: middle;\n  }\n</style>\n\n<h1>Harbor view</h1>",
+          "hint": "Check the spelling of the first property, the end of that line, and the value of the second one.",
+          "solution": "<style>\n  h1 {\n    color: navy;\n    text-align: center;\n  }\n</style>\n\n<h1>Harbor view</h1>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading is navy",
+                "assertion": "{\"style\":[\"h1\",\"color\",\"navy\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The heading is centered",
+                "assertion": "{\"style\":[\"h1\",\"text-align\",\"center\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The text is still there",
+                "assertion": "{\"text\":[\"h1\",\"Harbor view\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-night-mode",
+          "title": "Hard: Night mode",
+          "promptMarkdown": "Make a dark page: `body` gets the background color `#1e293b` and `white` text. The heading is `gold`.",
+          "starterCode": "<style>\n\n</style>\n\n<h1>Star map</h1>\n<p>Look north tonight.</p>",
+          "hint": "The rule for `body` has two lines: `background-color` and `color`. The paragraph takes its color from the page by itself.",
+          "solution": "<style>\n  body {\n    background-color: #1e293b;\n    color: white;\n  }\n\n  h1 {\n    color: gold;\n  }\n</style>\n\n<h1>Star map</h1>\n<p>Look north tonight.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The page is dark",
+                "assertion": "{\"style\":[\"body\",\"background-color\",\"#1e293b\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The paragraph is white",
+                "assertion": "{\"style\":[\"p\",\"color\",\"white\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The heading is gold",
+                "assertion": "{\"style\":[\"h1\",\"color\",\"gold\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-price-tags",
+          "title": "Hard: Price tags",
+          "promptMarkdown": "Give both prices the class `price`. Prices are `green` and `bold`, and everything else stays as it is.",
+          "starterCode": "<style>\n\n</style>\n\n<h2>Soup</h2>\n<p>$4</p>\n<h2>Salad</h2>\n<p>$5</p>\n<p>Bread is free.</p>",
+          "hint": "A class can be used as often as you like. Bold letters are `font-weight: bold;`.",
+          "solution": "<style>\n  .price {\n    color: green;\n    font-weight: bold;\n  }\n</style>\n\n<h2>Soup</h2>\n<p class=\"price\">$4</p>\n<h2>Salad</h2>\n<p class=\"price\">$5</p>\n<p>Bread is free.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Two elements have the class `price`",
+                "assertion": "{\"count\":[\".price\",2]}"
+              },
+              {
+                "id": "t2",
+                "label": "One is `$4`",
+                "assertion": "{\"text\":[\".price\",\"$4\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "One is `$5`",
+                "assertion": "{\"text\":[\".price\",\"$5\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "They are green",
+                "assertion": "{\"style\":[\".price\",\"color\",\"green\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "They are bold",
+                "assertion": "{\"style\":[\".price\",\"font-weight\",\"bold\"]}"
+              },
+              {
+                "id": "t6",
+                "label": "The last line is still black",
+                "assertion": "{\"style\":[\"p:last-child\",\"color\",\"black\"]}"
+              },
+              {
+                "id": "t7",
+                "label": "The last line isn't bold",
+                "assertion": "{\"style\":[\"p:last-child\",\"font-weight\",\"normal\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-a-business-card",
+          "title": "Expert: A business card",
+          "promptMarkdown": "Style this card:\n\n- the whole page: background color `lightyellow`, centered text\n- the name: `darkblue` and `36px` big\n- the job: `italic` (the property is `font-style`)\n- the email: the class `email`, in `teal`",
+          "starterCode": "<style>\n\n</style>\n\n<h1>Maya Lopez</h1>\n<h2>Baker</h2>\n<p>maya@example.com</p>",
+          "hint": "Four rules: `body`, `h1`, `h2` and `.email`. Centering the page centers everything in it.",
+          "solution": "<style>\n  body {\n    background-color: lightyellow;\n    text-align: center;\n  }\n\n  h1 {\n    color: darkblue;\n    font-size: 36px;\n  }\n\n  h2 {\n    font-style: italic;\n  }\n\n  .email {\n    color: teal;\n  }\n</style>\n\n<h1>Maya Lopez</h1>\n<h2>Baker</h2>\n<p class=\"email\">maya@example.com</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The page is light yellow",
+                "assertion": "{\"style\":[\"body\",\"background-color\",\"lightyellow\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Everything is centered",
+                "assertion": "{\"style\":[\"h1, h2, p\",\"text-align\",\"center\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The name is dark blue",
+                "assertion": "{\"style\":[\"h1\",\"color\",\"darkblue\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The name is 36 pixels big",
+                "assertion": "{\"style\":[\"h1\",\"font-size\",\"36px\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "The job is italic",
+                "assertion": "{\"style\":[\"h2\",\"font-style\",\"italic\"]}"
+              },
+              {
+                "id": "t6",
+                "label": "The email has the class `email`",
+                "assertion": "{\"attribute\":[\"p\",\"class\",\"email\"]}"
+              },
+              {
+                "id": "t7",
+                "label": "The email is teal",
+                "assertion": "{\"style\":[\".email\",\"color\",\"teal\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "colour_and_text-one-rule-for-many",
+          "title": "Expert: One rule for many",
+          "promptMarkdown": "Two selectors can share one rule, with a comma between them: `h1, h2 { … }`. Use a **single** rule to make the heading, the second heading and the paragraph `purple`.",
+          "starterCode": "<style>\n\n</style>\n\n<h1>Lavender</h1>\n<h2>How to grow it</h2>\n<p>It loves the sun.</p>",
+          "hint": "Three names with commas between them, then one `{`.",
+          "solution": "<style>\n  h1, h2, p {\n    color: purple;\n  }\n</style>\n\n<h1>Lavender</h1>\n<h2>How to grow it</h2>\n<p>It loves the sun.</p>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading is purple",
+                "assertion": "{\"style\":[\"h1\",\"color\",\"purple\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The second heading is purple",
+                "assertion": "{\"style\":[\"h2\",\"color\",\"purple\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The paragraph is purple",
+                "assertion": "{\"style\":[\"p\",\"color\",\"purple\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "There is only one rule",
+                "assertion": "{\"code\":\"^[^{]*\\\\{[^{]*$\"}"
+              },
+              {
+                "id": "t5",
+                "label": "The rule has two commas or more",
+                "assertion": "{\"code\":\",[^{]*,[^{]*\\\\{\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "colour_and_text-q-1d78zse",
+            "type": "mcq",
+            "prompt": "What is CSS for?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Where the page is stored"
+              },
+              {
+                "id": "b",
+                "label": "What the page says"
+              },
+              {
+                "id": "c",
+                "label": "Who wrote the page"
+              },
+              {
+                "id": "d",
+                "label": "What the page looks like"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "HTML is the content, and CSS is its look."
+          },
+          {
+            "id": "colour_and_text-q-utfrv9",
+            "type": "mcq",
+            "prompt": "In `h1 { color: teal; }`, what is `color`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The value"
+              },
+              {
+                "id": "b",
+                "label": "The class"
+              },
+              {
+                "id": "c",
+                "label": "The property"
+              },
+              {
+                "id": "d",
+                "label": "The selector"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "`h1` is the selector, `color` the property and `teal` the value."
+          },
+          {
+            "id": "colour_and_text-q-gi5mq4",
+            "type": "mcq",
+            "prompt": "What stands at the end of each line in a rule?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A comma"
+              },
+              {
+                "id": "b",
+                "label": "A semicolon"
+              },
+              {
+                "id": "c",
+                "label": "A colon"
+              },
+              {
+                "id": "d",
+                "label": "A dot"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Without it, CSS can't tell where the next property begins."
+          },
+          {
+            "id": "colour_and_text-q-1d1p8w7",
+            "type": "mcq",
+            "prompt": "How does CSS write the class `menu`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`class=\"menu\"`"
+              },
+              {
+                "id": "b",
+                "label": "`<menu>`"
+              },
+              {
+                "id": "c",
+                "label": "`menu`"
+              },
+              {
+                "id": "d",
+                "label": "`.menu`"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The dot is only in the CSS. In the HTML it is `class=\"menu\"`."
+          },
+          {
+            "id": "colour_and_text-q-fnzypv",
+            "type": "mcq",
+            "prompt": "Which of these is correct?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`20px: letters;`"
+              },
+              {
+                "id": "b",
+                "label": "`font-size = 20px;`"
+              },
+              {
+                "id": "c",
+                "label": "`font-size: 20px;`"
+              },
+              {
+                "id": "d",
+                "label": "`text-size: big;`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "First the property, then a colon, then the value."
+          },
+          {
+            "id": "colour_and_text-q-nchb45",
+            "type": "mcq",
+            "prompt": "What does a rule for `p` change?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Every paragraph"
+              },
+              {
+                "id": "b",
+                "label": "The whole page"
+              },
+              {
+                "id": "c",
+                "label": "Nothing without a class"
+              },
+              {
+                "id": "d",
+                "label": "Only the first paragraph"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "An element's name stands for all of these elements."
+          },
+          {
+            "id": "colour_and_text-q-1u89bum",
+            "type": "mcq",
+            "prompt": "Which text is the easiest to read?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Yellow on white"
+              },
+              {
+                "id": "b",
+                "label": "Dark blue on black"
+              },
+              {
+                "id": "c",
+                "label": "Light gray on white"
+              },
+              {
+                "id": "d",
+                "label": "Black on white"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The bigger the difference between light and dark, the easier it is."
+          },
+          {
+            "id": "colour_and_text-q-1a4hf3e",
+            "type": "mcq",
+            "prompt": "What does `body { background-color: pink; }` paint?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Only the text"
+              },
+              {
+                "id": "b",
+                "label": "The whole page"
+              },
+              {
+                "id": "c",
+                "label": "The main heading"
+              },
+              {
+                "id": "d",
+                "label": "The first paragraph"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "`body` holds everything on the page."
+          },
+          {
+            "id": "colour_and_text-q-kqnv64",
+            "type": "shortText",
+            "prompt": "Which property sets the size of the letters?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "font-size"
+            },
+            "explanation": "For example `font-size: 20px;`"
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_by_side",
+      "title": "Boxes side by side",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "below_each_other",
+          "label": "Below each other",
+          "code": "<style>\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">One</div>\n  <div class=\"card\">Two</div>\n</div>"
+        },
+        {
+          "id": "wrap",
+          "label": "Wrap",
+          "code": "<style>\n  .cards {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 12px;\n  }\n\n  .card {\n    background-color: gold;\n    padding: 16px;\n    width: 120px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">One</div>\n  <div class=\"card\">Two</div>\n  <div class=\"card\">Three</div>\n  <div class=\"card\">Four</div>\n  <div class=\"card\">Five</div>\n</div>"
+        }
+      ],
+      "intro": {
+        "title": "Boxes side by side",
+        "bodyMarkdown": "To the browser, every element is a **box**. You usually don't see the edges, but with a border or a background you do. `padding` is the space inside the box, around its content:\n\n```\n<style>\n  .card {\n    background-color: lightblue;\n    border: 2px solid navy;\n    border-radius: 12px;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"card\">I am a box.</div>\n```\n\n`div` is a box without a meaning of its own, made for exactly this. `border` takes three values at once: how thick, what kind, which color. `border-radius` makes the corners round.\n\nBoxes stand below each other. To put them side by side, you need a box **around** them, with `display: flex`:\n\n```\n<style>\n  .cards {\n    display: flex;\n    gap: 12px;\n  }\n\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">One</div>\n  <div class=\"card\">Two</div>\n  <div class=\"card\">Three</div>\n</div>\n```\n\nThe rule stands on the **outer** box, and it moves the boxes inside it. `gap` is the space between them.\n\nA phone is narrow, so a long row may not fit. `flex-wrap: wrap` lets the boxes that don't fit go to the next line. Nobody should ever have to scroll sideways.\n\nSometimes a phone needs its own look. A rule inside `@media` is only used when the screen is narrow enough:\n\n```\n<style>\n  .cards {\n    display: flex;\n    gap: 12px;\n  }\n\n  @media (max-width: 500px) {\n    .cards {\n      flex-direction: column;\n    }\n  }\n</style>\n\n<div class=\"cards\">\n  <div>Left on a computer, on top on a phone</div>\n  <div>Right on a computer, below on a phone</div>\n</div>\n```\n\nSwitch between **Phone** and **Computer** above your page to see both.",
+        "sandboxCode": "<style>\n  .cards {\n    display: flex;\n    gap: 12px;\n  }\n\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">One</div>\n  <div class=\"card\">Two</div>\n  <div class=\"card\">Three</div>\n</div>",
+        "readMore": {
+          "label": "MDN: Flexbox",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox",
+          "source": "developer.mozilla.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "side_by_side-room-to-breathe",
+          "title": "Easy: Room to breathe",
+          "promptMarkdown": "The text sticks to the edge of its box. Give `.note` a padding of `20px`.",
+          "starterCode": "<style>\n  .note {\n    background-color: gold;\n  }\n</style>\n\n<div class=\"note\">Remember the milk!</div>",
+          "hint": "The property is `padding`.",
+          "solution": "<style>\n  .note {\n    background-color: gold;\n    padding: 20px;\n  }\n</style>\n\n<div class=\"note\">Remember the milk!</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The space inside is 20 pixels on the left",
+                "assertion": "{\"style\":[\".note\",\"padding-left\",\"20px\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "And 20 pixels at the top",
+                "assertion": "{\"style\":[\".note\",\"padding-top\",\"20px\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The note is still gold",
+                "assertion": "{\"style\":[\".note\",\"background-color\",\"gold\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-draw-the-edge",
+          "title": "Easy: Draw the edge",
+          "promptMarkdown": "Give `.ticket` a border: `3px` thick, `dashed` and `purple`.",
+          "starterCode": "<style>\n  .ticket {\n    padding: 16px;\n  }\n</style>\n\n<div class=\"ticket\">Row 7, seat 12</div>",
+          "hint": "All three values stand after `border:`, with spaces between them.",
+          "solution": "<style>\n  .ticket {\n    padding: 16px;\n    border: 3px dashed purple;\n  }\n</style>\n\n<div class=\"ticket\">Row 7, seat 12</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The border is 3 pixels thick",
+                "assertion": "{\"style\":[\".ticket\",\"border-top-width\",\"3px\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "It is dashed",
+                "assertion": "{\"style\":[\".ticket\",\"border-top-style\",\"dashed\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "It is purple",
+                "assertion": "{\"style\":[\".ticket\",\"border-top-color\",\"purple\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "It goes all around",
+                "assertion": "{\"style\":[\".ticket\",\"border-bottom-width\",\"3px\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-side-by-side",
+          "title": "Easy: Side by side",
+          "promptMarkdown": "Put the two cards side by side.",
+          "starterCode": "<style>\n  .cards {\n    \n  }\n\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">Cats</div>\n  <div class=\"card\">Dogs</div>\n</div>",
+          "hint": "The outer box needs `display: flex;`.",
+          "solution": "<style>\n  .cards {\n    display: flex;\n  }\n\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">Cats</div>\n  <div class=\"card\">Dogs</div>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There are still two cards",
+                "assertion": "{\"count\":[\".card\",2]}"
+              },
+              {
+                "id": "t2",
+                "label": "They stand side by side",
+                "assertion": "{\"layout\":[\".card\",\"row\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "On a phone too",
+                "assertion": "{\"layout\":[\".card\",\"row\"],\"at\":360}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-mind-the-gap",
+          "title": "Medium: Mind the gap",
+          "promptMarkdown": "Put the three cards in a row, with a space of `24px` between them.",
+          "starterCode": "<style>\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">Mon</div>\n  <div class=\"card\">Tue</div>\n  <div class=\"card\">Wed</div>\n</div>",
+          "hint": "Write a rule for `.cards`, with `display` and `gap`.",
+          "solution": "<style>\n  .cards {\n    display: flex;\n    gap: 24px;\n  }\n\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">Mon</div>\n  <div class=\"card\">Tue</div>\n  <div class=\"card\">Wed</div>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There are still three cards",
+                "assertion": "{\"count\":[\".card\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "They stand side by side",
+                "assertion": "{\"layout\":[\".card\",\"row\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "There are 24 pixels between them",
+                "assertion": "{\"gap\":[\".card\",24]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-around-the-boxes",
+          "title": "Medium: Around the boxes",
+          "promptMarkdown": "These boxes have nothing around them yet. Put them into a `div` with the class `menu`, and make them stand in a row.",
+          "starterCode": "<style>\n  .item {\n    background-color: lightgreen;\n    padding: 12px;\n  }\n</style>\n\n<div class=\"item\">Home</div>\n<div class=\"item\">News</div>\n<div class=\"item\">About</div>",
+          "hint": "Open `<div class=\"menu\">` before the first box and close it after the last one. Then write a rule for `.menu`.",
+          "solution": "<style>\n  .menu {\n    display: flex;\n  }\n\n  .item {\n    background-color: lightgreen;\n    padding: 12px;\n  }\n</style>\n\n<div class=\"menu\">\n  <div class=\"item\">Home</div>\n  <div class=\"item\">News</div>\n  <div class=\"item\">About</div>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "All three are inside `.menu`",
+                "assertion": "{\"count\":[\"div.menu > .item\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "They stand side by side",
+                "assertion": "{\"layout\":[\".item\",\"row\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-push-them-apart",
+          "title": "Medium: Push them apart",
+          "promptMarkdown": "The logo belongs on the left edge and the link on the right. The property `justify-content` shares out the free space in a row, and its value `space-between` puts all of it between the boxes. Use both in the rule for `.top`.",
+          "starterCode": "<style>\n  .top {\n    background-color: lightyellow;\n  }\n</style>\n\n<div class=\"top\">\n  <strong>Pizza Uno</strong>\n  <span>Order now</span>\n</div>",
+          "hint": "First make it a row with `display: flex;`. Then add `justify-content: space-between;`.",
+          "solution": "<style>\n  .top {\n    background-color: lightyellow;\n    display: flex;\n    justify-content: space-between;\n  }\n</style>\n\n<div class=\"top\">\n  <strong>Pizza Uno</strong>\n  <span>Order now</span>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "They stand side by side",
+                "assertion": "{\"layout\":[\".top > *\",\"row\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The free space is between them",
+                "assertion": "{\"style\":[\".top\",\"justify-content\",\"space-between\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The logo still says `Pizza Uno`",
+                "assertion": "{\"text\":[\"strong\",\"Pizza Uno\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-too-long-for-a-phone",
+          "title": "Hard: Too long for a phone",
+          "promptMarkdown": "On a computer this row is fine, but on a phone it sticks out at the side. Let the boxes go to the next line when they don't fit.",
+          "starterCode": "<style>\n  .cards {\n    display: flex;\n    gap: 10px;\n  }\n\n  .card {\n    background-color: pink;\n    padding: 16px;\n    min-width: 90px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">Spring</div>\n  <div class=\"card\">Summer</div>\n  <div class=\"card\">Autumn</div>\n  <div class=\"card\">Winter</div>\n</div>",
+          "hint": "Add `flex-wrap: wrap;` to the outer box.",
+          "solution": "<style>\n  .cards {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 10px;\n  }\n\n  .card {\n    background-color: pink;\n    padding: 16px;\n    min-width: 90px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">Spring</div>\n  <div class=\"card\">Summer</div>\n  <div class=\"card\">Autumn</div>\n  <div class=\"card\">Winter</div>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There are still four cards",
+                "assertion": "{\"count\":[\".card\",4]}"
+              },
+              {
+                "id": "t2",
+                "label": "On a computer they stand in one row",
+                "assertion": "{\"layout\":[\".card\",\"row\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "On a phone nothing sticks out",
+                "assertion": "{\"fits\":true,\"at\":360}"
+              },
+              {
+                "id": "t4",
+                "label": "The boxes are as wide as before",
+                "assertion": "{\"style\":[\".card\",\"min-width\",\"90px\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-equal-shares",
+          "title": "Hard: Equal shares",
+          "promptMarkdown": "The boxes in a row are only as wide as their text. With `flex: 1` on each **inner** box, they share the whole row equally.\n\nMake three equal boxes with a gap of `8px`.",
+          "starterCode": "<style>\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">A</div>\n  <div class=\"card\">Something longer</div>\n  <div class=\"card\">B</div>\n</div>",
+          "hint": "Two rules change: `.cards` gets `display` and `gap`, and `.card` gets `flex: 1;`.",
+          "solution": "<style>\n  .cards {\n    display: flex;\n    gap: 8px;\n  }\n\n  .card {\n    background-color: lightblue;\n    padding: 16px;\n    flex: 1;\n  }\n</style>\n\n<div class=\"cards\">\n  <div class=\"card\">A</div>\n  <div class=\"card\">Something longer</div>\n  <div class=\"card\">B</div>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "They stand side by side",
+                "assertion": "{\"layout\":[\".card\",\"row\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "There are 8 pixels between them",
+                "assertion": "{\"gap\":[\".card\",8]}"
+              },
+              {
+                "id": "t3",
+                "label": "Each takes an equal share",
+                "assertion": "{\"style\":[\".card\",\"flex-grow\",\"1\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "No matter how long its text is",
+                "assertion": "{\"style\":[\".card\",\"flex-basis\",\"0%\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-row-or-column",
+          "title": "Expert: Row or column",
+          "promptMarkdown": "On a computer, the photo and the text stand side by side. On screens up to `500px` wide, they should stand below each other.",
+          "starterCode": "<style>\n  .post {\n    display: flex;\n    gap: 16px;\n  }\n\n  .photo {\n    background-color: tomato;\n    padding: 40px;\n  }\n</style>\n\n<div class=\"post\">\n  <div class=\"photo\">Photo</div>\n  <div class=\"words\">A day at the beach, with far too much ice cream.</div>\n</div>",
+          "hint": "Write `@media (max-width: 500px) { … }`, and inside it a rule for `.post` with `flex-direction: column;`. Mind the two closing brackets.",
+          "solution": "<style>\n  .post {\n    display: flex;\n    gap: 16px;\n  }\n\n  .photo {\n    background-color: tomato;\n    padding: 40px;\n  }\n\n  @media (max-width: 500px) {\n    .post {\n      flex-direction: column;\n    }\n  }\n</style>\n\n<div class=\"post\">\n  <div class=\"photo\">Photo</div>\n  <div class=\"words\">A day at the beach, with far too much ice cream.</div>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Side by side on a computer",
+                "assertion": "{\"layout\":[\".post > div\",\"row\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Below each other on a phone",
+                "assertion": "{\"layout\":[\".post > div\",\"column\"],\"at\":360}"
+              },
+              {
+                "id": "t3",
+                "label": "Still side by side at 600 pixels",
+                "assertion": "{\"layout\":[\".post > div\",\"row\"],\"at\":600}"
+              },
+              {
+                "id": "t4",
+                "label": "Below each other at 500 pixels",
+                "assertion": "{\"layout\":[\".post > div\",\"column\"],\"at\":500}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "side_by_side-build-a-shop",
+          "title": "Expert: Build a shop",
+          "promptMarkdown": "Build it all yourself:\n\n- the main heading `My shop`\n- a `div` with the class `goods`, and in it three `div`s with the class `product`: `Mug`, `Hat` and `Bag`\n- the products stand in a row, `16px` apart\n- each has a padding of `20px`, a `2px solid gray` border and corners with a radius of `10px`",
+          "starterCode": "",
+          "hint": "Start with the HTML and look at your page. Then write one rule for `.goods` and one for `.product`.",
+          "solution": "<style>\n  .goods {\n    display: flex;\n    gap: 16px;\n  }\n\n  .product {\n    padding: 20px;\n    border: 2px solid gray;\n    border-radius: 10px;\n  }\n</style>\n\n<h1>My shop</h1>\n<div class=\"goods\">\n  <div class=\"product\">Mug</div>\n  <div class=\"product\">Hat</div>\n  <div class=\"product\">Bag</div>\n</div>",
+          "validation": {
+            "mode": "html_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The heading is `My shop`",
+                "assertion": "{\"text\":[\"h1\",\"My shop\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "`.goods` holds three products",
+                "assertion": "{\"count\":[\".goods > .product\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "The first is `Mug`",
+                "assertion": "{\"text\":[\".product:nth-child(1)\",\"Mug\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The second is `Hat`",
+                "assertion": "{\"text\":[\".product:nth-child(2)\",\"Hat\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "The third is `Bag`",
+                "assertion": "{\"text\":[\".product:nth-child(3)\",\"Bag\"]}"
+              },
+              {
+                "id": "t6",
+                "label": "They stand side by side",
+                "assertion": "{\"layout\":[\".product\",\"row\"]}"
+              },
+              {
+                "id": "t7",
+                "label": "They are 16 pixels apart",
+                "assertion": "{\"gap\":[\".product\",16]}"
+              },
+              {
+                "id": "t8",
+                "label": "The padding is 20 pixels",
+                "assertion": "{\"style\":[\".product\",\"padding\",\"20px\"]}"
+              },
+              {
+                "id": "t9",
+                "label": "The border is right",
+                "assertion": "{\"style\":[\".product\",\"border\",\"2px solid gray\"]}"
+              },
+              {
+                "id": "t10",
+                "label": "The corners are round",
+                "assertion": "{\"style\":[\".product\",\"border-radius\",\"10px\"]}"
+              },
+              {
+                "id": "t11",
+                "label": "It fits on a phone",
+                "assertion": "{\"fits\":true,\"at\":360}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "side_by_side-q-1l2jxqf",
+            "type": "mcq",
+            "prompt": "What is `padding`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The space between two boxes"
+              },
+              {
+                "id": "b",
+                "label": "The line around a box"
+              },
+              {
+                "id": "c",
+                "label": "The width of a box"
+              },
+              {
+                "id": "d",
+                "label": "The space inside a box, around its content"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The border is drawn outside the padding."
+          },
+          {
+            "id": "side_by_side-q-k06wgo",
+            "type": "mcq",
+            "prompt": "Where does `display: flex` belong?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "On the last box"
+              },
+              {
+                "id": "b",
+                "label": "On `body` only"
+              },
+              {
+                "id": "c",
+                "label": "On the box around the others"
+              },
+              {
+                "id": "d",
+                "label": "On each of the boxes in the row"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The outer box decides how the boxes inside it stand."
+          },
+          {
+            "id": "side_by_side-q-pb804k",
+            "type": "mcq",
+            "prompt": "How do two `div`s stand without any CSS?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Side by side"
+              },
+              {
+                "id": "b",
+                "label": "At opposite edges"
+              },
+              {
+                "id": "c",
+                "label": "Below each other"
+              },
+              {
+                "id": "d",
+                "label": "On top of each other"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Each takes the whole width, so the next one starts below it."
+          },
+          {
+            "id": "side_by_side-q-tfrji6",
+            "type": "mcq",
+            "prompt": "What does `gap: 10px` do in a flex row?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It rounds the corners"
+              },
+              {
+                "id": "b",
+                "label": "It puts 10 pixels around the whole row"
+              },
+              {
+                "id": "c",
+                "label": "It puts 10 pixels between the boxes"
+              },
+              {
+                "id": "d",
+                "label": "It makes every box 10 pixels wide"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "There is no gap before the first box or after the last one."
+          },
+          {
+            "id": "side_by_side-q-11z0kwj",
+            "type": "mcq",
+            "prompt": "A row is too long for a phone. What does `flex-wrap: wrap` do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The phone scrolls sideways"
+              },
+              {
+                "id": "b",
+                "label": "The last box is hidden"
+              },
+              {
+                "id": "c",
+                "label": "Boxes that don't fit go to the next line"
+              },
+              {
+                "id": "d",
+                "label": "All the boxes get smaller letters"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "On a wide screen the row stays as it is."
+          },
+          {
+            "id": "side_by_side-q-1176j57",
+            "type": "mcq",
+            "prompt": "When does a rule in `@media (max-width: 500px)` count?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Only when printing"
+              },
+              {
+                "id": "b",
+                "label": "Always"
+              },
+              {
+                "id": "c",
+                "label": "When the screen is wider than 500 pixels"
+              },
+              {
+                "id": "d",
+                "label": "When the screen is 500 pixels wide or less"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "`max-width` means \"at most this wide\"."
+          },
+          {
+            "id": "side_by_side-q-as0th8",
+            "type": "mcq",
+            "prompt": "What does `border: 2px solid red` say first?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Which color it has"
+              },
+              {
+                "id": "b",
+                "label": "How thick the line is"
+              },
+              {
+                "id": "c",
+                "label": "How far away the text is"
+              },
+              {
+                "id": "d",
+                "label": "How round the corners are"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Then come the kind of line and its color."
+          },
+          {
+            "id": "side_by_side-q-kwxltc",
+            "type": "mcq",
+            "prompt": "What is a `div`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A kind of heading"
+              },
+              {
+                "id": "b",
+                "label": "A dividing line"
+              },
+              {
+                "id": "c",
+                "label": "A box without a meaning of its own"
+              },
+              {
+                "id": "d",
+                "label": "A picture"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "It is there to group things, so that CSS can place or paint them."
+          },
+          {
+            "id": "side_by_side-q-4z5vwl",
+            "type": "shortText",
+            "prompt": "Which property makes the corners of a box round?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "border-radius"
+            },
+            "explanation": "For example `border-radius: 12px;`"
+          }
+        ]
+      }
+    }
+  ]
+}

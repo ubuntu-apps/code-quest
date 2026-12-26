@@ -75,6 +75,11 @@ export class LanguageRules {
     return this.spec.features.setupCode
   }
 
+  /** The code is a web page, so it is shown as one. */
+  get showsPage(): boolean {
+    return this.spec.features.pagePreview ?? false
+  }
+
   /** The sandbox's code when a lesson has none of its own. */
   get defaultSandboxCode(): string {
     return this.spec.sandbox.defaultCode

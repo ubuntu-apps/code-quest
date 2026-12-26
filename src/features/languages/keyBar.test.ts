@@ -23,6 +23,7 @@ describe('the phone key bar', () => {
     expect(labels(languagePack('c')!.keys).slice(0, 5)).toEqual(['⇥', '⇤', ';', '%', '&'])
     expect(labels(languagePack('cpp')!.keys).slice(0, 5)).toEqual(['⇥', '⇤', ';', 'std::', '<<'])
     expect(labels(languagePack('rust')!.keys).slice(0, 5)).toEqual(['⇥', '⇤', ';', '&', '!'])
+    expect(labels(languagePack('html')!.keys).slice(0, 6)).toEqual(['⇥', '⇤', '< >', '</', ':', ';'])
   })
 
   it('leaves out the keys a language removes', () => {
