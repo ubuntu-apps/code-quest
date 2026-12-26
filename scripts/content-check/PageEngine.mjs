@@ -57,6 +57,8 @@ export class PageEngine {
     this.profile = mkdtempSync(join(tmpdir(), 'codequest-pages-'))
     this.process = spawn(this.browser, [
       '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${this.profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-extensions',
+      // Otherwise Chrome starts a process for each sealed page, and a quest of interactive pages opens thousands.
+      '--disable-features=IsolateSandboxedIframes',
       // GitHub's computers don't let Chrome make its own sandbox. It only opens our lessons.
       ...(process.env.CI ? ['--no-sandbox'] : []),
       'about:blank',
