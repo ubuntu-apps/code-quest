@@ -3,10 +3,12 @@ import { firstStepsTopics } from './first-steps.mjs'
 import { textColorTopics } from './text-color.mjs'
 import { boxesTopics } from './boxes.mjs'
 import { pagePartsTopics } from './page-parts.mjs'
+import { flexboxTopics } from './flexbox.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
   { sectionId: 'text_color', title: 'Text and color', filename: 'text_color.json', topics: textColorTopics },
   { sectionId: 'boxes', title: 'Boxes', filename: 'boxes.json', topics: boxesTopics },
   { sectionId: 'page_parts', title: 'Parts of a page', filename: 'page_parts.json', topics: pagePartsTopics },
+  { sectionId: 'flexbox', title: 'Flexbox', filename: 'flexbox.json', topics: flexboxTopics },
 ]
