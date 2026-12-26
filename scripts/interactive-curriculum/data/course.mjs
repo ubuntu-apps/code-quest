@@ -2,9 +2,11 @@
 import { firstStepsTopics } from './first-steps.mjs'
 import { findingTopics } from './finding.mjs'
 import { eventsTopics } from './events.mjs'
+import { growingTopics } from './growing.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
   { sectionId: 'finding', title: 'Finding and changing things', filename: 'finding.json', topics: findingTopics },
   { sectionId: 'events', title: 'Events', filename: 'events.json', topics: eventsTopics },
+  { sectionId: 'growing', title: 'Lists that grow', filename: 'growing.json', topics: growingTopics },
 ]
