@@ -57,6 +57,8 @@ export function PagePreview({ code, goal }: PagePreviewProps) {
       if (!link) return
       event.preventDefault()
       jumpTo(page, link.getAttribute('href') ?? '')
+      // The place may have been hidden until now, and need more room.
+      setHeight((height) => Math.max(height, Math.min(MAX_HEIGHT / scale, page.documentElement.scrollHeight)))
     })
   }
 
