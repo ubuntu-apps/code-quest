@@ -84,9 +84,10 @@ jobs:
           restore-keys: |
             rust-checked-${{ matrix.job.name }}-${{ hashFiles('node_modules/@ai-ecoverse/wasi-rustc/package.json', 'src/runtimeVersions.ts', 'src/features/languages/rust/RustCompiler.ts') }}-
 
-      # --language makes the check fail when the course's engine is missing.
+      # --language makes the check fail when the course's engine is missing. check-on-github.mjs starts
+      # the check again when Node itself crashed.
       - name: Check lesson content
-        run: node scripts/content-check/check.mjs --language "$LANGUAGE" --section "$SECTIONS"
+        run: node scripts/content-check/check-on-github.mjs --language "$LANGUAGE" --section "$SECTIONS"
         env:
           LANGUAGE: ${{ matrix.job.language }}
           SECTIONS: ${{ matrix.job.sections }}
