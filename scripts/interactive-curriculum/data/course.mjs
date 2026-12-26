@@ -5,6 +5,7 @@ import { eventsTopics } from './events.mjs'
 import { growingTopics } from './growing.mjs'
 import { formsTopics } from './forms.mjs'
 import { timeTopics } from './time.mjs'
+import { fromDataTopics } from './from-data.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
@@ -13,4 +14,5 @@ export const COURSE = [
   { sectionId: 'growing', title: 'Lists that grow', filename: 'growing.json', topics: growingTopics },
   { sectionId: 'forms', title: 'Forms', filename: 'forms.json', topics: formsTopics },
   { sectionId: 'time', title: 'Time and movement', filename: 'time.json', topics: timeTopics },
+  { sectionId: 'from_data', title: 'Pages from data', filename: 'from-data.json', topics: fromDataTopics },
 ]
