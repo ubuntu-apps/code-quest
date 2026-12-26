@@ -80,6 +80,11 @@ export class LanguageRules {
     return this.spec.features.pagePreview ?? false
   }
 
+  /** The page has JavaScript in it. */
+  get runsPage(): boolean {
+    return this.spec.features.pageScripts ?? false
+  }
+
   /** The sandbox's code when a lesson has none of its own. */
   get defaultSandboxCode(): string {
     return this.spec.sandbox.defaultCode

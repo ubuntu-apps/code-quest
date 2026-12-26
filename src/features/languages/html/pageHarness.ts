@@ -30,6 +30,9 @@ export type PageTest = { at?: number } & (
   | { gap: [selector: string, pixels: number] }
   /** Nothing sticks out at the side. */
   | { fits: true }
+  /** One of these elements can be seen, or none of them can. */
+  | { shown: string }
+  | { hidden: string }
   /** The code matches (or doesn't match) this pattern. */
   | { code: string; not?: boolean }
 )
@@ -40,7 +43,7 @@ export interface TestSource {
   assertion: string
 }
 
-function openPage(code: string, width: number): Promise<{ page: Document; close: () => void }> {
+export function openPage(code: string, width: number): Promise<{ page: Document; close: () => void }> {
   const frame = document.createElement('iframe')
   frame.setAttribute('sandbox', FRAME_RIGHTS)
   frame.setAttribute('aria-hidden', 'true')
@@ -69,7 +72,8 @@ function openPage(code: string, width: number): Promise<{ page: Document; close:
   })
 }
 
-function mistakeIn(code: string) {
+/** The first mistake in the page's HTML and CSS, or null. */
+export function mistakeIn(code: string) {
   return findMistake(code, {
     supports: (property, value) => CSS.supports(property, value),
     validSelector: (selector) => {
@@ -109,7 +113,7 @@ export async function checkPage(code: string, tests: TestSource[]): Promise<Chal
 const tidy = (text: string | null) => (text ?? '').replace(/\s+/g, ' ').trim()
 
 /** What is wrong with the page, or null when the test passes. */
-function findProblem(test: PageTest, page: Document, code: string): string | null {
+export function findProblem(test: PageTest, page: Document, code: string): string | null {
   if ('code' in test) {
     const found = new RegExp(test.code, 'i').test(code.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, ''))
     return found === !test.not ? null : ''
@@ -117,6 +121,13 @@ function findProblem(test: PageTest, page: Document, code: string): string | nul
   if ('fits' in test) {
     const { scrollWidth, clientWidth } = page.documentElement
     return scrollWidth <= clientWidth ? null : `The page is ${scrollWidth - clientWidth} pixels too wide.`
+  }
+  if ('shown' in test || 'hidden' in test) {
+    const selector = 'shown' in test ? test.shown : test.hidden
+    const elements = [...page.querySelectorAll(selector)]
+    const seen = elements.some((element) => element.getClientRects().length > 0)
+    if ('hidden' in test) return seen ? `${selector} can still be seen.` : null
+    return seen ? null : elements.length ? `${selector} can't be seen.` : none(selector)
   }
   if ('order' in test) {
     const elements = test.order.map((selector) => page.querySelector(selector))

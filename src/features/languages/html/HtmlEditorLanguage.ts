@@ -1,5 +1,5 @@
 import { completeFromList, type CompletionContext, type CompletionSource } from '@codemirror/autocomplete'
-import { EditorLanguage } from '../EditorLanguage'
+import { EditorLanguage, type SuggestionContext } from '../EditorLanguage'
 
 /** The element that is open just before this place, so `</` can offer to close it. */
 export function openElement(before: string): string | null {
@@ -16,7 +16,8 @@ export function openElement(before: string): string | null {
 
 export class HtmlEditorLanguage extends EditorLanguage {
   /** After `</` the element to close, after `<` elements, and inside `<style>` properties and values. */
-  completionSource(): CompletionSource {
+  completionSource(context: SuggestionContext): CompletionSource {
+    void context
     const elements = completeFromList((this.spec?.words.elements ?? []).map((label) => ({ label, type: 'keyword' })))
     const css = completeFromList(this.words)
     return (context: CompletionContext) => {

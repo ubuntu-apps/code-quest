@@ -15,6 +15,18 @@ function kinds(code: string): string {
     .join(' ')
 }
 
+describe('a page with a script', () => {
+  const kindsOf = (code: string) => languagePack('interactive')!.highlight(code).filter((t) => t.kind !== 'plain').map((t) => `${t.kind}:${t.text}`)
+
+  it('colours the script as JavaScript, and the rest as HTML', () => {
+    expect(kindsOf('<p>let it be</p>\n<script>\nlet a = 1\n</script>')).toEqual(['keyword:<p>', 'keyword:</p>', 'keyword:<script>', 'keyword:let', 'number:1', 'keyword:</script>'])
+  })
+
+  it('colours a line without tags as JavaScript', () => {
+    expect(kindsOf('const a = "b"')).toEqual(['keyword:const', 'string:"b"'])
+  })
+})
+
 describe('highlightPython', () => {
   it('colours keywords, names, builtins, strings, numbers and comments', () => {
     expect(kinds('def greet(name):\n    print(f"Hi {name}", 3)  # say hi')).toBe(

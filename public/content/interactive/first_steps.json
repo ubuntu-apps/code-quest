@@ -1,0 +1,1828 @@
+{
+  "sectionId": "first_steps",
+  "title": "First steps",
+  "levels": [
+    {
+      "id": "button",
+      "title": "A button that does something",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "count",
+          "label": "Count",
+          "code": "<button id=\"duck\">Feed the duck</button>\n<p>Breadcrumbs: <strong id=\"count\">0</strong></p>\n\n<script>\n  const button = document.querySelector(\"#duck\")\n  const output = document.querySelector(\"#count\")\n  let count = 0\n\n  button.addEventListener(\"click\", () => {\n    count = count + 1\n    output.textContent = count\n  })\n</script>"
+        },
+        {
+          "id": "light_switch",
+          "label": "Light switch",
+          "code": "<style>\n  .dark {\n    background-color: midnightblue;\n    color: white;\n  }\n</style>\n\n<button id=\"switch\">Light</button>\n<p>It's bright in here.</p>\n\n<script>\n  const button = document.querySelector(\"#switch\")\n\n  button.addEventListener(\"click\", () => {\n    document.body.classList.toggle(\"dark\")\n  })\n</script>"
+        },
+        {
+          "id": "element_not_found",
+          "label": "Element not found",
+          "code": "<button id=\"hello\">Say hello</button>\n\n<script>\n  // A mistake: the page has no #helo\n  const button = document.querySelector(\"#helo\")\n  button.addEventListener(\"click\", () => {\n    button.textContent = \"Hello!\"\n  })\n</script>"
+        }
+      ],
+      "intro": {
+        "title": "A button that does something",
+        "bodyMarkdown": "HTML says what is on a page, and CSS how it looks. **JavaScript** says what happens: when somebody clicks, types or waits. This page does something. Try it, and press its button:\n\n```\n<button id=\"hello\">Say hello</button>\n<p id=\"answer\"></p>\n\n<script>\n  const button = document.querySelector(\"#hello\")\n  const answer = document.querySelector(\"#answer\")\n\n  button.addEventListener(\"click\", () => {\n    answer.textContent = \"Hello!\"\n  })\n</script>\n```\n\n**Where it stands.** JavaScript goes into `<script>`, at the end of the page. The browser reads from top to bottom, so everything above the script is already there when it runs.\n\n**Step 1: find the element.** `document.querySelector(\"#hello\")` looks for the first element that fits, with the same selectors as in CSS: `#hello` for an id, `.card` for a class, `h1` for an element. If nothing fits, you get `null`, and the next line stops with an error.\n\n**Step 2: wait for the click.** `addEventListener` takes the name of an event and a function. The browser keeps the function, and calls it for each click:\n\n```\nbutton.addEventListener(\"click\", () => {\n  answer.textContent = \"Hello!\"\n})\n```\n\n**Step 3: change the page.** `textContent` is the text of an element. Give it a new one, and the page shows it at once.\n\n**Remembering something.** A variable **outside** the function keeps its value from click to click. That's how a page counts:\n\n```\n<button id=\"duck\">Feed the duck</button>\n<p>Breadcrumbs: <strong id=\"count\">0</strong></p>\n\n<script>\n  const button = document.querySelector(\"#duck\")\n  const output = document.querySelector(\"#count\")\n  let count = 0\n\n  button.addEventListener(\"click\", () => {\n    count = count + 1\n    output.textContent = count\n  })\n</script>\n```\n\n**Showing and hiding.** `element.hidden = true` hides an element, and `false` shows it again. `!` turns one into the other: `secret.hidden = !secret.hidden`.\n\n**Changing the look.** Leave the colors to CSS, and let JavaScript only switch a class: `element.classList.add(\"dark\")`, `remove(\"dark\")`, or `toggle(\"dark\")`, which does whichever is needed.\n\n**Try your page.** Press **Run**, and your page starts below your code. Then click on it like a visitor. What you write with `console.log(…)` stands below the page.",
+        "sandboxCode": "<button id=\"hello\">Say hello</button>\n<p id=\"answer\"></p>\n\n<script>\n  const button = document.querySelector(\"#hello\")\n  const answer = document.querySelector(\"#answer\")\n\n  button.addEventListener(\"click\", () => {\n    answer.textContent = \"Hello!\"\n  })\n</script>",
+        "readMore": {
+          "label": "MDN: addEventListener",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener",
+          "source": "developer.mozilla.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "button-say-hello",
+          "title": "Easy: Say hello",
+          "promptMarkdown": "The button waits for a click already, but then nothing happens. Let the paragraph `#answer` say `Hello!`",
+          "starterCode": "<button id=\"hello\">Say hello</button>\n<p id=\"answer\"></p>\n\n<script>\n  const button = document.querySelector(\"#hello\")\n  const answer = document.querySelector(\"#answer\")\n\n  button.addEventListener(\"click\", () => {\n    \n  })\n</script>",
+          "hint": "The text of an element is its `textContent`.",
+          "solution": "<button id=\"hello\">Say hello</button>\n<p id=\"answer\"></p>\n\n<script>\n  const button = document.querySelector(\"#hello\")\n  const answer = document.querySelector(\"#answer\")\n\n  button.addEventListener(\"click\", () => {\n    answer.textContent = \"Hello!\"\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Nothing is said before the click",
+                "assertion": "{\"text\":[\"#answer\",\"\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "After the click it says Hello!",
+                "assertion": "{\"do\":[{\"click\":\"#hello\"}],\"text\":[\"#answer\",\"Hello!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-where-is-the-lamp",
+          "title": "Easy: Where is the lamp?",
+          "promptMarkdown": "This page stops with an error, and the button does nothing. Run it, read the error, and repair the script.",
+          "starterCode": "<button id=\"lamp\">Turn on</button>\n<p id=\"room\">It is dark.</p>\n\n<script>\n  const button = document.querySelector(\"#light\")\n  const room = document.querySelector(\"#room\")\n\n  button.addEventListener(\"click\", () => {\n    room.textContent = \"Let there be light!\"\n  })\n</script>",
+          "hint": "Compare the id in the HTML with the one in `querySelector`.",
+          "solution": "<button id=\"lamp\">Turn on</button>\n<p id=\"room\">It is dark.</p>\n\n<script>\n  const button = document.querySelector(\"#lamp\")\n  const room = document.querySelector(\"#room\")\n\n  button.addEventListener(\"click\", () => {\n    room.textContent = \"Let there be light!\"\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It is dark at first",
+                "assertion": "{\"text\":[\"#room\",\"It is dark.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The button turns on the light",
+                "assertion": "{\"do\":[{\"click\":\"button\"}],\"text\":[\"#room\",\"Let there be light!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-too-early",
+          "title": "Easy: Too early",
+          "promptMarkdown": "The cow says `Moo!` as soon as the page opens. It should wait for the click.",
+          "starterCode": "<button id=\"cow\">Pet the cow</button>\n<p id=\"sound\"></p>\n\n<script>\n  const button = document.querySelector(\"#cow\")\n  const sound = document.querySelector(\"#sound\")\n\n  function moo() {\n    sound.textContent = \"Moo!\"\n  }\n\n  button.addEventListener(\"click\", moo())\n</script>",
+          "hint": "`moo()` calls the function right away. `moo` only says which one it is.",
+          "solution": "<button id=\"cow\">Pet the cow</button>\n<p id=\"sound\"></p>\n\n<script>\n  const button = document.querySelector(\"#cow\")\n  const sound = document.querySelector(\"#sound\")\n\n  function moo() {\n    sound.textContent = \"Moo!\"\n  }\n\n  button.addEventListener(\"click\", moo)\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The cow is quiet at first",
+                "assertion": "{\"text\":[\"#sound\",\"\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "It says Moo! after the click",
+                "assertion": "{\"do\":[{\"click\":\"#cow\"}],\"text\":[\"#sound\",\"Moo!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-count-the-sheep",
+          "title": "Medium: Count the sheep",
+          "promptMarkdown": "Each click is one more sheep. Show in `#count` how many there are.",
+          "starterCode": "<button id=\"sheep\">Another sheep</button>\n<p>Sheep: <strong id=\"count\">0</strong></p>\n\n<script>\n  const button = document.querySelector(\"#sheep\")\n  const output = document.querySelector(\"#count\")\n  let count = 0\n\n</script>",
+          "hint": "In the function for the click, first make `count` larger by one. Then put it into `output.textContent`.",
+          "solution": "<button id=\"sheep\">Another sheep</button>\n<p>Sheep: <strong id=\"count\">0</strong></p>\n\n<script>\n  const button = document.querySelector(\"#sheep\")\n  const output = document.querySelector(\"#count\")\n  let count = 0\n\n  button.addEventListener(\"click\", () => {\n    count = count + 1\n    output.textContent = count\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It starts with 0",
+                "assertion": "{\"text\":[\"#count\",\"0\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "One click, one sheep",
+                "assertion": "{\"do\":[{\"click\":\"#sheep\"}],\"text\":[\"#count\",\"1\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Four clicks, four sheep",
+                "assertion": "{\"do\":[{\"click\":\"#sheep\"},{\"click\":\"#sheep\"},{\"click\":\"#sheep\"},{\"click\":\"#sheep\"}],\"text\":[\"#count\",\"4\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-good-night",
+          "title": "Medium: Good night",
+          "promptMarkdown": "The class `dark` is ready in the CSS. Let the button switch it on and off again on the whole page. The page itself is `document.body`.",
+          "starterCode": "<style>\n  .dark {\n    background-color: midnightblue;\n    color: white;\n  }\n</style>\n\n<button id=\"night\">Day or night</button>\n<p>Owls like it dark.</p>\n\n<script>\n  const button = document.querySelector(\"#night\")\n\n</script>",
+          "hint": "`document.body.classList` can `toggle` a class.",
+          "solution": "<style>\n  .dark {\n    background-color: midnightblue;\n    color: white;\n  }\n</style>\n\n<button id=\"night\">Day or night</button>\n<p>Owls like it dark.</p>\n\n<script>\n  const button = document.querySelector(\"#night\")\n\n  button.addEventListener(\"click\", () => {\n    document.body.classList.toggle(\"dark\")\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It starts by day",
+                "assertion": "{\"count\":[\"body.dark\",0]}"
+              },
+              {
+                "id": "t2",
+                "label": "One click brings the night",
+                "assertion": "{\"do\":[{\"click\":\"#night\"}],\"exists\":\"body.dark\"}"
+              },
+              {
+                "id": "t3",
+                "label": "The second one the day",
+                "assertion": "{\"do\":[{\"click\":\"#night\"},{\"click\":\"#night\"}],\"count\":[\"body.dark\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-the-secret",
+          "title": "Medium: The secret",
+          "promptMarkdown": "The button shows the secret, and hides it again. The text of the button changes, too: `Hide` while the secret can be seen, otherwise `Show`.",
+          "starterCode": "<button id=\"toggle\">Show</button>\n<p id=\"secret\" hidden>The cookies are behind the flour.</p>\n\n<script>\n  const button = document.querySelector(\"#toggle\")\n  const secret = document.querySelector(\"#secret\")\n\n</script>",
+          "hint": "First turn `secret.hidden` around with `!`. Then ask with `if` whether it is hidden now.",
+          "solution": "<button id=\"toggle\">Show</button>\n<p id=\"secret\" hidden>The cookies are behind the flour.</p>\n\n<script>\n  const button = document.querySelector(\"#toggle\")\n  const secret = document.querySelector(\"#secret\")\n\n  button.addEventListener(\"click\", () => {\n    secret.hidden = !secret.hidden\n    if (secret.hidden) {\n      button.textContent = \"Show\"\n    } else {\n      button.textContent = \"Hide\"\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It is secret at first",
+                "assertion": "{\"hidden\":\"#secret\"}"
+              },
+              {
+                "id": "t2",
+                "label": "One click shows it",
+                "assertion": "{\"do\":[{\"click\":\"#toggle\"}],\"shown\":\"#secret\"}"
+              },
+              {
+                "id": "t3",
+                "label": "Now the button says Hide",
+                "assertion": "{\"do\":[{\"click\":\"#toggle\"}],\"text\":[\"#toggle\",\"Hide\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The second click hides it",
+                "assertion": "{\"do\":[{\"click\":\"#toggle\"},{\"click\":\"#toggle\"}],\"hidden\":\"#secret\"}"
+              },
+              {
+                "id": "t5",
+                "label": "And the button says Show again",
+                "assertion": "{\"do\":[{\"click\":\"#toggle\"},{\"click\":\"#toggle\"}],\"text\":[\"#toggle\",\"Show\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-more-or-less",
+          "title": "Hard: More or less",
+          "promptMarkdown": "Choose how many cakes you want: `#more` adds one, `#less` takes one away. `#amount` starts at `1`, and never goes below `0`.",
+          "starterCode": "<button id=\"less\">Less</button>\n<strong id=\"amount\">1</strong>\n<button id=\"more\">More</button>\n\n<script>\n  let amount = 1\n\n</script>",
+          "hint": "You need two listeners. The one for `#less` only counts down `if (amount > 0)`.",
+          "solution": "<button id=\"less\">Less</button>\n<strong id=\"amount\">1</strong>\n<button id=\"more\">More</button>\n\n<script>\n  const output = document.querySelector(\"#amount\")\n  let amount = 1\n\n  document.querySelector(\"#more\").addEventListener(\"click\", () => {\n    amount = amount + 1\n    output.textContent = amount\n  })\n\n  document.querySelector(\"#less\").addEventListener(\"click\", () => {\n    if (amount > 0) {\n      amount = amount - 1\n      output.textContent = amount\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It starts at 1",
+                "assertion": "{\"text\":[\"#amount\",\"1\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "More adds one each time",
+                "assertion": "{\"do\":[{\"click\":\"#more\"},{\"click\":\"#more\"}],\"text\":[\"#amount\",\"3\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Less takes one away",
+                "assertion": "{\"do\":[{\"click\":\"#more\"},{\"click\":\"#less\"}],\"text\":[\"#amount\",\"1\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "There are never fewer than 0",
+                "assertion": "{\"do\":[{\"click\":\"#less\"},{\"click\":\"#less\"},{\"click\":\"#less\"}],\"text\":[\"#amount\",\"0\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "After that, More goes on from 0",
+                "assertion": "{\"do\":[{\"click\":\"#less\"},{\"click\":\"#less\"},{\"click\":\"#less\"},{\"click\":\"#more\"}],\"text\":[\"#amount\",\"1\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-traffic-light",
+          "title": "Hard: Traffic light",
+          "promptMarkdown": "Each click brings the next color: `Red`, `Green`, `Yellow`, and then `Red` again. Show the word in `#light`.",
+          "starterCode": "<p id=\"light\">Red</p>\n<button id=\"next\">Next</button>\n\n<script>\n  const colors = [\"Red\", \"Green\", \"Yellow\"]\n  let now = 0\n\n</script>",
+          "hint": "`now` is the place in the list. Add one, and when it reaches `colors.length`, go back to `0`.",
+          "solution": "<p id=\"light\">Red</p>\n<button id=\"next\">Next</button>\n\n<script>\n  const colors = [\"Red\", \"Green\", \"Yellow\"]\n  let now = 0\n  const light = document.querySelector(\"#light\")\n\n  document.querySelector(\"#next\").addEventListener(\"click\", () => {\n    now = now + 1\n    if (now === colors.length) {\n      now = 0\n    }\n    light.textContent = colors[now]\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It starts with Red",
+                "assertion": "{\"text\":[\"#light\",\"Red\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Then comes Green",
+                "assertion": "{\"do\":[{\"click\":\"#next\"}],\"text\":[\"#light\",\"Green\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Then Yellow",
+                "assertion": "{\"do\":[{\"click\":\"#next\"},{\"click\":\"#next\"}],\"text\":[\"#light\",\"Yellow\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "Then Red again",
+                "assertion": "{\"do\":[{\"click\":\"#next\"},{\"click\":\"#next\"},{\"click\":\"#next\"}],\"text\":[\"#light\",\"Red\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "And so on",
+                "assertion": "{\"do\":[{\"click\":\"#next\"},{\"click\":\"#next\"},{\"click\":\"#next\"},{\"click\":\"#next\"},{\"click\":\"#next\"},{\"click\":\"#next\"},{\"click\":\"#next\"}],\"text\":[\"#light\",\"Green\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-what-would-you-like",
+          "title": "Expert: What would you like?",
+          "promptMarkdown": "Whichever dish somebody clicks, `#order` says so: `You chose Soup.`\n\nDon't write three listeners by hand. `document.querySelectorAll(\".dish\")` finds all the buttons, and a `for … of` loop gives a listener to each.",
+          "starterCode": "<button class=\"dish\">Soup</button>\n<button class=\"dish\">Pizza</button>\n<button class=\"dish\">Cake</button>\n<p id=\"order\">Nothing yet.</p>\n\n<script>\n  const order = document.querySelector(\"#order\")\n\n</script>",
+          "hint": "In the loop, `button.textContent` is the name of the dish. A template string puts it into the sentence: `` `You chose ${button.textContent}.` ``",
+          "solution": "<button class=\"dish\">Soup</button>\n<button class=\"dish\">Pizza</button>\n<button class=\"dish\">Cake</button>\n<p id=\"order\">Nothing yet.</p>\n\n<script>\n  const order = document.querySelector(\"#order\")\n\n  for (const button of document.querySelectorAll(\".dish\")) {\n    button.addEventListener(\"click\", () => {\n      order.textContent = `You chose ${button.textContent}.`\n    })\n  }\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Nothing is chosen at first",
+                "assertion": "{\"text\":[\"#order\",\"Nothing yet.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Soup works",
+                "assertion": "{\"do\":[{\"click\":\".dish:nth-of-type(1)\"}],\"text\":[\"#order\",\"You chose Soup.\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Pizza works",
+                "assertion": "{\"do\":[{\"click\":\".dish:nth-of-type(2)\"}],\"text\":[\"#order\",\"You chose Pizza.\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The last one counts",
+                "assertion": "{\"do\":[{\"click\":\".dish:nth-of-type(1)\"},{\"click\":\".dish:nth-of-type(3)\"}],\"text\":[\"#order\",\"You chose Cake.\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "One line finds all the buttons",
+                "assertion": "{\"code\":\"querySelectorAll\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "button-a-growing-list",
+          "title": "Expert: A growing list",
+          "promptMarkdown": "Write the whole page: a button `#add`, a button `#clear` and an empty `ul`.\n\n- each click on `#add` puts a new `li` at the end of the list: `Item 1`, `Item 2` and so on\n- `#clear` empties the list. After that, it starts with `Item 1` again",
+          "starterCode": "",
+          "hint": "`document.createElement(\"li\")` makes an element. Give it a text, then `list.append(item)`. With `list.textContent = \"\"` the list is empty.",
+          "solution": "<button id=\"add\">Add</button>\n<button id=\"clear\">Clear</button>\n<ul></ul>\n\n<script>\n  const list = document.querySelector(\"ul\")\n  let count = 0\n\n  document.querySelector(\"#add\").addEventListener(\"click\", () => {\n    count = count + 1\n    const item = document.createElement(\"li\")\n    item.textContent = `Item ${count}`\n    list.append(item)\n  })\n\n  document.querySelector(\"#clear\").addEventListener(\"click\", () => {\n    count = 0\n    list.textContent = \"\"\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There is a list, and it is empty",
+                "assertion": "{\"exists\":\"ul:not(:has(li))\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Each click adds an item",
+                "assertion": "{\"do\":[{\"click\":\"#add\"},{\"click\":\"#add\"},{\"click\":\"#add\"}],\"count\":[\"ul > li\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "The last one has the right number",
+                "assertion": "{\"do\":[{\"click\":\"#add\"},{\"click\":\"#add\"},{\"click\":\"#add\"}],\"text\":[\"ul > li:last-child\",\"Item 3\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "Clear empties the list",
+                "assertion": "{\"do\":[{\"click\":\"#add\"},{\"click\":\"#add\"},{\"click\":\"#clear\"}],\"count\":[\"li\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "Then it starts with Item 1 again",
+                "assertion": "{\"do\":[{\"click\":\"#add\"},{\"click\":\"#add\"},{\"click\":\"#clear\"},{\"click\":\"#add\"}],\"text\":[\"ul > li:first-child\",\"Item 1\"]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "button-q-1vbbj9h",
+            "type": "mcq",
+            "prompt": "Which line finds `<p id=\"answer\">`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`document.querySelector(\"#answer\")`"
+              },
+              {
+                "id": "b",
+                "label": "`document.querySelector(\".answer\")`"
+              },
+              {
+                "id": "c",
+                "label": "`document.querySelector(\"answer\")`"
+              },
+              {
+                "id": "d",
+                "label": "`document.querySelector(\"<p>\")`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "As in CSS, an id has a `#` in front. A dot is for a class, and a bare name for an element."
+          },
+          {
+            "id": "button-q-13rd86n",
+            "type": "mcq",
+            "prompt": "What does `querySelector` give you if nothing on the page fits?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The first element of the page"
+              },
+              {
+                "id": "b",
+                "label": "`null`"
+              },
+              {
+                "id": "c",
+                "label": "An empty element"
+              },
+              {
+                "id": "d",
+                "label": "`0`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "There is nothing to give, so it is `null`. The next line, such as `button.addEventListener(…)`, then stops with an error."
+          },
+          {
+            "id": "button-q-1rlfnp",
+            "type": "mcq",
+            "prompt": "Why does the `<script>` stand at the end of the page?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It makes the page start more slowly"
+              },
+              {
+                "id": "b",
+                "label": "So that visitors can't see it"
+              },
+              {
+                "id": "c",
+                "label": "So that the elements above it are there when it runs"
+              },
+              {
+                "id": "d",
+                "label": "Because it looks better there"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The browser reads the page from top to bottom. A script at the top would look for a button that isn't there yet."
+          },
+          {
+            "id": "button-q-mbrrhb",
+            "type": "mcq",
+            "prompt": "When does the function in `button.addEventListener(\"click\", greet)` run?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "When the mouse is above the button"
+              },
+              {
+                "id": "b",
+                "label": "As soon as the page opens"
+              },
+              {
+                "id": "c",
+                "label": "At each click on the button"
+              },
+              {
+                "id": "d",
+                "label": "Only at the first click"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The browser keeps the function and calls it again for every click."
+          },
+          {
+            "id": "button-q-1fsntij",
+            "type": "mcq",
+            "prompt": "What is wrong with `button.addEventListener(\"click\", greet())`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`greet` runs at once, and not at the click"
+              },
+              {
+                "id": "b",
+                "label": "A button can't have a listener"
+              },
+              {
+                "id": "c",
+                "label": "Nothing, it works"
+              },
+              {
+                "id": "d",
+                "label": "It must be called `\"onclick\"`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "With `()` the function is called right there. Without them, you hand over the function itself."
+          },
+          {
+            "id": "button-q-2iuebh",
+            "type": "mcq",
+            "prompt": "What does `title.textContent = \"New\"` do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It makes a new element"
+              },
+              {
+                "id": "b",
+                "label": "It adds a word at the end of the text"
+              },
+              {
+                "id": "c",
+                "label": "It replaces the text of the element"
+              },
+              {
+                "id": "d",
+                "label": "It only changes the text after a click"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The old text is gone, and the page shows the new one at once."
+          },
+          {
+            "id": "button-q-chyebj",
+            "type": "mcq",
+            "prompt": "A page counts clicks. Where does `let count = 0` belong?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Inside the function, on its first line"
+              },
+              {
+                "id": "b",
+                "label": "In the CSS"
+              },
+              {
+                "id": "c",
+                "label": "Outside the function for the click"
+              },
+              {
+                "id": "d",
+                "label": "Inside the function, on its last line"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Inside the function, it would start at 0 again with every click, and the page would always show 1."
+          },
+          {
+            "id": "button-q-rxo76l",
+            "type": "mcq",
+            "prompt": "The page has the class `dark`. What does `document.body.classList.toggle(\"dark\")` do now?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It deletes the rule in the CSS"
+              },
+              {
+                "id": "b",
+                "label": "Nothing, because the class is there already"
+              },
+              {
+                "id": "c",
+                "label": "It adds the class a second time"
+              },
+              {
+                "id": "d",
+                "label": "It takes the class away"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "`toggle` adds a class that is missing, and takes away one that is there."
+          },
+          {
+            "id": "button-q-qu352d",
+            "type": "shortText",
+            "prompt": "An element is stored in `box`. Which property do you set to `true` so that it can't be seen any more? Write only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "hidden"
+            },
+            "explanation": "`box.hidden = true` hides it, and `box.hidden = false` brings it back."
+          }
+        ]
+      }
+    },
+    {
+      "id": "check_form",
+      "title": "Check a form",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "count_letters",
+          "label": "Count letters",
+          "code": "<label for=\"note\">Your note</label>\n<input id=\"note\">\n<p id=\"length\">0 letters</p>\n\n<script>\n  const field = document.querySelector(\"#note\")\n  const length = document.querySelector(\"#length\")\n\n  field.addEventListener(\"input\", () => {\n    length.textContent = `${field.value.length} letters`\n  })\n</script>"
+        },
+        {
+          "id": "without_preventdefault",
+          "label": "Without preventDefault",
+          "code": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  // Send the form, and read what stands below the page.\n  form.addEventListener(\"submit\", (event) => {\n    message.textContent = `Welcome, ${field.value}!`\n  })\n</script>"
+        }
+      ],
+      "intro": {
+        "title": "Check a form",
+        "bodyMarkdown": "People forget things, press Enter too early, or type their name into the field for the phone number. A good form tells them so, kindly. This one asks for a name. Try it, and send it once without a name:\n\n```\n<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    const name = field.value.trim()\n    if (name === \"\") {\n      message.textContent = \"Please type your name.\"\n      field.focus()\n    } else {\n      message.textContent = `Welcome, ${name}!`\n    }\n  })\n</script>\n```\n\n**One event for the whole form.** A form sends the event `submit`, whether somebody clicks the button or presses Enter in a field. So listen to the form, not to the button.\n\n**Staying on the page.** After `submit`, a browser sends the form and loads a new page. Then your message is gone before anybody can read it. The first line stops that:\n\n```\nform.addEventListener(\"submit\", (event) => {\n  event.preventDefault()\n})\n```\n\n`event` tells you what has happened. The browser hands it to your function, if the function asks for it between its parentheses.\n\n**What was typed.** It's in the `value` of the field, and not in its `textContent`. The value is always text, even in a field for numbers. `Number(field.value)` makes a number of it.\n\n**Empty isn't always empty.** Three spaces look like nothing, but they aren't `\"\"`. `trim()` takes the spaces away from both ends.\n\n**A friendly message** says what to do, and doesn't blame anybody: \"Please type your name.\", not \"Invalid input!!!\". With `field.focus()`, the cursor is already where it is needed.\n\n**While somebody types.** The event `input` comes with every letter. That's good for counting letters, but annoying for complaints. Nobody likes to hear that an address is wrong after its first letter.\n\n**Only half of the work.** These checks help honest people. They don't keep anybody out, because everybody can change a page in their own browser. A real site checks everything again on its server.",
+        "sandboxCode": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    const name = field.value.trim()\n    if (name === \"\") {\n      message.textContent = \"Please type your name.\"\n      field.focus()\n    } else {\n      message.textContent = `Welcome, ${name}!`\n    }\n  })\n</script>",
+        "readMore": {
+          "label": "MDN: The submit event",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit_event",
+          "source": "developer.mozilla.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "check_form-stay-here",
+          "title": "Easy: Stay here",
+          "promptMarkdown": "Run this page, and send the form. It would leave the page before anybody can read the message. Stop that.",
+          "starterCode": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    message.textContent = \"Thank you!\"\n  })\n</script>",
+          "hint": "The function gets the `event`. Its first line is `event.preventDefault()`.",
+          "solution": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    message.textContent = \"Thank you!\"\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Nothing is said at first",
+                "assertion": "{\"text\":[\"#message\",\"\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The form stays, and says thank you",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Thank you!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-say-my-name",
+          "title": "Easy: Say my name",
+          "promptMarkdown": "Greet the visitor by name. If somebody types `Ada`, the message is `Hello, Ada!`",
+          "starterCode": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    message.textContent = \"Hello, you!\"\n  })\n</script>",
+          "hint": "What was typed is in `field.value`. A template string puts it into the text: `` `Hello, ${…}!` ``",
+          "solution": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    message.textContent = `Hello, ${field.value}!`\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It greets Ada",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hello, Ada!\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "And everybody else",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Grandpa Joe\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hello, Grandpa Joe!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-nobody",
+          "title": "Easy: Nobody?",
+          "promptMarkdown": "If the field is empty, the message is `Please type your name.` Otherwise it stays as it is.",
+          "starterCode": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    message.textContent = `Hello, ${field.value}!`\n  })\n</script>",
+          "hint": "Ask `if (field.value === \"\")`, and put the greeting into the `else`.",
+          "solution": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    if (field.value === \"\") {\n      message.textContent = \"Please type your name.\"\n    } else {\n      message.textContent = `Hello, ${field.value}!`\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It asks for a name",
+                "assertion": "{\"do\":[{\"click\":\"form button\"}],\"text\":[\"#message\",\"Please type your name.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "With a name, it says hello",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hello, Ada!\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "It works again after a mistake",
+                "assertion": "{\"do\":[{\"click\":\"form button\"},{\"type\":[\"#name\",\"Bo\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hello, Bo!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-only-spaces",
+          "title": "Medium: Only spaces",
+          "promptMarkdown": "Somebody has typed three spaces, and is now called \"   \". Take the spaces away from both ends of the name before you check it, and before you greet anybody.",
+          "starterCode": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    const name = field.value\n    if (name === \"\") {\n      message.textContent = \"Please type your name.\"\n    } else {\n      message.textContent = `Hello, ${name}!`\n    }\n  })\n</script>",
+          "hint": "`trim()` belongs at the end of the line with `const name`.",
+          "solution": "<form>\n  <label for=\"name\">Your name</label>\n  <input id=\"name\">\n  <button>Send</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#name\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    const name = field.value.trim()\n    if (name === \"\") {\n      message.textContent = \"Please type your name.\"\n    } else {\n      message.textContent = `Hello, ${name}!`\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Spaces aren't a name",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"   \"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Please type your name.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Spaces around a name are gone",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"  Ada  \"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hello, Ada!\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Spaces inside a name stay",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Mary Lou\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hello, Mary Lou!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-the-roller-coaster",
+          "title": "Medium: The roller coaster",
+          "promptMarkdown": "Who may ride? The message is\n\n- `Please type your age.` if the field is empty\n- `Come back when you are 10.` below the age of 10\n- `Hold on tight!` for everybody else",
+          "starterCode": "<form>\n  <label for=\"age\">Your age</label>\n  <input id=\"age\" type=\"number\">\n  <button>Ride</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#age\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n\n  })\n</script>",
+          "hint": "First ask whether `field.value` is `\"\"`. Then `else if (Number(field.value) < 10)`, and at last `else`.",
+          "solution": "<form>\n  <label for=\"age\">Your age</label>\n  <input id=\"age\" type=\"number\">\n  <button>Ride</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#age\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    if (field.value === \"\") {\n      message.textContent = \"Please type your age.\"\n    } else if (Number(field.value) < 10) {\n      message.textContent = \"Come back when you are 10.\"\n    } else {\n      message.textContent = \"Hold on tight!\"\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It asks for the age",
+                "assertion": "{\"do\":[{\"click\":\"form button\"}],\"text\":[\"#message\",\"Please type your age.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Nine is too young",
+                "assertion": "{\"do\":[{\"type\":[\"#age\",\"9\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Come back when you are 10.\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "So is zero",
+                "assertion": "{\"do\":[{\"type\":[\"#age\",\"0\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Come back when you are 10.\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "Ten is old enough",
+                "assertion": "{\"do\":[{\"type\":[\"#age\",\"10\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hold on tight!\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "And so is a hundred",
+                "assertion": "{\"do\":[{\"type\":[\"#age\",\"100\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Hold on tight!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-show-me-where",
+          "title": "Medium: Show me where",
+          "promptMarkdown": "An email address needs an `@`. If there is none,\n\n- the message is `An email address has an @.`\n- the field gets the class `wrong`\n- and the cursor goes back into the field\n\nIf there is one, the class goes away, and the message is `You are in!`",
+          "starterCode": "<style>\n  .wrong {\n    border: 2px solid crimson;\n  }\n</style>\n\n<form>\n  <label for=\"email\">Your email</label>\n  <input id=\"email\">\n  <button>Join</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#email\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n\n  })\n</script>",
+          "hint": "`field.value.includes(\"@\")` is `true` or `false`. For the class there are `field.classList.add` and `remove`, and for the cursor `field.focus()`.",
+          "solution": "<style>\n  .wrong {\n    border: 2px solid crimson;\n  }\n</style>\n\n<form>\n  <label for=\"email\">Your email</label>\n  <input id=\"email\">\n  <button>Join</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#email\")\n  const message = document.querySelector(\"#message\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    if (field.value.includes(\"@\")) {\n      field.classList.remove(\"wrong\")\n      message.textContent = \"You are in!\"\n    } else {\n      field.classList.add(\"wrong\")\n      message.textContent = \"An email address has an @.\"\n      field.focus()\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It says what is missing",
+                "assertion": "{\"do\":[{\"type\":[\"#email\",\"ada\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"An email address has an @.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The field is marked",
+                "assertion": "{\"do\":[{\"type\":[\"#email\",\"ada\"]},{\"click\":\"form button\"}],\"exists\":\"#email.wrong\"}"
+              },
+              {
+                "id": "t3",
+                "label": "The cursor is in the field",
+                "assertion": "{\"do\":[{\"type\":[\"#email\",\"ada\"]},{\"click\":\"form button\"}],\"focus\":\"#email\"}"
+              },
+              {
+                "id": "t4",
+                "label": "A good address is welcome",
+                "assertion": "{\"do\":[{\"type\":[\"#email\",\"ada@example.com\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"You are in!\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "The mark goes away",
+                "assertion": "{\"do\":[{\"type\":[\"#email\",\"ada\"]},{\"click\":\"form button\"},{\"type\":[\"#email\",\"ada@example.com\"]},{\"click\":\"form button\"}],\"count\":[\".wrong\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-the-postcard",
+          "title": "Hard: The postcard",
+          "promptMarkdown": "A postcard has room for 20 letters. While somebody types, `#left` says how many are left, such as `15 letters left`.\n\nWhen there are more than 20, it says for example `3 letters too many`, and the button is `disabled`. When it fits again, the button works again.",
+          "starterCode": "<label for=\"note\">Your postcard</label>\n<textarea id=\"note\"></textarea>\n<p id=\"left\">20 letters left</p>\n<button id=\"post\">Post it</button>\n\n<script>\n  const note = document.querySelector(\"#note\")\n  const info = document.querySelector(\"#left\")\n  const button = document.querySelector(\"#post\")\n\n</script>",
+          "hint": "Listen to `input`. `const left = 20 - note.value.length` is negative when there are too many, and `-left` makes it positive.",
+          "solution": "<label for=\"note\">Your postcard</label>\n<textarea id=\"note\"></textarea>\n<p id=\"left\">20 letters left</p>\n<button id=\"post\">Post it</button>\n\n<script>\n  const note = document.querySelector(\"#note\")\n  const info = document.querySelector(\"#left\")\n  const button = document.querySelector(\"#post\")\n\n  note.addEventListener(\"input\", () => {\n    const left = 20 - note.value.length\n    if (left >= 0) {\n      info.textContent = `${left} letters left`\n    } else {\n      info.textContent = `${-left} letters too many`\n    }\n    button.disabled = left < 0\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It counts while you type",
+                "assertion": "{\"do\":[{\"type\":[\"#note\",\"Hello\"]}],\"text\":[\"#left\",\"15 letters left\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "A full postcard is fine",
+                "assertion": "{\"do\":[{\"type\":[\"#note\",\"xxxxxxxxxxxxxxxxxxxx\"]}],\"text\":[\"#left\",\"0 letters left\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "A full one can be sent",
+                "assertion": "{\"do\":[{\"type\":[\"#note\",\"xxxxxxxxxxxxxxxxxxxx\"]}],\"count\":[\"#post:disabled\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "It says how many are too many",
+                "assertion": "{\"do\":[{\"type\":[\"#note\",\"xxxxxxxxxxxxxxxxxxxxxxx\"]}],\"text\":[\"#left\",\"3 letters too many\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "Then it can't be sent",
+                "assertion": "{\"do\":[{\"type\":[\"#note\",\"xxxxxxxxxxxxxxxxxxxxxxx\"]}],\"exists\":\"#post:disabled\"}"
+              },
+              {
+                "id": "t6",
+                "label": "Shorter again, it can",
+                "assertion": "{\"do\":[{\"type\":[\"#note\",\"xxxxxxxxxxxxxxxxxxxxxxx\"]},{\"type\":[\"#note\",\"Hi\"]}],\"count\":[\"#post:disabled\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-the-tree-house",
+          "title": "Hard: The tree house",
+          "promptMarkdown": "Choose a password for the tree house, and type it twice. The message is\n\n- `Use at least 6 letters.` if the first one is too short\n- `The two are different.` if they aren't the same\n- `Saved. Tell nobody!` if all is well. Then both fields are empty again",
+          "starterCode": "<form>\n  <label for=\"word\">Choose a password for the tree house</label>\n  <input id=\"word\">\n  <label for=\"again\">Type it again</label>\n  <input id=\"again\">\n  <button>Save</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const message = document.querySelector(\"#message\")\n\n</script>",
+          "hint": "Check the length first, then compare the two values with `!==`. `form.reset()` empties all the fields of a form.",
+          "solution": "<form>\n  <label for=\"word\">Choose a password for the tree house</label>\n  <input id=\"word\">\n  <label for=\"again\">Type it again</label>\n  <input id=\"again\">\n  <button>Save</button>\n</form>\n<p id=\"message\"></p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const message = document.querySelector(\"#message\")\n  const word = document.querySelector(\"#word\")\n  const again = document.querySelector(\"#again\")\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    if (word.value.length < 6) {\n      message.textContent = \"Use at least 6 letters.\"\n    } else if (word.value !== again.value) {\n      message.textContent = \"The two are different.\"\n    } else {\n      message.textContent = \"Saved. Tell nobody!\"\n      form.reset()\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "A short one isn't enough",
+                "assertion": "{\"do\":[{\"type\":[\"#word\",\"owl\"]},{\"type\":[\"#again\",\"owl\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Use at least 6 letters.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Five letters aren't either",
+                "assertion": "{\"do\":[{\"type\":[\"#word\",\"tiger\"]},{\"type\":[\"#again\",\"tiger\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Use at least 6 letters.\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "It notices a difference",
+                "assertion": "{\"do\":[{\"type\":[\"#word\",\"squirrel\"]},{\"type\":[\"#again\",\"squirel\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"The two are different.\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "It saves when they are the same",
+                "assertion": "{\"do\":[{\"type\":[\"#word\",\"badger\"]},{\"type\":[\"#again\",\"badger\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Saved. Tell nobody!\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "Then the fields are empty",
+                "assertion": "{\"do\":[{\"type\":[\"#word\",\"badger\"]},{\"type\":[\"#again\",\"badger\"]},{\"click\":\"form button\"}],\"count\":[\"input[value=\\\"\\\"]\",2]}"
+              },
+              {
+                "id": "t6",
+                "label": "After a mistake, they keep what was typed",
+                "assertion": "{\"do\":[{\"type\":[\"#word\",\"squirrel\"]},{\"type\":[\"#again\",\"squirel\"]},{\"click\":\"form button\"}],\"exists\":\"#word[value=\\\"squirrel\\\"]\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-summer-camp",
+          "title": "Expert: Summer camp",
+          "promptMarkdown": "Each field has a place for its own message:\n\n- `#name-help`: `Please type your name.` if the name is empty, or only spaces\n- `#email-help`: `An email address has an @.` if there is none\n- `#rules-help`: `No marshmallows, no camp.` if the box isn't ticked\n\nAll the messages that are needed show at once. What is right has none. When everything is right, hide the form and show `#thanks`.",
+          "starterCode": "<form>\n  <label for=\"name\">Name</label>\n  <input id=\"name\">\n  <p id=\"name-help\"></p>\n\n  <label for=\"email\">Email</label>\n  <input id=\"email\">\n  <p id=\"email-help\"></p>\n\n  <label><input id=\"rules\" type=\"checkbox\"> I will share my marshmallows</label>\n  <p id=\"rules-help\"></p>\n\n  <button>Sign up</button>\n</form>\n<p id=\"thanks\" hidden>See you at the campfire!</p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const find = (selector) => document.querySelector(selector)\n\n</script>",
+          "hint": "Whether a box is ticked is in its `checked`. Keep a variable `fine`, which is `true` at first. Whatever is wrong makes it `false`.",
+          "solution": "<form>\n  <label for=\"name\">Name</label>\n  <input id=\"name\">\n  <p id=\"name-help\"></p>\n\n  <label for=\"email\">Email</label>\n  <input id=\"email\">\n  <p id=\"email-help\"></p>\n\n  <label><input id=\"rules\" type=\"checkbox\"> I will share my marshmallows</label>\n  <p id=\"rules-help\"></p>\n\n  <button>Sign up</button>\n</form>\n<p id=\"thanks\" hidden>See you at the campfire!</p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const find = (selector) => document.querySelector(selector)\n\n  function check(right, place, message) {\n    find(place).textContent = right ? \"\" : message\n    return right\n  }\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    const name = check(find(\"#name\").value.trim() !== \"\", \"#name-help\", \"Please type your name.\")\n    const email = check(find(\"#email\").value.includes(\"@\"), \"#email-help\", \"An email address has an @.\")\n    const rules = check(find(\"#rules\").checked, \"#rules-help\", \"No marshmallows, no camp.\")\n    if (name && email && rules) {\n      form.hidden = true\n      find(\"#thanks\").hidden = false\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "A missing name is noticed",
+                "assertion": "{\"do\":[{\"click\":\"form button\"}],\"text\":[\"#name-help\",\"Please type your name.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "So is an address without an @",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"type\":[\"#email\",\"ada\"]},{\"click\":\"form button\"}],\"text\":[\"#email-help\",\"An email address has an @.\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "And a box that isn't ticked",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"type\":[\"#email\",\"a@b.org\"]},{\"click\":\"form button\"}],\"text\":[\"#rules-help\",\"No marshmallows, no camp.\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "All messages show at once",
+                "assertion": "{\"do\":[{\"click\":\"form button\"}],\"count\":[\"p:empty\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "What is right has no message",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"click\":\"#rules\"},{\"click\":\"form button\"}],\"count\":[\"#name-help:empty, #rules-help:empty\",2]}"
+              },
+              {
+                "id": "t6",
+                "label": "A message goes away when it is repaired",
+                "assertion": "{\"do\":[{\"click\":\"form button\"},{\"type\":[\"#name\",\"Ada\"]},{\"click\":\"form button\"}],\"text\":[\"#name-help\",\"\"]}"
+              },
+              {
+                "id": "t7",
+                "label": "The form stays while something is wrong",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"type\":[\"#email\",\"a@b.org\"]},{\"click\":\"form button\"}],\"shown\":\"form\"}"
+              },
+              {
+                "id": "t8",
+                "label": "When all is right, it says thank you",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"type\":[\"#email\",\"a@b.org\"]},{\"click\":\"#rules\"},{\"click\":\"form button\"}],\"shown\":\"#thanks\"}"
+              },
+              {
+                "id": "t9",
+                "label": "And the form is gone",
+                "assertion": "{\"do\":[{\"type\":[\"#name\",\"Ada\"]},{\"type\":[\"#email\",\"a@b.org\"]},{\"click\":\"#rules\"},{\"click\":\"form button\"}],\"hidden\":\"form\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check_form-the-guest-list",
+          "title": "Expert: The guest list",
+          "promptMarkdown": "Write the whole page: a form with the field `#guest` and a button, an empty `ul`, and two paragraphs, `#count` and `#message`.\n\n- sending the form puts the name into the list as an `li`, without spaces around it. The field is empty again, and the cursor is in it\n- `#count` says `1 guest`, `2 guests` and so on, and `0 guests` at first\n- without a name, nothing is added. The message is `Who is coming?`\n- nobody comes twice: `Ada is already on the list.`\n- after a new guest, the message is empty",
+          "starterCode": "",
+          "hint": "Keep the names in an array: `guests.includes(name)` tells you whether somebody is there already, and `guests.length` how many there are.",
+          "solution": "<form>\n  <label for=\"guest\">Guest</label>\n  <input id=\"guest\">\n  <button>Invite</button>\n</form>\n<p id=\"message\"></p>\n<ul></ul>\n<p id=\"count\">0 guests</p>\n\n<script>\n  const form = document.querySelector(\"form\")\n  const field = document.querySelector(\"#guest\")\n  const message = document.querySelector(\"#message\")\n  const guests = []\n\n  form.addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    const name = field.value.trim()\n    if (name === \"\") {\n      message.textContent = \"Who is coming?\"\n      return\n    }\n    if (guests.includes(name)) {\n      message.textContent = `${name} is already on the list.`\n      return\n    }\n    guests.push(name)\n    const item = document.createElement(\"li\")\n    item.textContent = name\n    document.querySelector(\"ul\").append(item)\n    document.querySelector(\"#count\").textContent = guests.length === 1 ? \"1 guest\" : `${guests.length} guests`\n    message.textContent = \"\"\n    form.reset()\n    field.focus()\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Nobody is invited at first",
+                "assertion": "{\"text\":[\"#count\",\"0 guests\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "A guest gets on the list",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\" Ada \"]},{\"click\":\"form button\"}],\"text\":[\"ul > li\",\"Ada\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "One guest is counted",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"}],\"text\":[\"#count\",\"1 guest\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "And two guests",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"},{\"type\":[\"#guest\",\"Bo\"]},{\"click\":\"form button\"}],\"text\":[\"#count\",\"2 guests\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "The field is empty again",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"}],\"exists\":\"#guest[value=\\\"\\\"]\"}"
+              },
+              {
+                "id": "t6",
+                "label": "The cursor is in it",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"}],\"focus\":\"#guest\"}"
+              },
+              {
+                "id": "t7",
+                "label": "Without a name, it asks",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"  \"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Who is coming?\"]}"
+              },
+              {
+                "id": "t8",
+                "label": "And nothing is added",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"  \"]},{\"click\":\"form button\"}],\"count\":[\"li\",0]}"
+              },
+              {
+                "id": "t9",
+                "label": "Nobody comes twice",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"},{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"}],\"count\":[\"li\",1]}"
+              },
+              {
+                "id": "t10",
+                "label": "It says so",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"},{\"type\":[\"#guest\",\"Ada\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"Ada is already on the list.\"]}"
+              },
+              {
+                "id": "t11",
+                "label": "After a new guest, the message is gone",
+                "assertion": "{\"do\":[{\"type\":[\"#guest\",\"  \"]},{\"click\":\"form button\"},{\"type\":[\"#guest\",\"Bo\"]},{\"click\":\"form button\"}],\"text\":[\"#message\",\"\"]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "check_form-q-1cfqkg0",
+            "type": "mcq",
+            "prompt": "Why do you listen to `submit` on the form, and not to `click` on its button?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Because `click` is slower"
+              },
+              {
+                "id": "b",
+                "label": "Because `submit` checks the fields by itself"
+              },
+              {
+                "id": "c",
+                "label": "Because a button in a form can't be clicked"
+              },
+              {
+                "id": "d",
+                "label": "Because pressing Enter in a field sends the form, too"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "`submit` comes both ways: with a click on the button, and with Enter."
+          },
+          {
+            "id": "check_form-q-10au0gp",
+            "type": "mcq",
+            "prompt": "What does `event.preventDefault()` do for `submit`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It stops the browser from sending the form and loading a new page"
+              },
+              {
+                "id": "b",
+                "label": "It hides the form"
+              },
+              {
+                "id": "c",
+                "label": "It empties the form"
+              },
+              {
+                "id": "d",
+                "label": "It stops your own function"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Your function still runs to its end. Only what the browser would do afterwards doesn't happen."
+          },
+          {
+            "id": "check_form-q-1rltu76",
+            "type": "mcq",
+            "prompt": "Where is what somebody has typed into an `<input>`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "In its `label`"
+              },
+              {
+                "id": "b",
+                "label": "In its `textContent`"
+              },
+              {
+                "id": "c",
+                "label": "In its `value`"
+              },
+              {
+                "id": "d",
+                "label": "In its `id`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "An input has no text between two tags, so its `textContent` is always empty."
+          },
+          {
+            "id": "check_form-q-17uphsl",
+            "type": "mcq",
+            "prompt": "What does `\"  Ada  \".trim()` give?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`\"  Ada\"`"
+              },
+              {
+                "id": "b",
+                "label": "`\"A d a\"`"
+              },
+              {
+                "id": "c",
+                "label": "`\"Ada\"`"
+              },
+              {
+                "id": "d",
+                "label": "`\"ada\"`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The spaces at both ends are gone. Everything else stays."
+          },
+          {
+            "id": "check_form-q-225867",
+            "type": "mcq",
+            "prompt": "Somebody types `7` into `<input type=\"number\">`. What is `field.value`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`null`"
+              },
+              {
+                "id": "b",
+                "label": "`true`"
+              },
+              {
+                "id": "c",
+                "label": "The number `7`"
+              },
+              {
+                "id": "d",
+                "label": "The text `\"7\"`"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "A value is always text. `Number(field.value)` makes a number of it."
+          },
+          {
+            "id": "check_form-q-y79q49",
+            "type": "mcq",
+            "prompt": "Which message helps most?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Invalid input!!!"
+              },
+              {
+                "id": "b",
+                "label": "You did it wrong. Again."
+              },
+              {
+                "id": "c",
+                "label": "Error 17"
+              },
+              {
+                "id": "d",
+                "label": "Please type your phone number, such as 555-0123."
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "It says what to do, and shows how it should look."
+          },
+          {
+            "id": "check_form-q-17cirl",
+            "type": "mcq",
+            "prompt": "Which event comes with every letter that somebody types?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`input`"
+              },
+              {
+                "id": "b",
+                "label": "`letter`"
+              },
+              {
+                "id": "c",
+                "label": "`click`"
+              },
+              {
+                "id": "d",
+                "label": "`submit`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "It's useful for counting letters, or for searching while somebody types."
+          },
+          {
+            "id": "check_form-q-1x02rho",
+            "type": "mcq",
+            "prompt": "Your page checks every field. Does a server have to check them again?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Yes, because everybody can change a page in their own browser"
+              },
+              {
+                "id": "b",
+                "label": "No, checking twice is a waste of time"
+              },
+              {
+                "id": "c",
+                "label": "Only if the form is long"
+              },
+              {
+                "id": "d",
+                "label": "No, `preventDefault()` keeps bad data out"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The checks on the page are there to help people. The ones on the server keep the data safe."
+          },
+          {
+            "id": "check_form-q-1rb1gq6",
+            "type": "shortText",
+            "prompt": "A checkbox is stored in `box`. Which property is `true` when it is ticked? Write only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "checked"
+            },
+            "explanation": "`box.checked` is `true` or `false`. You can also set it."
+          }
+        ]
+      }
+    },
+    {
+      "id": "small_game",
+      "title": "Build a small game",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "a_clock",
+          "label": "A clock",
+          "code": "<p id=\"time\"></p>\n<button id=\"start\">Start</button>\n\n<script>\n  const timeText = document.querySelector(\"#time\")\n  const startButton = document.querySelector(\"#start\")\n  let time = 5\n\n  function draw() {\n    timeText.textContent = time === 0 ? \"Liftoff!\" : time\n  }\n\n  startButton.addEventListener(\"click\", () => {\n    startButton.disabled = true\n    const clock = setInterval(() => {\n      time = time - 1\n      draw()\n      if (time === 0) {\n        clearInterval(clock)\n      }\n    }, 1000)\n  })\n\n  draw()\n</script>"
+        },
+        {
+          "id": "roll_a_die",
+          "label": "Roll a die",
+          "code": "<button id=\"roll\">Roll</button>\n<p id=\"die\"></p>\n\n<script>\n  document.querySelector(\"#roll\").addEventListener(\"click\", () => {\n    const number = Math.floor(Math.random() * 6) + 1\n    document.querySelector(\"#die\").textContent = `You rolled a ${number}.`\n  })\n</script>"
+        }
+      ],
+      "intro": {
+        "title": "Build a small game",
+        "bodyMarkdown": "You can find elements, wait for clicks and change the page. That's all a small game needs. In this one you catch a frog five times. Try it:\n\n```\n<p id=\"points\"></p>\n<p id=\"status\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const statusText = document.querySelector(\"#status\")\n  const catchButton = document.querySelector(\"#catch\")\n  let points = 0\n\n  function draw() {\n    pointsText.textContent = `Points: ${points}`\n    statusText.textContent = points === 5 ? \"You win!\" : \"\"\n    catchButton.disabled = points === 5\n  }\n\n  catchButton.addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n\n  draw()\n</script>\n```\n\n**What is going on?** Before you write a game, ask what it has to remember. Here it is only one thing, the points. Each gets a variable at the top. A game with lives and a clock has three.\n\n**One function draws everything.** `draw()` looks at the variables, and makes the page fit them. It doesn't matter how they got that way. Whoever changes a variable calls `draw()` afterwards:\n\n```text\na click  →  change the variables  →  draw()\n```\n\nCall `draw()` once at the very end of the script, too. Otherwise the page is empty until the first click.\n\n**Winning and losing.** Both are only an `if` in `draw()`. With `button.disabled = true`, nobody can go on after the end.\n\n**Starting again** is easy now: set the variables back, and draw. If something from the last game is still there, `draw()` has forgotten to clean it up. So let it also say what happens when nobody has won.\n\n**A clock.** `setInterval` calls a function again and again, here every second (1,000 milliseconds). Keep what it gives you: `clearInterval` needs it to stop the clock.\n\n```\nconst clock = setInterval(() => {\n  time = time - 1\n  draw()\n  if (time === 0) {\n    clearInterval(clock)\n  }\n}, 1000)\n```\n\n**Luck.** `Math.floor(Math.random() * 3)` is 0, 1 or 2, and you never know which.",
+        "sandboxCode": "<p id=\"points\"></p>\n<p id=\"status\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const statusText = document.querySelector(\"#status\")\n  const catchButton = document.querySelector(\"#catch\")\n  let points = 0\n\n  function draw() {\n    pointsText.textContent = `Points: ${points}`\n    statusText.textContent = points === 5 ? \"You win!\" : \"\"\n    catchButton.disabled = points === 5\n  }\n\n  catchButton.addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n\n  draw()\n</script>",
+        "readMore": {
+          "label": "MDN: setInterval",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval",
+          "source": "developer.mozilla.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "small_game-one-frog-one-point",
+          "title": "Easy: One frog, one point",
+          "promptMarkdown": "The button does nothing yet. With each click, there is one more point, and the page shows it.",
+          "starterCode": "<p id=\"points\"></p>\n<button id=\"catch\">Catch the frog</button>\n\n<script>\n  let points = 0\n\n  function draw() {\n    document.querySelector(\"#points\").textContent = `Points: ${points}`\n  }\n\n  document.querySelector(\"#catch\").addEventListener(\"click\", () => {\n    \n  })\n\n  draw()\n</script>",
+          "hint": "Two lines: first change `points`, then call `draw()`.",
+          "solution": "<p id=\"points\"></p>\n<button id=\"catch\">Catch the frog</button>\n\n<script>\n  let points = 0\n\n  function draw() {\n    document.querySelector(\"#points\").textContent = `Points: ${points}`\n  }\n\n  document.querySelector(\"#catch\").addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  draw()\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It starts with 0 points",
+                "assertion": "{\"text\":[\"#points\",\"Points: 0\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "One frog, one point",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 1\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Three frogs, three points",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 3\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-start-again",
+          "title": "Easy: Start again",
+          "promptMarkdown": "Make the second button work: the game starts again with `Points: 0`.",
+          "starterCode": "<p id=\"points\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  let points = 0\n\n  function draw() {\n    document.querySelector(\"#points\").textContent = `Points: ${points}`\n  }\n\n  document.querySelector(\"#catch\").addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  draw()\n</script>",
+          "hint": "A second listener, for `#again`. It sets `points` back to `0`, and draws.",
+          "solution": "<p id=\"points\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  let points = 0\n\n  function draw() {\n    document.querySelector(\"#points\").textContent = `Points: ${points}`\n  }\n\n  document.querySelector(\"#catch\").addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n\n  draw()\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Frogs still count",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 2\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Start again goes back to 0",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"}],\"text\":[\"#points\",\"Points: 0\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The next frog is the first one",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"},{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 1\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-nothing-to-see",
+          "title": "Easy: Nothing to see",
+          "promptMarkdown": "The points only show after the first click. They should be there from the start.",
+          "starterCode": "<p id=\"points\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  let points = 0\n\n  function draw() {\n    document.querySelector(\"#points\").textContent = `Points: ${points}`\n  }\n\n  document.querySelector(\"#catch\").addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n</script>",
+          "hint": "Somebody has to call `draw()` once when the page opens.",
+          "solution": "<p id=\"points\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  let points = 0\n\n  function draw() {\n    document.querySelector(\"#points\").textContent = `Points: ${points}`\n  }\n\n  document.querySelector(\"#catch\").addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n\n  draw()\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The points are there from the start",
+                "assertion": "{\"text\":[\"#points\",\"Points: 0\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "And they still count",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 1\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-you-win",
+          "title": "Medium: You win!",
+          "promptMarkdown": "Whoever has caught 5 frogs wins: `#status` says `You win!`, and the button is `disabled`.",
+          "starterCode": "<p id=\"points\">Points: 0</p>\n<p id=\"status\"></p>\n<button id=\"catch\">Catch the frog</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const statusText = document.querySelector(\"#status\")\n  const catchButton = document.querySelector(\"#catch\")\n  let points = 0\n\n  function draw() {\n    pointsText.textContent = `Points: ${points}`\n  }\n\n  catchButton.addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n</script>",
+          "hint": "In `draw()`, ask `if (points === 5)`. Then set the text, and `catchButton.disabled = true`.",
+          "solution": "<p id=\"points\">Points: 0</p>\n<p id=\"status\"></p>\n<button id=\"catch\">Catch the frog</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const statusText = document.querySelector(\"#status\")\n  const catchButton = document.querySelector(\"#catch\")\n  let points = 0\n\n  function draw() {\n    pointsText.textContent = `Points: ${points}`\n    if (points === 5) {\n      statusText.textContent = \"You win!\"\n      catchButton.disabled = true\n    }\n  }\n\n  catchButton.addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Four frogs aren't enough",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#status\",\"\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The button still works then",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"count\":[\"#catch:disabled\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Five frogs win",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#status\",\"You win!\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "Then the button is off",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"exists\":\"#catch:disabled\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-after-the-win",
+          "title": "Medium: After the win",
+          "promptMarkdown": "Win this game, and start again: the points go back, but `You win!` stays, and the button is still off. Repair it.",
+          "starterCode": "<p id=\"points\">Points: 0</p>\n<p id=\"status\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const statusText = document.querySelector(\"#status\")\n  const catchButton = document.querySelector(\"#catch\")\n  let points = 0\n\n  function draw() {\n    pointsText.textContent = `Points: ${points}`\n    if (points === 5) {\n      statusText.textContent = \"You win!\"\n      catchButton.disabled = true\n    }\n  }\n\n  catchButton.addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n</script>",
+          "hint": "`draw()` only knows what to do after a win. Add an `else` that empties the text, and sets `disabled` to `false`.",
+          "solution": "<p id=\"points\">Points: 0</p>\n<p id=\"status\"></p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const statusText = document.querySelector(\"#status\")\n  const catchButton = document.querySelector(\"#catch\")\n  let points = 0\n\n  function draw() {\n    pointsText.textContent = `Points: ${points}`\n    if (points === 5) {\n      statusText.textContent = \"You win!\"\n      catchButton.disabled = true\n    } else {\n      statusText.textContent = \"\"\n      catchButton.disabled = false\n    }\n  }\n\n  catchButton.addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Five frogs still win",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#status\",\"You win!\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "After that the points go back",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"}],\"text\":[\"#points\",\"Points: 0\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The old message is gone",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"}],\"text\":[\"#status\",\"\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "And the button works",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"},{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 1\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-three-lives",
+          "title": "Medium: Three lives",
+          "promptMarkdown": "A tomato is a fruit, so `#yes` brings a point. `#no` costs one of the three lives.\n\nWhen there are no lives left, `#status` says `Game over`, and both buttons are `disabled`.",
+          "starterCode": "<h2>Is a tomato a fruit?</h2>\n<button id=\"yes\">Yes</button>\n<button id=\"no\">No</button>\n<p id=\"points\">Points: 0</p>\n<p id=\"lives\">Lives: 3</p>\n<p id=\"status\"></p>\n\n<script>\n  const find = (selector) => document.querySelector(selector)\n  let points = 0\n  let lives = 3\n\n  function draw() {\n    \n  }\n\n</script>",
+          "hint": "`draw()` writes both lines, `Points: …` and `Lives: …`, and asks whether `lives === 0`. The two listeners only change a number, and draw.",
+          "solution": "<h2>Is a tomato a fruit?</h2>\n<button id=\"yes\">Yes</button>\n<button id=\"no\">No</button>\n<p id=\"points\">Points: 0</p>\n<p id=\"lives\">Lives: 3</p>\n<p id=\"status\"></p>\n\n<script>\n  const find = (selector) => document.querySelector(selector)\n  let points = 0\n  let lives = 3\n\n  function draw() {\n    find(\"#points\").textContent = `Points: ${points}`\n    find(\"#lives\").textContent = `Lives: ${lives}`\n    if (lives === 0) {\n      find(\"#status\").textContent = \"Game over\"\n      find(\"#yes\").disabled = true\n      find(\"#no\").disabled = true\n    }\n  }\n\n  find(\"#yes\").addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n\n  find(\"#no\").addEventListener(\"click\", () => {\n    lives = lives - 1\n    draw()\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Yes brings points",
+                "assertion": "{\"do\":[{\"click\":\"#yes\"},{\"click\":\"#yes\"}],\"text\":[\"#points\",\"Points: 2\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Yes costs no life",
+                "assertion": "{\"do\":[{\"click\":\"#yes\"},{\"click\":\"#yes\"}],\"text\":[\"#lives\",\"Lives: 3\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "No costs a life",
+                "assertion": "{\"do\":[{\"click\":\"#no\"}],\"text\":[\"#lives\",\"Lives: 2\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "With one life left, the game goes on",
+                "assertion": "{\"do\":[{\"click\":\"#no\"},{\"click\":\"#no\"}],\"count\":[\"button:disabled\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "Without lives, it is over",
+                "assertion": "{\"do\":[{\"click\":\"#no\"},{\"click\":\"#no\"},{\"click\":\"#no\"}],\"text\":[\"#status\",\"Game over\"]}"
+              },
+              {
+                "id": "t6",
+                "label": "Then both buttons are off",
+                "assertion": "{\"do\":[{\"click\":\"#no\"},{\"click\":\"#no\"},{\"click\":\"#no\"}],\"count\":[\"button:disabled\",2]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-guess-the-number",
+          "title": "Hard: Guess the number",
+          "promptMarkdown": "The secret number is 7. After each guess, `#status` says\n\n- `Too low.` or `Too high.`\n- `Right! That took 3 guesses.` with the right count. If it was the very first, `Right! That took 1 guess.`",
+          "starterCode": "<form>\n  <label for=\"guess\">A number from 1 to 10</label>\n  <input id=\"guess\" type=\"number\">\n  <button>Guess</button>\n</form>\n<p id=\"status\"></p>\n\n<script>\n  const secret = 7\n  let guesses = 0\n\n</script>",
+          "hint": "Listen to `submit`, and don't forget `event.preventDefault()`. Count first, then compare `Number(field.value)` with `secret`.",
+          "solution": "<form>\n  <label for=\"guess\">A number from 1 to 10</label>\n  <input id=\"guess\" type=\"number\">\n  <button>Guess</button>\n</form>\n<p id=\"status\"></p>\n\n<script>\n  const secret = 7\n  let guesses = 0\n  const field = document.querySelector(\"#guess\")\n  const statusText = document.querySelector(\"#status\")\n\n  document.querySelector(\"form\").addEventListener(\"submit\", (event) => {\n    event.preventDefault()\n    guesses = guesses + 1\n    const number = Number(field.value)\n    if (number < secret) {\n      statusText.textContent = \"Too low.\"\n    } else if (number > secret) {\n      statusText.textContent = \"Too high.\"\n    } else {\n      statusText.textContent = `Right! That took ${guesses} ${guesses === 1 ? \"guess\" : \"guesses\"}.`\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Three is too low",
+                "assertion": "{\"do\":[{\"type\":[\"#guess\",\"3\"]},{\"click\":\"form button\"}],\"text\":[\"#status\",\"Too low.\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Ten is too high",
+                "assertion": "{\"do\":[{\"type\":[\"#guess\",\"10\"]},{\"click\":\"form button\"}],\"text\":[\"#status\",\"Too high.\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "It counts the guesses",
+                "assertion": "{\"do\":[{\"type\":[\"#guess\",\"3\"]},{\"click\":\"form button\"},{\"type\":[\"#guess\",\"10\"]},{\"click\":\"form button\"},{\"type\":[\"#guess\",\"7\"]},{\"click\":\"form button\"}],\"text\":[\"#status\",\"Right! That took 3 guesses.\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "One guess is only one",
+                "assertion": "{\"do\":[{\"type\":[\"#guess\",\"7\"]},{\"click\":\"form button\"}],\"text\":[\"#status\",\"Right! That took 1 guess.\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-your-best-game",
+          "title": "Hard: Your best game",
+          "promptMarkdown": "Show the best game so far in `#best`, such as `Best: 4`. It grows together with the points when they pass it. `Start again` sets the points back, but not the best.",
+          "starterCode": "<p id=\"points\">Points: 0</p>\n<p id=\"best\">Best: 0</p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const bestText = document.querySelector(\"#best\")\n  let points = 0\n  let best = 0\n\n</script>",
+          "hint": "After each frog: `if (points > best)`, then `best = points`.",
+          "solution": "<p id=\"points\">Points: 0</p>\n<p id=\"best\">Best: 0</p>\n<button id=\"catch\">Catch the frog</button>\n<button id=\"again\">Start again</button>\n\n<script>\n  const pointsText = document.querySelector(\"#points\")\n  const bestText = document.querySelector(\"#best\")\n  let points = 0\n  let best = 0\n\n  function draw() {\n    pointsText.textContent = `Points: ${points}`\n    bestText.textContent = `Best: ${best}`\n  }\n\n  document.querySelector(\"#catch\").addEventListener(\"click\", () => {\n    points = points + 1\n    if (points > best) {\n      best = points\n    }\n    draw()\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    points = 0\n    draw()\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The first game is the best so far",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#best\",\"Best: 3\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The points go back",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"}],\"text\":[\"#points\",\"Points: 0\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "The best stays",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"}],\"text\":[\"#best\",\"Best: 3\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "A worse game doesn't change it",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#best\",\"Best: 3\"]}"
+              },
+              {
+                "id": "t5",
+                "label": "A better one does",
+                "assertion": "{\"do\":[{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#again\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#best\",\"Best: 4\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-ten-seconds",
+          "title": "Expert: Ten seconds",
+          "promptMarkdown": "How many frogs can you catch in ten seconds?\n\n- `#start` begins a game: the time goes from `Time: 10` down to `Time: 0`, one each second\n- while the clock runs, `#catch` works and `#start` is `disabled`\n- at 0, the clock stops, `#status` says `Time is up!`, `#catch` is off, and `#start` works again\n- a new game begins with 10 seconds, 0 points and an empty `#status`",
+          "starterCode": "<p id=\"time\">Time: 10</p>\n<p id=\"points\">Points: 0</p>\n<p id=\"status\"></p>\n<button id=\"start\">Start</button>\n<button id=\"catch\" disabled>Catch the frog</button>\n\n<script>\n  const find = (selector) => document.querySelector(selector)\n  let time = 10\n  let points = 0\n  let running = false\n\n</script>",
+          "hint": "Let `draw()` set everything from the three variables: `find(\"#catch\").disabled = !running`, for example. In the interval, count down. At 0, call `clearInterval`, and set `running` to `false`.",
+          "solution": "<p id=\"time\">Time: 10</p>\n<p id=\"points\">Points: 0</p>\n<p id=\"status\"></p>\n<button id=\"start\">Start</button>\n<button id=\"catch\" disabled>Catch the frog</button>\n\n<script>\n  const find = (selector) => document.querySelector(selector)\n  let time = 10\n  let points = 0\n  let running = false\n\n  function draw() {\n    find(\"#time\").textContent = `Time: ${time}`\n    find(\"#points\").textContent = `Points: ${points}`\n    find(\"#status\").textContent = time === 0 ? \"Time is up!\" : \"\"\n    find(\"#start\").disabled = running\n    find(\"#catch\").disabled = !running\n  }\n\n  find(\"#start\").addEventListener(\"click\", () => {\n    time = 10\n    points = 0\n    running = true\n    draw()\n    const clock = setInterval(() => {\n      time = time - 1\n      if (time === 0) {\n        clearInterval(clock)\n        running = false\n      }\n      draw()\n    }, 1000)\n  })\n\n  find(\"#catch\").addEventListener(\"click\", () => {\n    points = points + 1\n    draw()\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Nothing runs before the start",
+                "assertion": "{\"do\":[{\"wait\":3000}],\"text\":[\"#time\",\"Time: 10\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The clock counts down",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"wait\":3000}],\"text\":[\"#time\",\"Time: 7\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Frogs count while it runs",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"wait\":1000},{\"click\":\"#catch\"},{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 2\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "The start button is off meanwhile",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"wait\":1000}],\"exists\":\"#start:disabled\"}"
+              },
+              {
+                "id": "t5",
+                "label": "The clock stops at 0",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"wait\":15000}],\"text\":[\"#time\",\"Time: 0\"]}"
+              },
+              {
+                "id": "t6",
+                "label": "It says that the time is up",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"wait\":15000}],\"text\":[\"#status\",\"Time is up!\"]}"
+              },
+              {
+                "id": "t7",
+                "label": "Then no frog counts any more",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"click\":\"#catch\"},{\"wait\":15000},{\"click\":\"#catch\"}],\"text\":[\"#points\",\"Points: 1\"]}"
+              },
+              {
+                "id": "t8",
+                "label": "A new game starts from the beginning",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"click\":\"#catch\"},{\"wait\":15000},{\"click\":\"#start\"}],\"text\":[\"#points\",\"Points: 0\"]}"
+              },
+              {
+                "id": "t9",
+                "label": "Its clock isn't too fast",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"wait\":15000},{\"click\":\"#start\"},{\"wait\":2000}],\"text\":[\"#time\",\"Time: 8\"]}"
+              },
+              {
+                "id": "t10",
+                "label": "The old message is gone",
+                "assertion": "{\"do\":[{\"click\":\"#start\"},{\"wait\":15000},{\"click\":\"#start\"}],\"text\":[\"#status\",\"\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "small_game-find-the-star",
+          "title": "Expert: Find the star",
+          "promptMarkdown": "A star hides in one of three boxes, and only luck knows in which.\n\n- a click on the right box brings a point. Its text becomes `★`, it gets the class `star`, and all three boxes are `disabled`\n- a wrong box shows `✗`, and only this one is `disabled`\n- `#again` begins the next round: all boxes show `?`, work again and have no star, and the star hides anew. The points stay",
+          "starterCode": "<style>\n  .star {\n    background-color: gold;\n  }\n</style>\n\n<button class=\"box\">?</button>\n<button class=\"box\">?</button>\n<button class=\"box\">?</button>\n<p id=\"points\">Points: 0</p>\n<button id=\"again\">Next round</button>\n\n<script>\n  const boxes = [...document.querySelectorAll(\".box\")]\n  let points = 0\n  let star = Math.floor(Math.random() * 3)\n\n</script>",
+          "hint": "`boxes.forEach((box, number) => { … })` gives each box its listener, and tells it its number. Compare that with `star`.",
+          "solution": "<style>\n  .star {\n    background-color: gold;\n  }\n</style>\n\n<button class=\"box\">?</button>\n<button class=\"box\">?</button>\n<button class=\"box\">?</button>\n<p id=\"points\">Points: 0</p>\n<button id=\"again\">Next round</button>\n\n<script>\n  const boxes = [...document.querySelectorAll(\".box\")]\n  let points = 0\n  let star = Math.floor(Math.random() * 3)\n\n  boxes.forEach((box, number) => {\n    box.addEventListener(\"click\", () => {\n      if (number !== star) {\n        box.textContent = \"✗\"\n        box.disabled = true\n        return\n      }\n      box.textContent = \"★\"\n      box.classList.add(\"star\")\n      points = points + 1\n      document.querySelector(\"#points\").textContent = `Points: ${points}`\n      for (const other of boxes) {\n        other.disabled = true\n      }\n    })\n  })\n\n  document.querySelector(\"#again\").addEventListener(\"click\", () => {\n    star = Math.floor(Math.random() * 3)\n    for (const box of boxes) {\n      box.textContent = \"?\"\n      box.disabled = false\n      box.classList.remove(\"star\")\n    }\n  })\n</script>",
+          "validation": {
+            "mode": "interactive_tests",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The star is in one of the boxes",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"}],\"count\":[\".box.star\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "It can be seen",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"}],\"text\":[\".box.star\",\"★\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "It is one point",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"}],\"text\":[\"#points\",\"Points: 1\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "Then all boxes are off",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"}],\"count\":[\".box:disabled\",3]}"
+              },
+              {
+                "id": "t5",
+                "label": "One click opens only one box",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(2)\"}],\"text\":[\".box:nth-of-type(1)\",\"?\"]}"
+              },
+              {
+                "id": "t6",
+                "label": "In the next round, no star is left",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"},{\"click\":\"#again\"}],\"count\":[\".star\",0]}"
+              },
+              {
+                "id": "t7",
+                "label": "All boxes work again",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"},{\"click\":\"#again\"}],\"count\":[\".box:disabled\",0]}"
+              },
+              {
+                "id": "t8",
+                "label": "They all show ? again",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"},{\"click\":\"#again\"}],\"text\":[\".box:nth-of-type(3)\",\"?\"]}"
+              },
+              {
+                "id": "t9",
+                "label": "The points go on",
+                "assertion": "{\"do\":[{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"},{\"click\":\"#again\"},{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"},{\"click\":\"#again\"},{\"click\":\".box:nth-of-type(1)\"},{\"click\":\".box:nth-of-type(2)\"},{\"click\":\".box:nth-of-type(3)\"}],\"text\":[\"#points\",\"Points: 3\"]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "small_game-q-1dw3ksl",
+            "type": "mcq",
+            "prompt": "What does a game keep in its variables?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The names of all the elements"
+              },
+              {
+                "id": "b",
+                "label": "The colors of the page"
+              },
+              {
+                "id": "c",
+                "label": "What is going on: the points, the lives, the time"
+              },
+              {
+                "id": "d",
+                "label": "The text of the script"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Everything that the page shows can be worked out from them. That is why `draw()` needs nothing else."
+          },
+          {
+            "id": "small_game-q-127ydh6",
+            "type": "mcq",
+            "prompt": "What is the job of `draw()`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It counts the points"
+              },
+              {
+                "id": "b",
+                "label": "It paints a picture"
+              },
+              {
+                "id": "c",
+                "label": "It waits for clicks"
+              },
+              {
+                "id": "d",
+                "label": "It makes the page fit the variables"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The listeners change the variables, and `draw()` shows them. So each part has only one job."
+          },
+          {
+            "id": "small_game-q-1rg0sje",
+            "type": "mcq",
+            "prompt": "The points go up, but the page still shows the old number. What is probably missing?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A second variable for the points"
+              },
+              {
+                "id": "b",
+                "label": "A larger button"
+              },
+              {
+                "id": "c",
+                "label": "A `<script>` at the top"
+              },
+              {
+                "id": "d",
+                "label": "A call of `draw()` after the change"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Changing a variable doesn't change the page. Something has to write the new number into it."
+          },
+          {
+            "id": "small_game-q-6fphc6",
+            "type": "mcq",
+            "prompt": "How do you make sure that nobody can click a button after the end?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`button.textContent = \"Stop\"`"
+              },
+              {
+                "id": "b",
+                "label": "`button.stop()`"
+              },
+              {
+                "id": "c",
+                "label": "`button.disabled = true`"
+              },
+              {
+                "id": "d",
+                "label": "`button.click = false`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "A button that is disabled looks gray, and sends no clicks."
+          },
+          {
+            "id": "small_game-q-12q0haw",
+            "type": "mcq",
+            "prompt": "After \"Start again\", the old \"You win!\" is still there. Why?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`draw()` only says what to show after a win, not what to show otherwise"
+              },
+              {
+                "id": "b",
+                "label": "The button is disabled"
+              },
+              {
+                "id": "c",
+                "label": "A text can only be set once"
+              },
+              {
+                "id": "d",
+                "label": "The points weren't set back"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "With an `else` that empties the text, `draw()` is right in both cases."
+          },
+          {
+            "id": "small_game-q-mcwhss",
+            "type": "mcq",
+            "prompt": "How often does `setInterval(tick, 1000)` call `tick`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Once, after one second"
+              },
+              {
+                "id": "b",
+                "label": "1,000 times, and then never again"
+              },
+              {
+                "id": "c",
+                "label": "Once each second, until you stop it"
+              },
+              {
+                "id": "d",
+                "label": "1,000 times each second"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The number is in milliseconds. `setTimeout` is the one that calls a function only once."
+          },
+          {
+            "id": "small_game-q-ghvhvs",
+            "type": "mcq",
+            "prompt": "What do you need to stop a clock?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Nothing, it stops when the time is 0"
+              },
+              {
+                "id": "b",
+                "label": "`clearInterval`, and what `setInterval` gave you"
+              },
+              {
+                "id": "c",
+                "label": "`setInterval` with `0`"
+              },
+              {
+                "id": "d",
+                "label": "`stopInterval()`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "`const clock = setInterval(…)` keeps it, and `clearInterval(clock)` stops exactly this clock."
+          },
+          {
+            "id": "small_game-q-14eev6s",
+            "type": "mcq",
+            "prompt": "Which numbers can `Math.floor(Math.random() * 3)` be?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "0, 1, 2 or 3"
+              },
+              {
+                "id": "b",
+                "label": "1, 2 or 3"
+              },
+              {
+                "id": "c",
+                "label": "0, 1 or 2"
+              },
+              {
+                "id": "d",
+                "label": "Only 3"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "`Math.random()` is always less than 1, so three times that is always less than 3. `Math.floor` rounds down."
+          },
+          {
+            "id": "small_game-q-14sw370",
+            "type": "shortText",
+            "prompt": "A variable is called `lives`. What do you write to take one away? Start with `lives = `.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "lives = lives - 1"
+            },
+            "explanation": "The right side is worked out first, and then stored in `lives`. `lives--` does the same."
+          }
+        ]
+      }
+    }
+  ]
+}

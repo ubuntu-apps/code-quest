@@ -8,9 +8,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { stripTypeScriptTypes } from 'node:module'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 
-const HARNESS = new URL('../../src/features/languages/html/', import.meta.url)
+const LANGUAGES = new URL('../../src/features/languages/', import.meta.url)
+const ACORN = new URL('../../node_modules/acorn/dist/acorn.mjs', import.meta.url)
 
 const BROWSERS = [
   process.env.CQ_BROWSER,
@@ -23,7 +24,9 @@ const BROWSERS = [
 ]
 
 export class PageEngine {
-  constructor({ timeoutMs = 30_000 } = {}) {
+  /** @param {{ harness?: string, timeoutMs?: number }} [options] `harness`: the file with `runPage` and `checkPage`. */
+  constructor({ harness = 'html/pageHarness.ts', timeoutMs = 30_000 } = {}) {
+    this.harness = harness
     this.timeoutMs = timeoutMs
     this.calls = new Map()
     this.nextId = 1
@@ -38,13 +41,16 @@ export class PageEngine {
 
   async start() {
     this.server = createServer((request, response) => {
-      const name = basename(request.url)
-      if (name.endsWith('.ts')) {
+      const { pathname, search } = new URL(request.url, 'http://localhost')
+      const read = () => readFileSync(new URL(`.${pathname}`, LANGUAGES), 'utf8')
+      if (/\.(ts|js|mjs)$/.test(pathname)) {
         response.setHeader('content-type', 'text/javascript')
-        response.end(stripTypeScriptTypes(readFileSync(new URL(name, HARNESS), 'utf8')))
+        // As Vite does it: `?raw` imports a file as text.
+        response.end(pathname === '/acorn.mjs' ? readFileSync(ACORN) : search === '?raw' ? `export default ${JSON.stringify(read())}` : stripTypeScriptTypes(read()))
       } else {
         response.setHeader('content-type', 'text/html')
-        response.end('<!doctype html><title>Pages</title><body><script type="module">window.cq = await import("/pageHarness.ts")</script>')
+        response.end('<!doctype html><title>Pages</title><body><script type="importmap">{"imports":{"acorn":"/acorn.mjs"}}</script>' +
+          `<script type="module">window.cq = await import("/${this.harness}")</script>`)
       }
     })
     await new Promise((resolve) => this.server.listen(0, '127.0.0.1', resolve))
