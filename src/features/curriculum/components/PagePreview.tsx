@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FRAME_RIGHTS, pageSource, PHONE, tidyPage, WIDE } from '../../languages/html/pageFrame'
+import { FRAME_RIGHTS, jumpTo, pageSource, PHONE, tidyPage, WIDE } from '../../languages/html/pageFrame'
 
 interface PagePreviewProps {
   code: string
@@ -53,7 +53,10 @@ export function PagePreview({ code, goal }: PagePreviewProps) {
     setHeight(Math.min(MAX_HEIGHT / scale, own))
     // A link would show another site, or this app, in the frame.
     page.addEventListener('click', (event) => {
-      if ((event.target as Element | null)?.closest?.('a, area')) event.preventDefault()
+      const link = (event.target as Element | null)?.closest?.('a, area')
+      if (!link) return
+      event.preventDefault()
+      jumpTo(page, link.getAttribute('href') ?? '')
     })
   }
 

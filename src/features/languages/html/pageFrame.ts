@@ -22,3 +22,13 @@ export function pageSource(code: string): string {
 export function tidyPage(page: Document): void {
   page.querySelectorAll('[data-cq]').forEach((element) => element.remove())
 }
+
+/** Follows a link to a place on the same page (`#prices`), without leaving the frame. */
+export function jumpTo(page: Document, href: string): void {
+  if (!href.startsWith('#')) return
+  const view = page.defaultView!
+  const place = page.getElementById(decodeURIComponent(href.slice(1)))
+  if (!place && href !== '#' && href !== '#top') return
+  const top = place ? place.getBoundingClientRect().top + view.scrollY - parseFloat(view.getComputedStyle(place).scrollMarginTop) : 0
+  view.scrollTo({ top })
+}

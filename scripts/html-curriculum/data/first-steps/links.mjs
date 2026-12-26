@@ -13,7 +13,7 @@ export default makeTopic({
     `A link can also jump to a place on the **same** page. Give that place a name with the attribute \`id\`, and write a \`#\` before the name in the link:\n\n${code('<p><a href="#prices">Jump to the prices</a></p>', '', '<h2 id="prices">Prices</h2>', '<p>Tea is $2.</p>')}`,
     'Each `id` may be used only once on a page.',
     `\`mailto:\` starts an email, and \`tel:\` a phone call:\n\n${code('<p><a href="mailto:hello@example.com">Write to us</a></p>', '<p><a href="tel:+15550100">Call us</a></p>')}`,
-    'Your page below shows the links, but they don\'t open there. You would lose your work.',
+    'Your page below shows the links, but only those to a place on the same page work there. With the others, you would lose your work.',
   ],
   sandboxCode: '<h1>Corner Bakery</h1>\n<ul>\n  <li><a href="menu.html">Our menu</a></li>\n  <li><a href="https://example.com">Our friends</a></li>\n  <li><a href="mailto:hello@example.com">Write to us</a></li>\n</ul>',
   sandboxSnippets: [
