@@ -5,7 +5,9 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runAgainAfterCrash } from './check-on-github.mjs'
 
-const CRASH = `console.error('# Check failed: jit_page.has_value().'); process.abort()`
+const MESSAGE = `console.error('# Check failed: jit_page.has_value().');`
+/** What a crash looks like from outside, without the slow part: Linux saves the memory of a program that crashes. */
+const CRASH = `${MESSAGE} process.exit(133)`
 
 describe('the lesson check on GitHub', () => {
   let folder: string
@@ -37,6 +39,10 @@ describe('the lesson check on GitHub', () => {
     expect(await check(CRASH, 'process.exit(0)')).toEqual({ code: 0, started: 2 })
   })
 
+  it('knows a real crash', async () => {
+    expect(await check(`${MESSAGE} process.abort()`, 'process.exit(0)')).toEqual({ code: 0, started: 2 })
+  }, 30_000)
+
   it('still fails when a lesson is wrong after a crash', async () => {
     expect(await check(CRASH, 'process.exit(1)')).toEqual({ code: 1, started: 2 })
   })
@@ -53,6 +59,6 @@ describe('the lesson check on GitHub', () => {
     expect(await check('process.exit(2)', 'process.exit(0)')).toEqual({ code: 2, started: 1 })
     // A lesson that only mentions the crash, and a crash of another kind.
     expect(await check(`console.error('jit_page.has_value()'); process.exit(1)`, 'process.exit(0)')).toEqual({ code: 1, started: 1 })
-    expect((await check('process.abort()', 'process.exit(0)')).started).toBe(1)
+    expect((await check('process.exit(133)', 'process.exit(0)')).started).toBe(1)
   })
 })
