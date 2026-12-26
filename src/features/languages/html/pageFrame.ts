@@ -1,4 +1,5 @@
 /** The sealed frame a learner's page is shown and checked in (PagePreview.tsx, pageHarness.ts). */
+import { withPictures } from './pictures.ts'
 
 /** The widths a page is shown and checked at. */
 export const PHONE = 360
@@ -14,7 +15,7 @@ export const FRAME_RIGHTS = 'allow-same-origin'
 
 /** The learner's code as a whole page, for a frame's `srcdoc`. */
 export function pageSource(code: string): string {
-  return HEAD + code
+  return HEAD + withPictures(code)
 }
 
 /** Takes out what `pageSource` added, once the page is open (its rules stay in force). */

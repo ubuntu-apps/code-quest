@@ -1,0 +1,103 @@
+// First steps: Words and lines. Emphasis, line breaks, small print, special characters and comments.
+import { code, codeHas, codeHasNot, count, exists, makeTopic, mc, MDN, mistake, order, qShort, shows, snippet, task, text } from '../_builders.mjs'
+
+export default makeTopic({
+  id: 'words_and_lines',
+  title: 'Words and lines',
+  paragraphs: [
+    `You already know \`strong\`, for words that matter. \`em\` is its quiet sister. It stresses a word the way your voice would, and the browser shows it in slanted letters:\n\n${code('<p>I said <em>two</em> sugars, not ten!</p>')}`,
+    `To the browser, a new line in your code is just a space. If you want a new line on the page, write \`<br>\`:\n\n${code('<p>', '  Roses are red,<br>', '  my keyboard is, too.', '</p>')}`,
+    '`br` stands alone. It has no content, so there is no closing tag. Use it only where the lines belong to the text, as in a poem or an address. New thoughts get a new `p`.',
+    `\`hr\` stands alone, too. It draws a line across the page, where the topic changes:\n\n${code('<p>That was the first chapter.</p>', '<hr>', '<p>Here comes the second.</p>')}`,
+    `Some signs have a job in HTML, so you can't just type them. \`<\` starts a tag. To **show** one, write \`&lt;\` (for "less than"). \`&gt;\` is \`>\`, and \`&amp;\` is \`&\`:\n\n${code('<p>Fish &amp; chips</p>', '<p>&copy; 2026 Corner Bakery</p>')}`,
+    'Each of them starts with `&` and ends with a semicolon.',
+    `A **comment** is a note for people who read the code. The page doesn't show it:\n\n${code('<!-- Ask Ana for the new prices. -->', '<p>Tea: $2</p>')}`,
+    'The page hides a comment, but everyone can still read it in the code. So never put a secret in one.',
+  ],
+  sandboxCode: '<p>I <em>really</em> like tea &amp; cake.</p>\n<hr>\n<p>\n  12 Hill Street<br>\n  Green Hill\n</p>',
+  sandboxSnippets: [
+    snippet('A poem', '<p>\n  The cat is on the keyboard,<br>\n  the cat is on the chair,<br>\n  the cat is in the cupboard,<br>\n  the cat is everywhere.\n</p>'),
+    snippet('Small print', '<p>Free cake on Fridays!</p>\n<p><small>Only while there is cake.</small></p>'),
+    snippet('Special characters', '<p>A paragraph starts with &lt;p&gt;.</p>\n<p>5 &lt; 7 &amp; 7 &gt; 5</p>\n<p>&copy; 2026 &hearts;</p>'),
+  ],
+  readMore: MDN('Learn_web_development/Core/Structuring_content/Emphasis_and_importance', 'MDN: Emphasis and importance'),
+  challenges: [
+    task('easy', 'Not that one', {
+      prompt: 'Stress the word `blue` with `em`.',
+      starter: '<p>I wanted the blue cup.</p>',
+      hint: 'Put `<em>` before the word and `</em>` after it.',
+      solution: '<p>I wanted the <em>blue</em> cup.</p>',
+      tests: [['The sentence is still the same', text('p', 'I wanted the blue cup.')], ['Only `blue` is stressed', text('p em', 'blue')]],
+    }),
+    task('easy', 'Three lines', {
+      prompt: 'An address needs its lines. Break this one after `Lopez` and after `Street`, and keep it one paragraph.',
+      starter: '<p>\n  Maya Lopez\n  12 Hill Street\n  Green Hill\n</p>',
+      hint: 'Write `<br>` at the end of the first line and of the second.',
+      solution: '<p>\n  Maya Lopez<br>\n  12 Hill Street<br>\n  Green Hill\n</p>',
+      tests: [['There is one paragraph', count('p', 1)], ['It has two line breaks', count('p br', 2)], ['One is after `Lopez`', codeHas('Lopez\\s*<br')], ['One is after `Street`', codeHas('Street\\s*<br')]],
+    }),
+    task('easy', 'Draw the line', {
+      prompt: 'Put a line across the page, between the two paragraphs.',
+      starter: '<p>Monday was quiet.</p>\n\n<p>Then came Tuesday.</p>',
+      hint: 'The element is `<hr>`, and it stands alone.',
+      solution: '<p>Monday was quiet.</p>\n<hr>\n<p>Then came Tuesday.</p>',
+      tests: [['There is one line', count('hr', 1)], ['It is between the paragraphs', order('p:first-of-type', 'hr', 'p:last-of-type')], ['Both paragraphs are still there', count('p', 2)]],
+    }),
+    task('medium', 'Two poems', {
+      prompt: 'These four lines are two short poems. Make each poem a paragraph of its own, with a line break in the middle.',
+      starter: 'Snow on the roof,\na cat on the snow.\n\nRain on the road,\na frog on the go.',
+      hint: 'Two `p`, and one `<br>` in each: after `roof,` and after `road,`.',
+      solution: '<p>\n  Snow on the roof,<br>\n  a cat on the snow.\n</p>\n<p>\n  Rain on the road,<br>\n  a frog on the go.\n</p>',
+      tests: [['There are two paragraphs', count('p', 2)], ['The first has a line break', count('p:nth-of-type(1) br', 1)], ['The second has one, too', count('p:nth-of-type(2) br', 1)], ['The breaks are in the right places', codeHas('roof,\\s*<br[\\s\\S]*road,\\s*<br')]],
+    }),
+    task('medium', 'A tag you can see', {
+      prompt: 'Make a paragraph that shows exactly this: `A list starts with <ul>.`',
+      hint: 'Write `&lt;` where the page should show `<`, and `&gt;` for `>`.',
+      solution: '<p>A list starts with &lt;ul&gt;.</p>',
+      tests: [['The page shows the sentence', text('p', 'A list starts with <ul>.')], ['There is no real list', count('ul', 0)]],
+    }),
+    task('medium', 'The small print', {
+      prompt: 'At the end of a page there is often a line about who made it. Add a paragraph with `© 2026 Tom & Ana`, and put the whole text into a `small` element inside the paragraph.',
+      starter: '<h1>Our garden</h1>\n<p>Tomatoes, beans and one shy hedgehog.</p>\n',
+      hint: '`&copy;` is the sign ©, and `&amp;` is `&`.',
+      solution: '<h1>Our garden</h1>\n<p>Tomatoes, beans and one shy hedgehog.</p>\n<p><small>&copy; 2026 Tom &amp; Ana</small></p>',
+      tests: [['There are two paragraphs', count('p', 2)], ['The last one has the small print', text('p:last-child > small', '© 2026 Tom & Ana')], ['`&` is written as `&amp;`', codeHasNot('Tom & Ana')]],
+    }),
+    task('hard', 'Water', {
+      prompt: '`sub` puts a sign a little lower, and `sup` a little higher. Change this page so that the 2 in `H2O` stands lower, and the 2 in `50 m2` higher.',
+      starter: '<p>Water is H2O.</p>\n<p>The pool is 50 m2 big.</p>',
+      hint: 'Only the `2` goes into the element: `H<sub>2</sub>O`.',
+      solution: '<p>Water is H<sub>2</sub>O.</p>\n<p>The pool is 50 m<sup>2</sup> big.</p>',
+      tests: [['The first sentence is still the same', text('p', 'Water is H2O.')], ['Its 2 stands lower', text('p:nth-of-type(1) sub', '2')], ['The second sentence is still the same', text('p', 'The pool is 50 m2 big.')], ['Its 2 stands higher', text('p:nth-of-type(2) sup', '2')]],
+    }),
+    task('hard', 'Who said it', {
+      prompt: 'Longer quotes have their own element, `blockquote`, with a paragraph inside. Build this page:\n\n- the main heading `Our guests`\n- a `blockquote`, and in it a paragraph: `The best soup in town.`\n- below the quote, a paragraph with `Sam, a happy guest`, in which `Sam` is strong',
+      hint: 'The `p` with the quote stands between `<blockquote>` and `</blockquote>`. Sam\'s paragraph comes after that.',
+      solution: '<h1>Our guests</h1>\n<blockquote>\n  <p>The best soup in town.</p>\n</blockquote>\n<p><strong>Sam</strong>, a happy guest</p>',
+      tests: [['The heading is `Our guests`', text('h1', 'Our guests')], ['The quote has a paragraph', text('blockquote > p', 'The best soup in town.')], ['The guest stands outside the quote', text('body > p', 'Sam, a happy guest')], ['`Sam` is strong', text('body > p > strong', 'Sam')], ['Everything is in the right order', order('h1', 'blockquote', 'body > p')]],
+    }),
+    task('expert', 'A sign for the door', {
+      prompt: 'Build this sign:\n\n- the main heading `Fish & Chips`\n- a paragraph with two lines: `Open from 11 to 9`, and below it `closed on Mondays`, where `closed` is stressed with `em`\n- a line across the page\n- a paragraph with the small text `Cards & cash welcome`',
+      hint: 'Four elements from top to bottom: `h1`, `p`, `hr`, `p`. Write `&amp;` for each `&`.',
+      solution: '<h1>Fish &amp; Chips</h1>\n<p>\n  Open from 11 to 9<br>\n  <em>closed</em> on Mondays\n</p>\n<hr>\n<p><small>Cards &amp; cash welcome</small></p>',
+      tests: [['The heading is `Fish & Chips`', text('h1', 'Fish & Chips')], ['The hours have two lines', codeHas('11 to 9\\s*<br')], ['`closed` is stressed', text('p em', 'closed')], ['There is a line across the page', count('hr', 1)], ['The last text is small', text('p > small', 'Cards & cash welcome')], ['Everything is in the right order', order('h1', 'p', 'hr', 'small')], ['`&` is written as `&amp;`', codeHasNot('&(?!\\w+;)')]],
+    }),
+    task('expert', 'A lesson about HTML', {
+      prompt: 'Write a page that explains HTML:\n\n- the main heading `The <br> element`\n- a paragraph: `It makes a new line, but it has no closing tag.`, in which `no` is strong\n- the second-level heading `Good for`, and below it a list with `poems` and `addresses`',
+      hint: 'In the heading, the page has to show a tag, so write `&lt;br&gt;`.',
+      solution: '<h1>The &lt;br&gt; element</h1>\n<p>It makes a new line, but it has <strong>no</strong> closing tag.</p>\n<h2>Good for</h2>\n<ul>\n  <li>poems</li>\n  <li>addresses</li>\n</ul>',
+      tests: [['The heading shows the tag', text('h1', 'The <br> element')], ['The paragraph is right', text('p', 'It makes a new line, but it has no closing tag.')], ['`no` is strong', text('p strong', 'no')], ['The second heading is `Good for`', text('h2', 'Good for')], ['The list has two items', count('ul > li', 2)], ['The first is `poems`', text('li:first-child', 'poems')], ['The second is `addresses`', text('li:last-child', 'addresses')], ['Everything is in the right order', order('h1', 'p', 'h2', 'ul')]],
+    }),
+  ],
+  questions: [
+    mc('What does `<br>` do?', ['It starts a new line', 'It makes the text bold', 'It starts a new paragraph', 'It ends the page'], 0, 'The text goes on below, in the same paragraph.', shows('<p>a<br>b</p>', exists('p > br'))),
+    mc('Which of these has **no** closing tag?', ['`hr`', '`em`', '`li`', '`small`'], 0, '`hr` has no content, so there is nothing to close.', mistake('Nothing to close', '<hr></hr>')),
+    mc('What does the page show for `&lt;`?', ['<', '>', '&', 'lt'], 0, 'It is short for "less than".', shows('<p>&lt;</p>', text('p', '<'))),
+    mc('You press Enter in the middle of a paragraph in your code. What happens on the page?', ['There is only a space', 'A new line starts', 'A new paragraph starts', 'The text stops there'], 0, 'For a new line on the page, you need `<br>`.', shows('<p>a\nb</p>', text('p', 'a b'))),
+    mc('What is `em` for?', ['Stressing a word', 'Making a word bigger', 'Hiding a word', 'Sending an email'], 0, 'It is short for "emphasis".'),
+    mc('Who can read a comment in the HTML of a website?', ['Everyone who looks at the code', 'Only the author', 'Only the browser', 'Nobody'], 0, 'Every browser can show the code of a page, with its comments.'),
+    mc('How do you write a comment?', ['`<!-- like this -->`', '`<comment>like this`', '`// like this`', '`&like this;`'], 0, 'It starts with `<!--` and ends with `-->`.', shows('<!-- like this --><p>a</p>', text('body', 'a'))),
+    mc('Three thoughts follow each other in a text. How do you separate them?', ['With three `p` elements', 'With `br` after each one', 'With `hr` after each one', 'With empty lines in the code'], 0, '`br` is only for lines that belong together, as in a poem.'),
+    qShort('Which element draws a line across the page? Write only its name.', 'hr', 'It stands alone: `<hr>`.'),
+  ],
+})

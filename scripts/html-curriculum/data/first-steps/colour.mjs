@@ -1,17 +1,17 @@
-// First steps: Colour and text. A first look at CSS: rules, colours, sizes and classes.
+// First steps: Color and text. A first look at CSS: rules, colors, sizes and classes.
 import { attribute, code, codeHas, count, makeTopic, mc, MDN, mistake, page, qShort, shows, snippet, style, task, text } from '../_builders.mjs'
 
 export default makeTopic({
   id: 'colour_and_text',
-  title: 'Colour and text',
+  title: 'Color and text',
   paragraphs: [
-    'HTML says what is on the page. **CSS** says what it looks like: its colours, sizes and spaces. Together they make every page on the web.',
+    'HTML says what is on the page. **CSS** says what it looks like: its colors, sizes and spaces. Together they make every page on the web.',
     `CSS can stand at the top of the page, inside a \`style\` element:\n\n${code('<style>', '  h1 {', '    color: teal;', '  }', '</style>', '', '<h1>Good morning</h1>')}`,
     'The part from `h1` to `}` is a **rule**. First it says **what** it is for: every `h1`. Between `{` and `}` it says **how** that should look. Each line has a **property** (`color`), a colon, a **value** (`teal`) and a semicolon.',
     'CSS uses American spelling, so it is always `color`, never `colour`.',
     `Here are some properties you will need all the time:\n\n${code('<style>', '  body {', '    background-color: lightyellow;', '  }', '', '  p {', '    color: navy;', '    font-size: 20px;', '    text-align: center;', '  }', '</style>', '', '<p>Blue text on a yellow page.</p>')}`,
     '`body` is the whole page. `font-size` is the size of the letters in pixels (`px`), with no space before the unit. Normal text is `16px`.',
-    'There are 148 colours with a name, like `tomato` and `navy`. All the others have a code: `#ff6347` is the same as `tomato`. Many websites help you pick one.',
+    'There are 148 colors with a name, like `tomato` and `navy`. All the others have a code: `#ff6347` is the same as `tomato`. Many websites help you pick one.',
     `And if only **some** paragraphs should look different? Give them a **class**, a name that you make up. In CSS, a class starts with a dot:\n\n${code('<style>', '  .price {', '    color: green;', '    font-weight: bold;', '  }', '</style>', '', '<p>Tea</p>', '<p class="price">$2</p>')}`,
     'Text has to be easy to read, for everyone. Dark letters on a light background always work, and so does the opposite. Light gray on white doesn\'t.',
   ],

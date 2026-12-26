@@ -10,6 +10,7 @@
 import type { ChallengeCheckResult, ChallengeTestResult, CodeRunResult } from '../LanguagePack'
 import { findMistake } from './htmlMistakes.ts'
 import { FRAME_RIGHTS, pageSource, tidyPage, WIDE } from './pageFrame.ts'
+import { writtenAttribute } from './pictures.ts'
 
 /** One test, as JSON in the lesson file. `at` is the page's width (`WIDE` if not given). */
 export type PageTest = { at?: number } & (
@@ -133,7 +134,7 @@ function findProblem(test: PageTest, page: Document, code: string): string | nul
   if ('attribute' in test) {
     const [, name, value] = test.attribute
     for (const element of elements) {
-      const given = element.getAttribute(name)
+      const given = writtenAttribute(element, name)
       if (given === null) return `${name} is missing.`
       if (value === undefined ? given.trim() === '' : given.trim() !== value) return `${name} is “${given}”.`
     }

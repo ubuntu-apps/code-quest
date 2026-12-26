@@ -91,7 +91,7 @@ export default makeTopic({
     }),
   ],
   questions: [
-    mc('What does HTML say about a page?', ['What is on it', 'Which colours it has', 'How fast it loads', 'Who may see it'], 0, 'HTML describes the content: headings, paragraphs, lists. Colours come from CSS, in the next stage.'),
+    mc('What does HTML say about a page?', ['What is on it', 'Which colors it has', 'How fast it loads', 'Who may see it'], 0, 'HTML describes the content: headings, paragraphs, lists. Colors come from CSS, a few stages from here.'),
     mc('Which of these is a complete element?', ['`<p>Hi</p>`', '`<p>Hi<p>`', '`p Hi p`', '`</p>Hi<p>`'], 0, 'An opening tag, the content, and a closing tag with a `/`.', shows('<p>Hi</p>', text('p', 'Hi'))),
     mc('Which heading is the most important one?', ['`h1`', '`h6`', '`h0`', '`head`'], 0, '`h1` is the main heading, and `h6` the smallest.'),
     mc('What does `ul` stand around?', ['The whole list', 'One item of a list', 'A paragraph', 'A heading'], 0, 'Each item inside it is an `li`.', shows('<ul><li>a</li></ul>', exists('ul > li'))),
