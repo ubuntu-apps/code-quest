@@ -6,7 +6,7 @@ const POSTER = '<div class="poster">\n  <img src="beach.svg" alt="A beach with a
 const ONE = '.poster{display:grid} .poster > *{grid-area:1 / 1} .poster img{width:100%}'
 
 export default makeTopic({
-  id: 'layers',
+  id: 'grid_layers',
   title: 'On top of each other',
   paragraphs: [
     'What happens if two items get the **same** place? They lie on top of each other. That sounds like a mistake, but it is very useful:',
