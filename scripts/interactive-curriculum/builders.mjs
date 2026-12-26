@@ -12,6 +12,13 @@ const indent = (text) => text.split('\n').map((line) => (line ? `  ${line}` : ''
 export class InteractiveBuilders extends HtmlBuilders {
   static TEST_MODE = 'interactive_tests'
 
+  /** Short typed answer. With a list, each of its answers is right, and the first is the one that is shown. */
+  qShort(prompt, expected, explanation, check) {
+    if (!Array.isArray(expected)) return super.qShort(prompt, expected, explanation, check)
+    const any = expected.map((answer) => answer.replace(/[^\w\s]/g, '\\$&').replace(/[a-z]/gi, (letter) => `[${letter.toLowerCase()}${letter.toUpperCase()}]`).replace(/\s+/g, '\\s+'))
+    return { ...super.qPattern(prompt, `^\\s*(?:${any.join('|')})\\s*$`, expected[0], explanation), ...(check ? { check } : {}) }
+  }
+
   /** CSS rules (if any), HTML, and then the script, as one page. */
   live(html, js, css = '') {
     return `${css ? `<style>\n${indent(css)}\n</style>\n\n` : ''}${html}\n\n<script>\n${indent(js)}\n</script>`

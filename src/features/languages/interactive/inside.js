@@ -326,18 +326,28 @@ function inside(cq) {
 
   let under = null
   const parents = (element) => (element ? [element].concat(parents(element.parentElement)) : [])
-  function tellPointer(element, type, place, mouse) {
+  function tellPointer(element, type, place, mouse, listener = element) {
     const box = element.getBoundingClientRect()
     const [x, y] = place || [box.width / 2, box.height / 2]
     const about = { bubbles: !/(enter|leave)$/.test(type), cancelable: true, clientX: box.left + x, clientY: box.top + y, button: 0, buttons: held ? 1 : 0, pointerId: 1, pointerType: 'mouse', isPrimary: true, view: window }
-    const goesOn = element.dispatchEvent(new PointerEvent(`pointer${type}`, about))
-    if (mouse) element.dispatchEvent(new MouseEvent(`mouse${type}`, about))
+    const goesOn = listener.dispatchEvent(new PointerEvent(`pointer${type}`, about))
+    if (mouse) listener.dispatchEvent(new MouseEvent(`mouse${type}`, about))
     return goesOn
   }
   let held = null
-  Element.prototype.setPointerCapture = function () {}
-  Element.prototype.releasePointerCapture = function () {}
+  /** The element that wants every move until the pointer lets go, wherever it is. */
+  let captured = null
+  Element.prototype.setPointerCapture = function () {
+    if (held) captured = this
+  }
+  Element.prototype.releasePointerCapture = function () {
+    captured = null
+  }
+  Element.prototype.hasPointerCapture = function () {
+    return captured === this
+  }
   function pointAt(element, place) {
+    if (captured && element) return tellPointer(element, 'move', place, true, captured)
     if (under !== element) {
       const [before, after] = [parents(under), parents(element)]
       if (under && under.isConnected) tellPointer(under, 'out', null, true)
@@ -360,7 +370,8 @@ function inside(cq) {
   }
   function letGo(element, at) {
     held = null
-    tellPointer(element, 'up', at, true)
+    tellPointer(element, 'up', at, true, captured || element)
+    captured = null
   }
 
   /** What the browser itself does with a key, unless the page has said no. */
