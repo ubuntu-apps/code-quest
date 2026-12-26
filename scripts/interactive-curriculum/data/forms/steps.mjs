@@ -1,0 +1,102 @@
+// Forms: Step by step. One part at a time, checks per step, back and next, progress, a summary.
+import { after, click, clicks, code, codeHas, count, exists, hidden, live, makeTopic, mc, MDN, press, qShort, shown, snippet, style, task, text, type } from '../_builders.mjs'
+import { both, does, find, listen, on, script } from '../_script.mjs'
+
+const FORM = '<form id="form">\n  <fieldset class="step">\n    <legend>You</legend>\n    <label>Name <input name="name" required></label>\n  </fieldset>\n  <fieldset class="step" hidden>\n    <legend>Address</legend>\n    <label>Town <input name="town" required></label>\n  </fieldset>\n  <fieldset class="step" hidden>\n    <legend>Done?</legend>\n    <label>Wishes <input name="wish"></label>\n  </fieldset>\n  <button type="button" id="back">Back</button>\n  <button type="button" id="next">Next</button>\n  <button id="send">Send</button>\n</form>\n<p id="info"></p>'
+const TOP = `${find({ form: '#form', back: '#back', next: '#next', sendButton: '#send', info: '#info' })}\nconst steps = [...form.querySelectorAll(".step")]\nlet at = 0`
+const SHOW = 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n  back.hidden = at === 0\n  next.hidden = at === steps.length - 1\n  sendButton.hidden = !next.hidden\n}'
+const GO = 'next.addEventListener("click", () => {\n  if (steps[at].querySelector(":invalid")) {\n    form.reportValidity()\n    return\n  }\n  show(at + 1)\n})\nback.addEventListener("click", () => show(at - 1))'
+
+export default makeTopic({
+  id: 'step_by_step',
+  title: 'Step by step',
+  paragraphs: [
+    'A form with twenty fields frightens people. In three small steps, it is much easier. All the steps are in the page, but only one can be seen:',
+    code(...SHOW.split('\n')),
+    '**One number says it all.** `at` is the step where we are. `show(at + 1)` goes on, and `show(at - 1)` goes back. Everything else is worked out from it: what is hidden, and which buttons there are.',
+    '**`type="button"`** is important for `Back` and `Next`. In a form, every button without a `type` sends it.',
+    '**Check only this step.** `steps[at].querySelector(":invalid")` finds a field that is wrong, but only in here. If there is one, stay.',
+    '**Going back is always allowed,** also if something is missing. And nothing gets lost, because the fields are only hidden.',
+    '**Where am I?** Tell people: `Step 2 of 3`. Then they know that it will end.',
+    '**At the end,** show everything once more, before it is sent. Everybody makes mistakes.',
+  ],
+  sandboxCode: live(FORM, script(TOP, SHOW, GO, 'show(0)')),
+  sandboxSnippets: [
+    snippet('Without any checks', live('<p class="step">One</p>\n<p class="step" hidden>Two</p>\n<p class="step" hidden>Three</p>\n<button id="next">Next</button>', 'const steps = [...document.querySelectorAll(".step")]\nlet at = 0\n\ndocument.querySelector("#next").addEventListener("click", () => {\n  steps[at].hidden = true\n  at = (at + 1) % steps.length\n  steps[at].hidden = false\n})')),
+  ],
+  readMore: MDN('Web/HTML/Reference/Elements/button', 'MDN: button'),
+  challenges: [
+    task('easy', 'Show one step', {
+      prompt: 'Write the function `show(number)`: only the step with this number can be seen, and `at` has the new number.',
+      ...both('<p class="step">One</p>\n<p class="step" hidden>Two</p>\n<p class="step" hidden>Three</p>\n<button id="next">Next</button>\n<button id="back">Back</button>', script('const steps = [...document.querySelectorAll(".step")]\nlet at = 0', 'function show(number) {\n  \n}', listen('#next', 'show(at + 1)'), listen('#back', 'show(at - 1)')), script('const steps = [...document.querySelectorAll(".step")]\nlet at = 0', 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n}', listen('#next', 'show(at + 1)'), listen('#back', 'show(at - 1)'))),
+      hint: 'Go through all the steps with `forEach((step, i) => …)`: `step.hidden = i !== at`.',
+      tests: [['The second', after([click('#next')], shown('.step:nth-of-type(2)'))], ['Only one', after(clicks('#next', 2), count('.step:not([hidden])', 1))], ['The third', after(clicks('#next', 2), shown('.step:nth-of-type(3)'))], ['And back', after([click('#next'), click('#back')], shown('.step:nth-of-type(1)'))]],
+    }),
+    task('easy', 'It sends right away', {
+      prompt: 'A click on `Next` sends this form, instead of showing the next step. The mistake is in the HTML.',
+      starter: live('<form>\n  <p id="one">Step 1</p>\n  <p id="two" hidden>Step 2</p>\n  <button id="next">Next</button>\n</form>', listen('#next', 'document.querySelector("#one").hidden = true\ndocument.querySelector("#two").hidden = false')),
+      solution: live('<form>\n  <p id="one">Step 1</p>\n  <p id="two" hidden>Step 2</p>\n  <button type="button" id="next">Next</button>\n</form>', listen('#next', 'document.querySelector("#one").hidden = true\ndocument.querySelector("#two").hidden = false')),
+      hint: 'A button that isn\'t for sending needs `type="button"`.',
+      tests: [['Step 2', after([click('#next')], shown('#two'))], ['It doesn\'t send', exists('#next[type="button"]')]],
+    }),
+    task('easy', 'Step 2 of 3', {
+      prompt: '`#where` always says where we are: `Step 1 of 3`. Also at the start.',
+      ...both('<p id="where"></p>\n<p class="step">One</p>\n<p class="step" hidden>Two</p>\n<p class="step" hidden>Three</p>\n<button id="next">Next</button>', script('const steps = [...document.querySelectorAll(".step")]\nlet at = 0', 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n}', listen('#next', 'show(at + 1)')) + '\n', script('const steps = [...document.querySelectorAll(".step")]\nlet at = 0', 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n  document.querySelector("#where").textContent = `Step ${at + 1} of ${steps.length}`\n}', listen('#next', 'show(at + 1)'), 'show(0)')),
+      hint: 'We count from 0, but people count from 1. Write it in `show`, and call `show(0)` at the start.',
+      tests: [['At the start', text('#where', 'Step 1 of 3')], ['Then', after([click('#next')], text('#where', 'Step 2 of 3'))]],
+    }),
+    task('medium', 'The right buttons', {
+      prompt: 'Extend `show`: `Back` is hidden in the first step. `Next` is hidden in the last one, and only there, `Send` can be seen.',
+      ...both(FORM, script(TOP, 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n}', 'next.addEventListener("click", () => show(at + 1))\nback.addEventListener("click", () => show(at - 1))\nshow(0)'), script(TOP, SHOW, 'next.addEventListener("click", () => show(at + 1))\nback.addEventListener("click", () => show(at - 1))\nshow(0)')),
+      hint: '`back.hidden = at === 0`, and the last step is `steps.length - 1`.',
+      tests: [['At the start, no Back', hidden('#back')], ['And no Send', hidden('#send')], ['In the middle, both ways', after([click('#next')], shown('#back'))], ['Send at the end', after(clicks('#next', 2), shown('#send'))], ['No Next at the end', after(clicks('#next', 2), hidden('#next'))], ['Back from the end', after([...clicks('#next', 2), click('#back')], shown('#next'))]],
+    }),
+    task('medium', 'Not without a name', {
+      prompt: '`Next` only goes on if everything in **this** step is right. Otherwise, the browser shows its message, with `form.reportValidity()`. `Back` always works.',
+      ...both(FORM, script(TOP, SHOW, 'next.addEventListener("click", () => show(at + 1))\nback.addEventListener("click", () => show(at - 1))\nshow(0)'), script(TOP, SHOW, GO, 'show(0)')),
+      hint: '`steps[at].querySelector(":invalid")` finds a wrong field in this step.',
+      tests: [['Without a name, it stays', after([click('#next')], shown('.step:nth-of-type(1)'))], ['With a name', after([type('[name="name"]', 'Ada'), click('#next')], shown('.step:nth-of-type(2)'))], ['The town is needed, too', after([type('[name="name"]', 'Ada'), ...clicks('#next', 2)], shown('.step:nth-of-type(2)'))], ['Back works without a town', after([type('[name="name"]', 'Ada'), click('#next'), click('#back')], shown('.step:nth-of-type(1)'))]],
+    }),
+    task('medium', 'A bar for the way', {
+      prompt: 'The bar `#fill` shows how far we are: 33% in the first of three steps, 67% in the second, 100% in the last. It should also be right if somebody adds a step in the HTML.',
+      ...both('<div id="bar">\n  <div id="fill"></div>\n</div>\n<p class="step">One</p>\n<p class="step" hidden>Two</p>\n<p class="step" hidden>Three</p>\n<button id="next">Next</button>', script('const steps = [...document.querySelectorAll(".step")]\nlet at = 0', 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n}', listen('#next', 'show(at + 1)'), 'show(0)'), script('const steps = [...document.querySelectorAll(".step")]\nlet at = 0', 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n  document.querySelector("#fill").style.width = `${Math.round((at + 1) / steps.length * 100)}%`\n}', listen('#next', 'show(at + 1)'), 'show(0)'), '#bar {\n  height: 10px;\n  background-color: lightgray;\n}\n\n#fill {\n  width: 0;\n  height: 10px;\n  background-color: seagreen;\n}'),
+      hint: '`Math.round((at + 1) / steps.length * 100)`',
+      tests: [['At the start', style('#fill', 'width', '33%')], ['In the middle', after([click('#next')], style('#fill', 'width', '67%'))], ['At the end', after(clicks('#next', 2), style('#fill', 'width', '100%'))], ['For any number of steps', codeHas('steps\\.length')]],
+    }),
+    task('hard', 'Once more, please', {
+      prompt: 'The last step shows everything that was typed, before it is sent. When it appears, `#summary` has an `li` for each field: `name: Ada`. If somebody goes back and changes something, it is right the next time.',
+      ...both('<form id="form">\n  <fieldset class="step">\n    <label>Name <input name="name"></label>\n    <label>Town <input name="town"></label>\n  </fieldset>\n  <fieldset class="step" hidden>\n    <ul id="summary"></ul>\n  </fieldset>\n  <button type="button" id="back">Back</button>\n  <button type="button" id="next">Next</button>\n</form>', script(`${find({ form: '#form', summary: '#summary' })}\nconst steps = [...form.querySelectorAll(".step")]\nlet at = 0`, 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n}', listen('#next', 'show(1)'), listen('#back', 'show(0)')), script(`${find({ form: '#form', summary: '#summary' })}\nconst steps = [...form.querySelectorAll(".step")]\nlet at = 0`, 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n  summary.replaceChildren()\n  for (const [name, value] of new FormData(form)) {\n    const item = document.createElement("li")\n    item.textContent = `${name}: ${value}`\n    summary.append(item)\n  }\n}', listen('#next', 'show(1)'), listen('#back', 'show(0)'))),
+      hint: 'Empty `#summary` first, and then go through `new FormData(form)`. Hidden fields are in there as well, and that\'s just right here.',
+      tests: [['The name', after([type('[name="name"]', 'Ada'), type('[name="town"]', 'Oslo'), click('#next')], text('#summary li', 'name: Ada'))], ['The town', after([type('[name="name"]', 'Ada'), type('[name="town"]', 'Oslo'), click('#next')], text('#summary li:nth-child(2)', 'town: Oslo'))], ['Changed', after([type('[name="name"]', 'Ada'), click('#next'), click('#back'), type('[name="name"]', 'Bo'), click('#next')], text('#summary li', 'name: Bo'))], ['Not twice', after([click('#next'), click('#back'), click('#next')], count('#summary li', 2))]],
+    }),
+    task('hard', 'Skip what doesn\'t fit', {
+      prompt: 'Whoever has no pet doesn\'t see the second step: `Next` goes from the first right to the third, and `Back` from the third right to the first. With a pet, all three come.',
+      ...both('<div class="step">\n  <label><input type="checkbox" id="pet"> I have a pet</label>\n</div>\n<div class="step" hidden>What is its name?</div>\n<div class="step" hidden>Thank you!</div>\n<button id="back">Back</button>\n<button id="next">Next</button>', script('const steps = [...document.querySelectorAll(".step")]\nconst pet = document.querySelector("#pet")\nlet at = 0', 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n}', listen('#next', 'show(at + 1)'), listen('#back', 'show(at - 1)')), script('const steps = [...document.querySelectorAll(".step")]\nconst pet = document.querySelector("#pet")\nlet at = 0', 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n  })\n}', 'function move(by) {\n  let number = at + by\n  if (number === 1 && !pet.checked) {\n    number = number + by\n  }\n  if (steps[number]) {\n    show(number)\n  }\n}', listen('#next', 'move(1)'), listen('#back', 'move(-1)'))),
+      hint: 'A function `move(by)` for both directions. If it would land on step 1 without a pet, go one further in the same direction.',
+      tests: [['Without a pet', after([click('#next')], shown('.step:nth-of-type(3)'))], ['And back', after([click('#next'), click('#back')], shown('.step:nth-of-type(1)'))], ['With a pet', after([click('#pet'), click('#next')], shown('.step:nth-of-type(2)'))], ['Then the last one', after([click('#pet'), ...clicks('#next', 2)], shown('.step:nth-of-type(3)'))], ['Not beyond the end', after(clicks('#next', 3), shown('.step:nth-of-type(3)'))]],
+    }),
+    task('expert', 'Enter goes on', {
+      prompt: 'Many people press Enter in a field. That sends the whole form, although there are more steps. Change it: `submit` goes to the next step as long as there is one, and only sends in the last step (`#info` then says `Sent`). So one button is enough. It says `Next`, and in the last step `Send`. After each step, the first field in it has the focus.',
+      ...both('<form id="form">\n  <div class="step">\n    <label>Name <input name="name" required></label>\n  </div>\n  <div class="step" hidden>\n    <label>Town <input name="town" required></label>\n  </div>\n  <button id="go">Next</button>\n</form>\n<p id="info"></p>', `${find({ form: '#form', go: '#go', info: '#info' })}\nconst steps = [...form.querySelectorAll(".step")]\nlet at = 0\n`, script(`${find({ form: '#form', go: '#go', info: '#info' })}\nconst steps = [...form.querySelectorAll(".step")]\nlet at = 0`, 'function show(number) {\n  at = number\n  steps.forEach((step, i) => {\n    step.hidden = i !== at\n    for (const field of step.querySelectorAll("input")) {\n      field.disabled = i > at\n    }\n  })\n  go.textContent = at === steps.length - 1 ? "Send" : "Next"\n}', on('form', 'submit', 'event.preventDefault()\nif (at === steps.length - 1) {\n  info.textContent = "Sent"\n  return\n}\nshow(at + 1)\nsteps[at].querySelector("input").focus()', 'event'), 'show(0)')),
+      hint: 'The town is `required`, but still hidden, so the browser wouldn\'t let the first step through. Disable the fields of the steps that are still to come: then they aren\'t checked.',
+      tests: [['Enter goes on', after([type('[name="name"]', 'Ada'), press('Enter')], shown('[name="town"]'))], ['The focus is there', after([type('[name="name"]', 'Ada'), press('Enter')], exists('[name="town"][data-cq-focus]'))], ['Not sent yet', after([type('[name="name"]', 'Ada'), press('Enter')], text('#info', ''))], ['The button says Send', after([type('[name="name"]', 'Ada'), press('Enter')], text('#go', 'Send'))], ['Without a name, it stays', after([click('#go')], hidden('.step:nth-of-type(2)'))], ['Sent', after([type('[name="name"]', 'Ada'), press('Enter'), type('[name="town"]', 'Oslo'), press('Enter')], text('#info', 'Sent'))], ['Without a town, not', after([type('[name="name"]', 'Ada'), press('Enter'), press('Enter')], text('#info', ''))]],
+    }),
+    task('expert', 'Which animal are you?', {
+      prompt: 'Write the whole page: at least three questions, each in an element with the class `question`, with at least two buttons in it. The buttons have the note `data-animal`, `cat` or `dog`.\n\n- only one question can be seen at a time\n- a click on an answer goes to the next question\n- after the last one, all the questions are hidden, and `#result` says `You are a cat`, or a dog, whichever was chosen more often\n- `#again` can only be seen then, and starts from the beginning',
+      hint: 'Collect the answers in a list. After the last one, count how many are `"cat"`. With three questions, there is no tie.',
+      solution: live('<section class="question">\n  <h2>What do you like?</h2>\n  <button data-animal="cat">Sleeping</button>\n  <button data-animal="dog">Running</button>\n</section>\n<section class="question">\n  <h2>And to eat?</h2>\n  <button data-animal="cat">Fish</button>\n  <button data-animal="dog">Sausages</button>\n</section>\n<section class="question">\n  <h2>Water?</h2>\n  <button data-animal="cat">No, thanks</button>\n  <button data-animal="dog">Yes!</button>\n</section>\n<p id="result"></p>\n<button id="again">Again</button>', script(`${find({ result: '#result', again: '#again' })}\nconst questions = [...document.querySelectorAll(".question")]\nlet answers = []`, 'function show() {\n  questions.forEach((question, i) => {\n    question.hidden = i !== answers.length\n  })\n  const over = answers.length === questions.length\n  again.hidden = !over\n  const cats = answers.filter((answer) => answer === "cat").length\n  result.textContent = over ? `You are a ${cats > answers.length / 2 ? "cat" : "dog"}` : ""\n}', on('document', 'click', 'const button = event.target.closest("[data-animal]")\nif (button) {\n  answers.push(button.dataset.animal)\n  show()\n}', 'event'), on('again', 'click', 'answers = []\nshow()'), 'show()')),
+      tests: [['At least three questions', exists('.question ~ .question ~ .question')], ['Only one can be seen', count('.question:not([hidden])', 1)], ['The next one', after([click('.question:not([hidden]) [data-animal]')], exists('.question[hidden] + .question:not([hidden])'))], ['A cat', after(Array(3).fill(click('.question:not([hidden]) [data-animal="cat"]')), codeHas('You are a'))], ['Again is hidden at first', hidden('#again')], ['Empty at first', text('#result', '')]],
+    }),
+  ],
+  questions: [
+    mc('A button in a form has no `type`. What does it do?', ['It sends the form', 'Nothing', 'It empties the form', 'It goes to the next field'], 0, 'For all the others, write `type="button"`.', does('<form><button>x</button></form><p>a</p>', 'document.querySelector("form").addEventListener("submit", (event) => {\n  event.preventDefault()\n  document.querySelector("p").textContent = "b"\n})', after([click('button')], text('p', 'b')))),
+    mc('What is good about one number, `at`, for the step?', ['Everything else can be worked out from it', 'It takes less memory', 'It can\'t change', 'The browser needs it'], 0, 'What is hidden, which buttons there are, what the title says.'),
+    mc('There are 4 steps, and `at` starts at 0. What is `at` in the last one?', ['3', '4', '1', '0'], 0, '`steps.length - 1`'),
+    mc('What does `steps[at].querySelector(":invalid")` find?', ['The first wrong field in this step', 'All the wrong fields', 'The wrong step', 'The last field'], 0, 'If there is none, it is `null`.'),
+    mc('Somebody goes back one step. What about the text they typed there?', ['It is still there', 'It is gone', 'It was sent', 'It is in the next step'], 0, 'The fields are only hidden.'),
+    mc('Should `Back` check the fields?', ['No, going back is always allowed', 'Yes, all of them', 'Only the first one', 'Only in the last step'], 0, 'Otherwise people are trapped.'),
+    mc('Why show everything once more at the end?', ['So that people can find mistakes before they send', 'So that the page is longer', 'Because `FormData` needs it', 'So that nobody can go back'], 0, 'After sending, it is harder to repair.'),
+    mc('Somebody presses Enter in a field. What happens in a form with a button to send?', ['The form is sent', 'The next field gets the focus', 'A new line starts', 'Nothing'], 0, 'So think of it when your form has steps.'),
+    qShort('Which `type` does a button need, so that it doesn\'t send the form?', 'button', '`<button type="button">`'),
+  ],
+})
