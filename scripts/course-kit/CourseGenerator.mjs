@@ -41,10 +41,23 @@ export class CourseGenerator {
 
   /** Writes the sections, then the course's index.json. */
   async run() {
+    this.checkLessonIds()
     await mkdir(this.outDir, { recursive: true })
     for (const section of this.sectionsToWrite()) await this.writeSection(section)
     await this.writeIndex()
     await this.afterWrite()
+  }
+
+  /**
+   * Progress is saved by lesson id, so two lessons with one id would keep overwriting each other's
+   * progress until the app freezes. (check-lesson-ids.mjs only looks at published courses.)
+   */
+  checkLessonIds() {
+    const titles = new Map()
+    for (const topic of this.sectionsToWrite().flatMap((section) => this.topicsOf(section))) {
+      if (titles.has(topic.id)) throw new Error(`Two lessons use the id "${topic.id}": "${titles.get(topic.id)}" and "${topic.title}"`)
+      titles.set(topic.id, topic.title)
+    }
   }
 
   // ---- Steps a course can override ----

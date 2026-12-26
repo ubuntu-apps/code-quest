@@ -1,0 +1,110 @@
+// First steps: Picking elements. Several classes, elements inside others, ids, inheritance, and which rule wins.
+import { attribute, code, codeHas, count, exists, makeTopic, mc, MDN, page, qShort, shows, snippet, style, task, text } from '../_builders.mjs'
+
+const LIST = '<ul>\n  <li>Wash the car</li>\n  <li>Call Sam</li>\n  <li>Buy stamps</li>\n  <li>Water the plants</li>\n</ul>'
+
+export default makeTopic({
+  id: 'picking_elements',
+  title: 'Picking elements',
+  paragraphs: [
+    'What stands before the `{` is called a **selector**: it picks the elements that a rule is for. You know two kinds, `p` for all paragraphs and `.price` for a class. Here are the others you will need.',
+    `**Inside something.** With a space between two selectors, the rule is only for elements **inside** another one:\n\n${code('<style>', '  .card p {', '    color: gray;', '  }', '</style>', '', '<div class="card">', '  <p>I am gray.</p>', '</div>', '<p>I am not.</p>')}`,
+    'Read it from right to left: every `p` that is somewhere in a `.card`.',
+    `**Two classes at once.** An element can have several classes, with spaces between them. Each brings its own rule:\n\n${code('<style>', '  .button {', '    background-color: gold;', '  }', '', '  .big {', '    font-size: 28px;', '  }', '</style>', '', '<a class="button" href="#">Book</a>', '<a class="button big" href="#">Book now</a>')}`,
+    '**An id.** `#top` picks the one element with `id="top"`. For looks, a class is usually better, because you can use it again.',
+    `**The first, the last, every second.** A colon asks for more:\n\n${code('<style>', '  li:first-child {', '    font-weight: bold;', '  }', '', '  li:nth-child(even) {', '    background-color: lightyellow;', '  }', '</style>', '', '<ul>', '  <li>Anna</li>', '  <li>Ben</li>', '  <li>Cleo</li>', '  <li>Dan</li>', '</ul>')}`,
+    '`:last-child` is the last one, `:nth-child(3)` the third, and `:nth-child(even)` number 2, 4, 6 and so on. They count the elements inside the same box.',
+    '**What if two rules disagree?** The more exact one wins: a class beats an element\'s name, and an id beats a class. If both are equally exact, the later one wins. That is why CSS is called "cascading": the rules flow down, one over the other.',
+    'Some properties are passed on to everything inside, such as `color` and `font-size`. So a color on `body` reaches every paragraph, until another rule says something else.',
+  ],
+  sandboxCode: page('body {\n  color: navy;\n}\n\n.card p {\n  color: gray;\n}\n\n.card .loud {\n  color: red;\n}', '<p>I get my color from the page.</p>\n<div class="card">\n  <p>I am in a card.</p>\n  <p class="loud">Me too, but louder!</p>\n</div>'),
+  sandboxSnippets: [
+    snippet('Every second line', page('li:nth-child(even) {\n  background-color: lightblue;\n}', LIST)),
+    snippet('Which rule wins?', page('.note {\n  color: green;\n}\n\np {\n  color: red;\n}', '<p class="note">The class wins, even though it comes first.</p>\n<p>I have no class.</p>')),
+    snippet('Two classes', page('.tag {\n  background-color: lightgreen;\n}\n\n.new {\n  font-weight: bold;\n}', '<p><span class="tag">Tea</span></p>\n<p><span class="tag new">Cake</span></p>')),
+  ],
+  readMore: MDN('Learn_web_development/Core/Styling_basics/Basic_selectors', 'MDN: Basic CSS selectors'),
+  challenges: [
+    task('easy', 'Only in the box', {
+      prompt: 'Make the paragraph in the box `purple`. The other one stays black. Leave the HTML as it is.',
+      starter: page('', '<p>Outside it rains.</p>\n<div class="box">\n  <p>In here it is warm.</p>\n</div>'),
+      hint: 'The selector is `.box p`: a paragraph inside the box.',
+      solution: page('.box p {\n  color: purple;\n}', '<p>Outside it rains.</p>\n<div class="box">\n  <p>In here it is warm.</p>\n</div>'),
+      tests: [['The paragraph in the box is purple', style('.box p', 'color', 'purple')], ['The other one is still black', style('body > p', 'color', 'black')], ['The paragraphs have no classes', count('p[class]', 0)]],
+    }),
+    task('easy', 'One more class', {
+      prompt: 'The rules are ready. The second ticket has already been used, so give it the class `used` as well. It should keep its first class.',
+      starter: page('.ticket {\n  background-color: lightyellow;\n}\n\n.used {\n  color: gray;\n  text-decoration: line-through;\n}', '<p class="ticket">Seat 14</p>\n<p class="ticket">Seat 15</p>'),
+      hint: 'Both classes go between the same quotes, with a space between them.',
+      solution: page('.ticket {\n  background-color: lightyellow;\n}\n\n.used {\n  color: gray;\n  text-decoration: line-through;\n}', '<p class="ticket">Seat 14</p>\n<p class="ticket used">Seat 15</p>'),
+      tests: [['Both are still tickets', count('p.ticket', 2)], ['The second one is used', text('p.ticket.used', 'Seat 15')], ['It is gray', style('p:last-child', 'color', 'gray')], ['The first one is still black', style('p:first-of-type', 'color', 'black')]],
+    }),
+    task('easy', 'First of all', {
+      prompt: 'Make the first item of the list `bold`, without changing the HTML.',
+      starter: page('', LIST),
+      hint: 'The selector is `li:first-child`, and the property `font-weight`.',
+      solution: page('li:first-child {\n  font-weight: bold;\n}', LIST),
+      tests: [['The first item is bold', style('li:nth-child(1)', 'font-weight', 'bold')], ['The others aren\'t', style('li:not(:first-child)', 'font-weight', 'normal')], ['The items have no classes', count('li[class]', 0)]],
+    }),
+    task('medium', 'Links in the menu', {
+      prompt: 'Make the links in the menu `darkgreen` and without a line below them (`text-decoration: none`). The link in the text stays as it is.',
+      starter: page('', '<ul class="menu">\n  <li><a href="index.html">Home</a></li>\n  <li><a href="plants.html">Plants</a></li>\n</ul>\n<p>Ask <a href="mailto:joe@example.com">Joe</a>.</p>'),
+      hint: 'The rule is for every `a` inside `.menu`.',
+      solution: page('.menu a {\n  color: darkgreen;\n  text-decoration: none;\n}', '<ul class="menu">\n  <li><a href="index.html">Home</a></li>\n  <li><a href="plants.html">Plants</a></li>\n</ul>\n<p>Ask <a href="mailto:joe@example.com">Joe</a>.</p>'),
+      tests: [['The links in the menu are dark green', style('.menu a', 'color', 'darkgreen')], ['They have no line', style('.menu a', 'text-decoration-line', 'none')], ['The link in the text still has its line', style('p a', 'text-decoration-line', 'underline')]],
+    }),
+    task('medium', 'The later one', {
+      prompt: 'The heading should be `tomato`, but it is gray. Both rules are correct. Find out why the wrong one wins, and move it.',
+      starter: page('h1 {\n  color: tomato;\n}\n\nh1, h2 {\n  color: gray;\n}', '<h1>Chili</h1>\n<h2>For four people</h2>'),
+      hint: 'Both rules pick the heading by its name, so the later one wins. Swap them.',
+      solution: page('h1, h2 {\n  color: gray;\n}\n\nh1 {\n  color: tomato;\n}', '<h1>Chili</h1>\n<h2>For four people</h2>'),
+      tests: [['The heading is tomato', style('h1', 'color', 'tomato')], ['The second heading is still gray', style('h2', 'color', 'gray')], ['There are still two rules', codeHas('^[^{]*\\{[^{]*\\{[^{]*$')], ['The heading has no class', count('h1[class]', 0)]],
+    }),
+    task('medium', 'Color from above', {
+      prompt: 'Everything in the footer should be `white`, and the footer `navy`. Write only **one** rule, and let the paragraphs take the color from the footer.',
+      starter: page('', '<p>The end.</p>\n<div class="footer">\n  <p>Corner Bakery</p>\n  <p>12 Hill Street</p>\n</div>'),
+      hint: 'A single rule for `.footer`, with `background-color` and `color`. The color is passed on to the paragraphs inside.',
+      solution: page('.footer {\n  background-color: navy;\n  color: white;\n}', '<p>The end.</p>\n<div class="footer">\n  <p>Corner Bakery</p>\n  <p>12 Hill Street</p>\n</div>'),
+      tests: [['The footer is navy', style('.footer', 'background-color', 'navy')], ['Its paragraphs are white', style('.footer p', 'color', 'white')], ['The other paragraph is still black', style('body > p', 'color', 'black')], ['There is only one rule', codeHas('^[^{]*\\{[^{]*$')]],
+    }),
+    task('hard', 'Easier to read', {
+      prompt: 'In a long list, it helps when every second line has another color. Give the items number 2, 4 and so on the background `lightgray`, and the last item the color `red`. Don\'t change the HTML.',
+      starter: page('', LIST),
+      hint: 'Two rules: `li:nth-child(even)` and `li:last-child`.',
+      solution: page('li:nth-child(even) {\n  background-color: lightgray;\n}\n\nli:last-child {\n  color: red;\n}', LIST),
+      tests: [['Items 2 and 4 are light gray', style('li:nth-child(even)', 'background-color', 'lightgray')], ['Items 1 and 3 aren\'t', style('li:nth-child(odd)', 'background-color', 'transparent')], ['The last item is red', style('li:nth-child(4)', 'color', 'red')], ['The others aren\'t', style('li:nth-child(-n+3)', 'color', 'black')], ['The items have no classes', count('li[class]', 0)]],
+    }),
+    task('hard', 'Buttons', {
+      prompt: 'Both links have the class `button`. Write the rules:\n\n- every `.button` has the background `lightblue` and the color `navy`\n- a `.button` that is also `.danger` has the background `darkred` and the color `white`\n\nThen give the second link the class `danger`, too.',
+      starter: page('', '<p><a class="button" href="save.html">Save</a></p>\n<p><a class="button" href="delete.html">Delete all</a></p>'),
+      hint: 'Write the rule for `.danger` after the one for `.button`, so that it wins.',
+      solution: page('.button {\n  background-color: lightblue;\n  color: navy;\n}\n\n.danger {\n  background-color: darkred;\n  color: white;\n}', '<p><a class="button" href="save.html">Save</a></p>\n<p><a class="button danger" href="delete.html">Delete all</a></p>'),
+      tests: [['Both links have the class `button`', count('a.button', 2)], ['Only `Delete all` has the class `danger`', text('.button.danger', 'Delete all')], ['`Save` is light blue', style('p:first-of-type a', 'background-color', 'lightblue')], ['Its text is navy', style('p:first-of-type a', 'color', 'navy')], ['`Delete all` is dark red', style('.danger', 'background-color', 'darkred')], ['Its text is white', style('.danger', 'color', 'white')]],
+    }),
+    task('expert', 'Two cards, one rule each', {
+      prompt: 'Both cards have a heading and a paragraph, and the HTML has to stay as it is. Write CSS so that:\n\n- the headings in both cards are `darkblue`\n- the paragraph in the card with the id `today` is `bold`\n- the heading `News` above the cards stays black',
+      starter: page('', '<h2>News</h2>\n<div class="card" id="today">\n  <h2>Today</h2>\n  <p>Free soup at noon.</p>\n</div>\n<div class="card">\n  <h2>Tomorrow</h2>\n  <p>No soup.</p>\n</div>'),
+      hint: 'You need two selectors with a space in them: `.card h2` and `#today p`.',
+      solution: page('.card h2 {\n  color: darkblue;\n}\n\n#today p {\n  font-weight: bold;\n}', '<h2>News</h2>\n<div class="card" id="today">\n  <h2>Today</h2>\n  <p>Free soup at noon.</p>\n</div>\n<div class="card">\n  <h2>Tomorrow</h2>\n  <p>No soup.</p>\n</div>'),
+      tests: [['The headings in the cards are dark blue', style('.card h2', 'color', 'darkblue')], ['`News` is still black', style('body > h2', 'color', 'black')], ['Today\'s paragraph is bold', style('#today p', 'font-weight', 'bold')], ['Tomorrow\'s isn\'t', style('.card:not(#today) p', 'font-weight', 'normal')], ['There are no new classes', count('h2[class], p[class]', 0)]],
+    }),
+    task('expert', 'The price list', {
+      prompt: 'Write the CSS for this list, without changing the HTML:\n\n- all the text on the page is `darkslategray`\n- the prices are `green`\n- every second item has the background `lightyellow`\n- in the last item, everything is `gray`, its price too',
+      starter: page('', '<h1>Ice cream</h1>\n<ul>\n  <li>One scoop <span class="price">$2</span></li>\n  <li>Two scoops <span class="price">$3</span></li>\n  <li>Three scoops <span class="price">$4</span></li>\n  <li>Four scoops <span class="price">sold out</span></li>\n</ul>'),
+      hint: 'The price in the last item has a color of its own from `.price`. So you need a rule that reaches it: `li:last-child .price`.',
+      solution: page('body {\n  color: darkslategray;\n}\n\n.price {\n  color: green;\n}\n\nli:nth-child(even) {\n  background-color: lightyellow;\n}\n\nli:last-child, li:last-child .price {\n  color: gray;\n}', '<h1>Ice cream</h1>\n<ul>\n  <li>One scoop <span class="price">$2</span></li>\n  <li>Two scoops <span class="price">$3</span></li>\n  <li>Three scoops <span class="price">$4</span></li>\n  <li>Four scoops <span class="price">sold out</span></li>\n</ul>'),
+      tests: [['The heading is dark slate gray', style('h1', 'color', 'darkslategray')], ['The first items, too', style('li:not(:last-child)', 'color', 'darkslategray')], ['Their prices are green', style('li:not(:last-child) .price', 'color', 'green')], ['Every second item is light yellow', style('li:nth-child(even)', 'background-color', 'lightyellow')], ['The others aren\'t', style('li:nth-child(odd)', 'background-color', 'transparent')], ['The last item is gray', style('li:last-child', 'color', 'gray')], ['Its price is gray, too', style('li:last-child .price', 'color', 'gray')], ['There are still four prices', count('li > span.price', 4)], ['The items have no classes', count('li[class]', 0)]],
+    }),
+  ],
+  questions: [
+    mc('What does `.menu a` pick?', ['Every link inside an element with the class `menu`', 'Every link with the class `menu`', 'Every element with the class `menu`, and every link', 'Only the first link in the menu'], 0, 'The space means "somewhere inside".', shows('<style>.menu a { color: red; }</style><p class="menu"><a href="b">c</a></p>', style('a', 'color', 'red'))),
+    mc('How do you give an element the classes `card` and `big`?', ['`class="card big"`', '`class="card" class="big"`', '`class="card, big"`', '`class=".card.big"`'], 0, 'One attribute, and a space between the names.', shows('<p class="card big">a</p>', exists('.card.big'))),
+    mc('What color is the text?\n```\n<style>\n  .hot { color: red; }\n  p { color: blue; }\n</style>\n<p class="hot">Soup</p>\n```', ['Red', 'Blue', 'Purple', 'Black'], 0, 'A class is more exact than an element\'s name, so it wins, even when it comes first.', shows('<style>.hot { color: red; } p { color: blue; }</style><p class="hot">Soup</p>', style('p', 'color', 'red'))),
+    mc('Two rules for `h1` give different colors. Which one wins?', ['The later one', 'The earlier one', 'The shorter one', 'Neither, the heading stays black'], 0, 'Both are equally exact, so the order decides.', shows('<style>h1 { color: red; } h1 { color: blue; }</style><h1>a</h1>', style('h1', 'color', 'blue'))),
+    mc('What does `#logo` pick?', ['The element with `id="logo"`', 'Every element with `class="logo"`', 'Every `logo` element', 'The file `logo.svg`'], 0, 'A dot stands for a class, and `#` for an id.', shows('<style>#logo { color: red; }</style><p id="logo">a</p>', style('p', 'color', 'red'))),
+    mc('`body { color: navy; }` is the only rule on the page. Which color does a paragraph have?', ['Navy', 'Black', 'White', 'It has none'], 0, 'The color is passed on to everything inside the page.', shows('<style>body { color: navy; }</style><p>a</p>', style('p', 'color', 'navy'))),
+    mc('Which items does `li:nth-child(even)` pick?', ['Number 2, 4, 6 …', 'Number 1, 3, 5 …', 'Only the second', 'All but the last'], 0, '`odd` would be the others.', shows('<style>li:nth-child(even) { color: red; }</style><ul><li>a</li><li>b</li></ul>', style('li:nth-child(2)', 'color', 'red'))),
+    mc('Why is a class usually better than an id for looks?', ['You can use it for many elements', 'It is faster to type', 'An id can\'t have a color', 'Ids are only for pictures'], 0, 'Each id may stand on a page only once.'),
+    qShort('Which sign stands before a class in CSS?', '.', 'As in `.price`.', shows('<style>.a { color: red; }</style><p class="a">b</p>', attribute('p', 'class', 'a'))),
+  ],
+})

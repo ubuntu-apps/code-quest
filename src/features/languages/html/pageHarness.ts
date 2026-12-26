@@ -10,6 +10,7 @@
 import type { ChallengeCheckResult, ChallengeTestResult, CodeRunResult } from '../LanguagePack'
 import { findMistake } from './htmlMistakes.ts'
 import { FRAME_RIGHTS, pageSource, tidyPage, WIDE } from './pageFrame.ts'
+import { writtenAttribute } from './pictures.ts'
 
 /** One test, as JSON in the lesson file. `at` is the page's width (`WIDE` if not given). */
 export type PageTest = { at?: number } & (
@@ -44,6 +45,8 @@ function openPage(code: string, width: number): Promise<{ page: Document; close:
   frame.setAttribute('sandbox', FRAME_RIGHTS)
   frame.setAttribute('aria-hidden', 'true')
   frame.tabIndex = -1
+  // As on a phone, where scroll bars take no room. Otherwise one that appears would change every width.
+  frame.scrolling = 'no'
   frame.style.cssText = `position: fixed; left: -${width + 100}px; top: 0; width: ${width}px; height: 800px; border: 0; visibility: hidden; color-scheme: light`
   frame.srcdoc = pageSource(code)
   return new Promise((resolve, reject) => {
@@ -59,6 +62,7 @@ function openPage(code: string, width: number): Promise<{ page: Document; close:
         return reject(new Error('The page could not be opened.'))
       }
       tidyPage(page)
+      frame.getBoundingClientRect() // Gives the page its size now: a style that is asked for first would see a width of 0.
       resolve({ page, close: () => frame.remove() })
     }
     document.body.append(frame)
@@ -133,7 +137,7 @@ function findProblem(test: PageTest, page: Document, code: string): string | nul
   if ('attribute' in test) {
     const [, name, value] = test.attribute
     for (const element of elements) {
-      const given = element.getAttribute(name)
+      const given = writtenAttribute(element, name)
       if (given === null) return `${name} is missing.`
       if (value === undefined ? given.trim() === '' : given.trim() !== value) return `${name} is “${given}”.`
     }
@@ -143,7 +147,7 @@ function findProblem(test: PageTest, page: Document, code: string): string | nul
     const [, property, value] = test.style
     for (const element of elements) {
       const given = styleOf(element, property)
-      if (given !== wantedStyle(element, property, value)) return `${property} is ${given}.`
+      if (!sameStyle(given, wantedStyle(element, property, value))) return `${property} is ${given}.`
     }
     return null
   }
@@ -166,10 +170,20 @@ const none = (selector: string) => `There is no ${selector} on the page.`
 
 const styleOf = (element: Element, property: string) => element.ownerDocument.defaultView!.getComputedStyle(element).getPropertyValue(property)
 
+/** Equal, apart from tiny differences: three columns that share 1000px can be 333.328px and 333.344px wide. */
+function sameStyle(given: string, wanted: string): boolean {
+  const LENGTH = /-?\d+(?:\.\d+)?px/g
+  if (given.replace(LENGTH, 'px') !== wanted.replace(LENGTH, 'px')) return false
+  const lengths = wanted.match(LENGTH) ?? []
+  return (given.match(LENGTH) ?? []).every((length, i) => Math.abs(parseFloat(length) - parseFloat(lengths[i]!)) < 0.05)
+}
+
 /** What the browser makes of this value on this element, so `red` and `#ff0000` are the same. */
 function wantedStyle(element: HTMLElement, property: string, value: string): string {
   const twin = element.cloneNode(false) as HTMLElement
   twin.removeAttribute('id')
+  // In a row that is full, the twin would be squeezed.
+  twin.style.setProperty('flex-shrink', '0', 'important')
   twin.style.setProperty(property, value, 'important')
   element.after(twin)
   const wanted = styleOf(twin, property)
