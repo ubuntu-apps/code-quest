@@ -6,6 +6,7 @@ import { pagePartsTopics } from './page-parts.mjs'
 import { flexboxTopics } from './flexbox.mjs'
 import { gridTopics } from './grid.mjs'
 import { screensTopics } from './screens.mjs'
+import { formsTopics } from './forms.mjs'
 
 export const COURSE = [
   { sectionId: 'first_steps', title: 'First steps', filename: 'first_steps.json', topics: firstStepsTopics },
@@ -15,4 +16,5 @@ export const COURSE = [
   { sectionId: 'flexbox', title: 'Flexbox', filename: 'flexbox.json', topics: flexboxTopics },
   { sectionId: 'grid', title: 'Grid', filename: 'grid.json', topics: gridTopics },
   { sectionId: 'screens', title: 'Every screen size', filename: 'screens.json', topics: screensTopics },
+  { sectionId: 'forms', title: 'Forms and tables', filename: 'forms.json', topics: formsTopics },
 ]
