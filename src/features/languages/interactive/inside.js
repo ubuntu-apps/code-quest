@@ -51,6 +51,7 @@ function inside(cq) {
 
   const timers = new Map()
   let clock = 0
+  let today = null
   let nextTimer = 1
   const delay = (ms) => Math.max(0, Number(ms) || 0)
   const call = (fn, args) => {
@@ -91,7 +92,8 @@ function inside(cq) {
     // A browser draws nothing outside the screen, so it wouldn't call these.
     window.requestAnimationFrame = (fn) => start(() => fn(clock), 16, [], false)
     window.cancelAnimationFrame = stop
-    const begin = real.Date.now()
+    const begin = cq.now || real.Date.now()
+    today = () => begin + clock
     window.Date = class Date extends real.Date {
       constructor(...parts) {
         if (parts.length) super(...parts)
@@ -194,6 +196,67 @@ function inside(cq) {
     if (event.target === window) failed(event.error || { name: /^(?:Uncaught )?(\w+Error)/.exec(event.message)?.[1] || 'Error', message: event.message }, event.lineno)
   })
   window.addEventListener('unhandledrejection', (event) => failed(event.reason))
+
+  // ---- What the page saves. A sealed page has no storage of its own, so the app keeps it for the next run. ----
+
+  const ROOM = 1_000_000
+  const stores = {}
+  let saving = false
+  function tellSaved() {
+    if (cq.steps || saving) return
+    saving = true
+    real.setTimeout(() => {
+      saving = false
+      send({ type: 'saved', saved: savedNow() })
+    }, 0)
+  }
+  const savedNow = () => ({ local: Object.fromEntries(stores.local), session: Object.fromEntries(stores.session) })
+
+  function makeStorage(name) {
+    const store = (stores[name] = new Map(Object.entries((cq.saved && cq.saved[name]) || {})))
+    const set = (key, value) => {
+      const [k, v] = [String(key), String(value)]
+      let size = k.length + v.length
+      store.forEach((other, one) => (size += one === k ? 0 : one.length + other.length))
+      if (size > ROOM) throw new DOMException(`Failed to execute 'setItem' on 'Storage': Setting the value of '${k.slice(0, 50)}' exceeded the quota.`, 'QuotaExceededError')
+      store.set(k, v)
+      tellSaved()
+    }
+    const remove = (key) => {
+      if (store.delete(String(key))) tellSaved()
+    }
+    const own = {
+      getItem: (key) => (store.has(String(key)) ? store.get(String(key)) : null),
+      setItem(...args) {
+        if (args.length < 2) throw new TypeError(`Failed to execute 'setItem' on 'Storage': 2 arguments required, but only ${args.length} present.`)
+        set(args[0], args[1])
+      },
+      removeItem: remove,
+      clear() {
+        store.clear()
+        tellSaved()
+      },
+      key: (at) => [...store.keys()][at] ?? null,
+    }
+    const isOwn = (key) => typeof key === 'symbol' || key === 'length' || Object.hasOwn(own, key)
+    const storage = new Proxy(Object.create(Storage.prototype), {
+      get: (target, key) => (key === 'length' ? store.size : Object.hasOwn(own, key) ? own[key] : store.has(key) ? store.get(key) : typeof key === 'symbol' ? Reflect.get(Object.prototype, key) : Object.prototype[key]),
+      set(target, key, value) {
+        if (!isOwn(key)) set(key, value)
+        return true
+      },
+      has: (target, key) => isOwn(key) || store.has(key),
+      deleteProperty(target, key) {
+        remove(key)
+        return true
+      },
+      ownKeys: () => [...store.keys()],
+      getOwnPropertyDescriptor: (target, key) => (store.has(key) ? { value: store.get(key), writable: true, enumerable: true, configurable: true } : undefined),
+    })
+    Object.defineProperty(window, `${name}Storage`, { configurable: true, enumerable: true, get: () => storage })
+  }
+  makeStorage('local')
+  makeStorage('session')
 
   // ---- Pictures. The page can't load any, so the app gives it its own (html/pictures.ts). ----
 
@@ -445,6 +508,11 @@ function inside(cq) {
       ;(nowFocused() || document.body).dispatchEvent(new KeyboardEvent('keyup', about))
     },
     wait: pass,
+    /** As if the page had saved this earlier. `null` takes it away. */
+    store([key, value]) {
+      if (value === null) stores.local.delete(key)
+      else stores.local.set(key, value)
+    },
   }
 
   /** The page as it is now, as HTML: what was typed and ticked becomes part of it. */
@@ -467,9 +535,13 @@ function inside(cq) {
     try {
       await settle()
       await pass(0)
-      for (const step of cq.steps) {
+      for (const [i, step] of cq.steps.entries()) {
         if (dead) return
         const [name] = Object.keys(step)
+        if (name === 'reload' || name === 'reopen') {
+          const { local, session } = savedNow()
+          return send({ type: 'again', saved: { local, session: name === 'reload' ? session : {} }, now: today(), steps: cq.steps.slice(i + 1) })
+        }
         await steps[name](step[name])
         await settle()
         await pass(0)
@@ -479,6 +551,6 @@ function inside(cq) {
       if (!(error instanceof Cannot)) throw error
       problem = error.message
     }
-    if (!dead) send({ type: 'done', html: picture(), lines, sent, problem })
+    if (!dead) send({ type: 'done', html: picture(), lines, sent, problem, saved: savedNow() })
   })
 }

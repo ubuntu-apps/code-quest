@@ -72,6 +72,21 @@ export class InteractiveBuilders extends HtmlBuilders {
     return { wait: ms }
   }
 
+  /** As if the page had saved this text earlier. Mostly followed by `reload()`. */
+  store(key, value) {
+    return { store: [key, value] }
+  }
+
+  /** The page starts again, with what it has saved. */
+  reload() {
+    return { reload: true }
+  }
+
+  /** Somebody closes the page, and comes back later: `sessionStorage` is empty. */
+  reopen() {
+    return { reopen: true }
+  }
+
   // ---- What it looks for, besides the HTML course's tests ----
 
   shown(selector) {
@@ -85,6 +100,11 @@ export class InteractiveBuilders extends HtmlBuilders {
   /** The console has exactly this line. */
   logged(line) {
     return JSON.stringify({ logged: line })
+  }
+
+  /** `localStorage` has this under the key: exactly this text, `null` for nothing, or anything else as JSON. */
+  saved(key, value) {
+    return JSON.stringify({ saved: [key, value] })
   }
 
   /** The cursor is in this field. */

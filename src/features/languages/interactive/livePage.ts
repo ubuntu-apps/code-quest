@@ -31,6 +31,25 @@ export type Step =
   | { type: [selector: string, text: string] }
   | { press: string }
   | { wait: number }
+  /** What the page would have saved earlier. `null` takes it away. */
+  | { store: [key: string, value: string | null] }
+  /** The page starts again, with what it has saved. */
+  | { reload: true }
+  /** The visitor closes the page and comes back later: what was only for this visit is gone. */
+  | { reopen: true }
+
+/** What a page has in `localStorage` and `sessionStorage`. */
+export interface Saved {
+  local: Record<string, string>
+  session: Record<string, string>
+}
+
+/** What a page starts with, if it isn't the first time. */
+export interface Before {
+  saved?: Saved
+  /** The time on its clock, in milliseconds. */
+  now?: number
+}
 
 /** What inside.js tells the app. */
 export type LiveMessage =
@@ -43,7 +62,10 @@ export type LiveMessage =
   | { type: 'sent' }
   /** From `listenTo`: it opened another page, or itself again. */
   | { type: 'left' }
-  | { type: 'done'; html: string; lines: string[]; sent: boolean; problem: string | null }
+  | { type: 'saved'; saved: Saved }
+  /** In a Check: the page has to be opened again for the steps that are left. */
+  | { type: 'again'; saved: Saved; now: number; steps: Step[] }
+  | { type: 'done'; html: string; lines: string[]; sent: boolean; problem: string | null; saved: Saved }
 
 export interface LivePage {
   /** For the frame's `srcdoc`. */
@@ -63,12 +85,12 @@ export function findPageMistake(code: string): FriendlyCodeError | null {
 }
 
 /** The learner's page, ready for a frame's `srcdoc`. The code must have no mistake that `findPageMistake` finds. */
-export function livePage(code: string, steps?: Step[]): LivePage {
+export function livePage(code: string, steps?: Step[], { saved, now }: Before = {}): LivePage {
   const nonce = secret()
   const token = secret()
   const rules = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'nonce-${nonce}'; form-action 'none'; base-uri 'none'`
   const page = pageSource(guardPage(code, nonce), rules, (linesBefore) => {
-    const settings = JSON.stringify({ token, steps, linesBefore, pictures: picturesFor(code) }).replace(/</g, '\\u003c')
+    const settings = JSON.stringify({ token, steps, saved, now, linesBefore, pictures: picturesFor(code) }).replace(/</g, '\\u003c')
     return `<script nonce="${nonce}" data-cq>(${inside})(${settings})</script>`
   })
   return {
