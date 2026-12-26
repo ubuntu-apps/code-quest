@@ -45,7 +45,7 @@ export const styled = (difficulty, title, { html, before = '', after, ...rest })
   task(difficulty, title, { starter: page(before, html), solution: page(after, html), ...rest })
 
 /** A rule for this selector (a pattern) sets this property to this value (a pattern). For what can't be measured, such as `auto`. */
-export const has = (selector, property, value) => codeHas(`${selector}\\s*(,[^{}]*)?\\{[^}]*(?<![\\w-])${property}\\s*:\\s*${value}`)
+export const has = (selector, property, value) => codeHas(`(?:${selector})\\s*(,[^{}]*)?\\{[^}]*(?<![\\w-])${property}\\s*:\\s*${value}`)
 
 /** Elements with the same class. */
 export const boxes = (name, ...words) => words.map((word) => `  <div class="${name}">${word}</div>`).join('\n')
@@ -58,3 +58,7 @@ export const box = (name, ...lines) => `<div class="${name}">\n${lines.join('\n'
 
 /** Boxes in a box. */
 export const inside = (outer, name, ...words) => `<div class="${outer}">\n${boxes(name, ...words)}\n</div>`
+
+/** The same, in a rule that stands within `@media (…)` or another block whose first line matches `query`. */
+export const within = (query, selector, property, value) =>
+  codeHas(`@[^{}]*${query}[^{}]*\\{(?:[^{}]*\\{[^{}]*\\})*[^{}]*?(?:${selector})\\s*(,[^{}]*)?\\{[^}]*(?<![\\w-])${property}\\s*:\\s*${value}`)

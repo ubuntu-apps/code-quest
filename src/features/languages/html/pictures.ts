@@ -60,18 +60,40 @@ const PICTURES: Record<string, string> = {
 
 export const PICTURE_NAMES = Object.keys(PICTURES)
 
-/** Where the learner's own `src` is kept, so that a test sees the name they wrote. */
-const KEPT = 'data-cq-src'
+/** The same picture in three sizes, with its width written on it: `beach-400.svg`, `beach-800.svg`, `beach-1600.svg`. */
+function pictureFor(name: string): string | undefined {
+  if (Object.hasOwn(PICTURES, name)) return PICTURES[name]
+  const [, base, width] = /^(\w+)-(400|800|1600)\.svg$/.exec(name) ?? []
+  if (!base || !Object.hasOwn(PICTURES, `${base}.svg`)) return undefined
+  const svg = PICTURES[`${base}.svg`]!
+  const [w, h] = /viewBox='0 0 (\d+) (\d+)'/.exec(svg)!.slice(1).map(Number) as [number, number]
+  // Where it stays visible when the picture is cut to a square or a strip.
+  const label = `<g transform='translate(${w * 0.28} ${h * 0.68}) scale(${w / 400})'>${box('#000000', -37, -16, 74, 32, 6)}<text y='8' font-family='sans-serif' font-size='24' text-anchor='middle' fill='#ffffff'>${width}</text></g>`
+  return svg.replace(/width='[\d.]+' height='[\d.]+'/, `width='${width}' height='${(Number(width) * h) / w}'`).replace('</svg>', `${label}</svg>`)
+}
 
-/** Puts the pictures into the page's `<img>` tags. A name that isn't here stays, and shows no picture. */
+const address = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`
+
+/** Where the learner's own `src` and `srcset` are kept, so that a test sees the names they wrote. */
+const KEPT = 'data-cq-'
+
+/** Puts the pictures into the page's `<img>` and `<source>` tags. A name that isn't here stays, and shows no picture. */
 export function withPictures(code: string): string {
-  return code.replace(/(<img\b[^<>]*?\s)src\s*=\s*(["']?)([\w.-]+)\2(?=[\s/>])/gi, (whole, start: string, _quote, name: string) => {
-    const svg = Object.hasOwn(PICTURES, name) ? PICTURES[name] : undefined
-    return svg ? `${start}src="data:image/svg+xml,${encodeURIComponent(svg)}" ${KEPT}="${name}"` : whole
-  })
+  return code
+    .replace(/(<(?:img|source)\b[^<>]*?\s)srcset\s*=\s*(["'])([^"'<>]*)\2/gi, (whole, start: string, quote: string, list: string) => {
+      const shown = list.replace(/[\w.-]+\.svg(?=[\s,]|$)/g, (name) => {
+        const svg = pictureFor(name)
+        return svg ? address(svg).replaceAll("'", '%27') : name
+      })
+      return shown === list ? whole : `${start}srcset=${quote}${shown}${quote} ${KEPT}srcset=${quote}${list}${quote}`
+    })
+    .replace(/(<img\b[^<>]*?\s)src\s*=\s*(["']?)([\w.-]+)\2(?=[\s/>])/gi, (whole, start: string, _quote, name: string) => {
+      const svg = pictureFor(name)
+      return svg ? `${start}src="${address(svg)}" ${KEPT}src="${name}"` : whole
+    })
 }
 
 /** An attribute as the learner wrote it. */
 export function writtenAttribute(element: Element, name: string): string | null {
-  return (name === 'src' ? element.getAttribute(KEPT) : null) ?? element.getAttribute(name)
+  return (name === 'src' || name === 'srcset' ? element.getAttribute(KEPT + name) : null) ?? element.getAttribute(name)
 }

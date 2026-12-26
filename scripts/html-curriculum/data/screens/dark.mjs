@@ -1,0 +1,103 @@
+// Every screen size: Light and dark. color-scheme, light-dark() and prefers-color-scheme.
+import { codeHas, codeHasNot, count, exists, fits, makeTopic, mc, MDN, page, PHONE, qShort, shows, snippet, style, task } from '../_builders.mjs'
+import { demo, has, on, sheet, styled, within } from '../_css.mjs'
+
+const NOTE = '<div class="note day">\n  <h2>Day</h2>\n  <p>The owl is asleep.</p>\n</div>\n<div class="note night">\n  <h2>Night</h2>\n  <p>The owl is in the kitchen.</p>\n</div>'
+const SCHEMES = '.day{color-scheme:light} .night{color-scheme:dark}'
+const ld = (a, b) => `light-dark(${a}, ${b})`
+const DARK = 'prefers-color-scheme:\\s*dark'
+
+export default makeTopic({
+  id: 'dark',
+  title: 'Light and dark',
+  paragraphs: [
+    'Many people have set their phone to **dark**. In the evening, a white page is like a flashlight in the face. With a few lines, your page can ask what they would like.',
+    '**Step 1:** say that your page can do both. The browser then makes its own things dark as well: the background, the text, the fields and the scroll bars.\n\n```css\n:root {\n  color-scheme: light dark;\n}\n```',
+    `**Step 2:** for your own colors, there is \`light-dark()\`. The first color is for light, the second for dark. A single part can also be set to one of the two. That is useful for trying it out, because here you see both at once:\n\n${demo(sheet(`${SCHEMES} .note{background-color:${ld('lemonchiffon', 'midnightblue')};color:${ld('black', 'white')};padding:16px}`), NOTE)}`,
+    `**The older way** is a question to the screen. You will see it on many websites, and it can also change things that aren't colors:\n\n\`\`\`css\n@media (prefers-color-scheme: dark) {\n  :root {\n    --paper: black;\n    --ink: white;\n  }\n}\n\`\`\`\n\nWith variables, the rest of the page doesn't need to know about it.`,
+    'Some advice for dark colors:\n\n- Don\'t take pure black with pure white. A very dark gray such as `#181818` and a light gray such as `#e8e8e8` are easier on the eyes.\n- Strong colors look harsh on dark. Take lighter, softer ones for links.\n- Shadows can\'t be seen on dark. A thin line or a slightly lighter box helps.\n- Bright pictures can be dimmed a little: `filter: brightness(0.85)`.',
+    'The preview here is always light. To see your page in the dark, write `color-scheme: dark` for a moment.',
+  ],
+  sandboxCode: page(sheet(`${SCHEMES} .note{background-color:${ld('lemonchiffon', 'midnightblue')};color:${ld('black', 'white')};padding:16px}`), NOTE),
+  sandboxSnippets: [
+    snippet('Fields, too', page(sheet(`${SCHEMES} .note{padding:16px;background-color:Canvas;color:CanvasText}`), '<div class="note day">\n  <input type="text" value="A light field">\n  <button>Light</button>\n</div>\n<div class="note night">\n  <input type="text" value="A dark field">\n  <button>Dark</button>\n</div>')),
+    snippet('With variables', page(sheet(`:root{--paper:${ld('white', '#181818')};--ink:${ld('#222', '#e8e8e8')};--link:${ld('mediumblue', 'lightskyblue')}} ${SCHEMES} .note{background-color:var(--paper);color:var(--ink);padding:16px} a{color:var(--link)}`), '<div class="note day">\n  <p>Text with <a href="a.html">a link</a></p>\n</div>\n<div class="note night">\n  <p>Text with <a href="b.html">a link</a></p>\n</div>')),
+    snippet('Too harsh', page(sheet('.a, .b{padding:20px;line-height:1.6} .a{background-color:black;color:white} .b{background-color:#181818;color:#e0e0e0}'), '<p class="a">Black and white. After a while, the lines begin to dance.</p>\n<p class="b">Dark gray and light gray. This is calmer.</p>')),
+  ],
+  readMore: MDN('Web/CSS/Reference/At-rules/@media/prefers-color-scheme', 'MDN: prefers-color-scheme'),
+  challenges: [
+    styled('easy', 'My page can do both', {
+      html: '<h1>Night bakery</h1>\n<p>Open from 2 to 5. In the night, of course.</p>\n<input type="text" aria-label="Your order">', before: sheet(':root{color-scheme:light}'), after: sheet(':root{color-scheme:light dark}'),
+      prompt: 'Tell the browser that your page can do light **and** dark.',
+      hint: 'Two words stand behind `color-scheme:`.',
+      tests: [['It can do both', has(':root|html', 'color-scheme', '(light\\s+dark|dark\\s+light)\\s*;')]],
+    }),
+    styled('easy', 'Two colors in one line', {
+      html: NOTE, before: sheet(`${SCHEMES} .note{padding:16px;background-color:lightyellow;color:${ld('black', 'white')}}`), after: sheet(`${SCHEMES} .note{padding:16px;background-color:${ld('lightyellow', 'darkslategray')};color:${ld('black', 'white')}}`),
+      prompt: 'By day, the note is right. At night, it should be `darkslategray`. Write both colors into one line.',
+      hint: '`light-dark(lightyellow, darkslategray)`',
+      tests: [['By day, it is yellow', style('.day', 'background-color', 'lightyellow')], ['At night, it is dark', style('.night', 'background-color', 'darkslategray')], ['One line is enough', codeHas('light-dark\\(\\s*lightyellow\\s*,\\s*darkslategray\\s*\\)')]],
+    }),
+    styled('easy', 'Always dark', {
+      html: '<header>\n  <strong>Cinema 7</strong>\n  <input type="text" aria-label="Search">\n</header>\n<p>The rest of the page is light.</p>', before: sheet('header{padding:16px;background-color:#1a1a1a;color:#eee}'), after: sheet('header{padding:16px;background-color:#1a1a1a;color:#eee;color-scheme:dark}'),
+      prompt: 'This header is always dark, but the field in it is bright white. Tell the browser that the header is `dark`. Then the field follows.',
+      hint: '`color-scheme` works for every element.',
+      tests: [['The header is dark', style('header', 'color-scheme', 'dark')], ['So is its field', style('header input', 'color-scheme', 'dark')], ['The text below isn\'t', style('p', 'color-scheme', 'normal')]],
+    }),
+    styled('medium', 'Colors with two faces', {
+      html: '<main>\n  <h1>Moon phases</h1>\n  <p>Full, half, <a href="none.html">none</a>.</p>\n</main>', before: sheet(':root{color-scheme:light dark;--paper:white;--ink:#222;--link:mediumblue} body{background-color:var(--paper);color:var(--ink)} a{color:var(--link)}'), after: sheet(`:root{color-scheme:light dark;--paper:${ld('white', '#181818')};--ink:${ld('#222', '#e8e8e8')};--link:${ld('mediumblue', 'lightskyblue')}} body{background-color:var(--paper);color:var(--ink)} a{color:var(--link)}`),
+      prompt: 'The page uses three variables. Give each a second color for the night:\n\n- `--paper`: `#181818`\n- `--ink`: `#e8e8e8`\n- `--link`: `lightskyblue`\n\nBelow that, nothing changes.',
+      hint: '`--paper: light-dark(white, #181818);`',
+      tests: [['The paper has two colors', codeHas('--paper\\s*:\\s*light-dark\\(\\s*(white|#fff|#ffffff)\\s*,\\s*#181818\\s*\\)')], ['The ink, too', codeHas('--ink\\s*:\\s*light-dark\\(\\s*#222\\s*,\\s*#e8e8e8\\s*\\)')], ['And the links', codeHas('--link\\s*:\\s*light-dark\\(\\s*mediumblue\\s*,\\s*lightskyblue\\s*\\)')], ['By day, all is as before', style('body', 'background-color', 'white')], ['The links, too', style('a', 'color', 'mediumblue')]],
+    }),
+    styled('medium', 'The older way', {
+      html: '<main>\n  <h1>Moon phases</h1>\n  <p>Full, half, none.</p>\n</main>', before: sheet(':root{color-scheme:light dark;--paper:white;--ink:#222} body{background-color:var(--paper);color:var(--ink)}'), after: sheet(':root{color-scheme:light dark;--paper:white;--ink:#222} body{background-color:var(--paper);color:var(--ink)} @media (prefers-color-scheme:dark){:root{--paper:#181818;--ink:#e8e8e8}}'),
+      prompt: 'Now with a question to the screen: if somebody prefers **dark**, `--paper` is `#181818` and `--ink` is `#e8e8e8`. Only the two variables change, in a `:root` within the `@media`.',
+      hint: '`@media (prefers-color-scheme: dark)`',
+      tests: [['The paper gets dark', within(DARK, ':root', '--paper', '#181818')], ['The ink gets light', within(DARK, ':root', '--ink', '#e8e8e8')], ['By day, all is as before', style('body', 'background-color', 'white')], ['The page still uses the variables', has('body', 'background-color', 'var\\(\\s*--paper')]],
+    }),
+    styled('medium', 'Not so bright', {
+      html: '<img src="beach.svg" alt="A beach with an umbrella">\n<div class="card">Bring a lamp.</div>', before: sheet('img{max-width:100%} .card{padding:16px;box-shadow:0 2px 8px silver}'), after: sheet('img{max-width:100%} .card{padding:16px;box-shadow:0 2px 8px silver} @media (prefers-color-scheme:dark){img{filter:brightness(0.8)} .card{box-shadow:none;border:1px solid dimgray}}'),
+      prompt: 'Not everything is a color. If somebody prefers dark:\n\n- pictures are dimmed, with `filter: brightness(0.8)`\n- the card has no shadow (`none`), because nobody would see it. It has a border of `1px solid dimgray` instead',
+      hint: 'There are two rules in the `@media`.',
+      tests: [['Pictures are dimmed', within(DARK, 'img', 'filter', 'brightness\\(\\s*(0?\\.8|80%)\\s*\\)')], ['The shadow is gone', within(DARK, '\\.card', 'box-shadow', 'none')], ['There is a line instead', within(DARK, '\\.card', 'border', '1px\\s+solid\\s+dimgray')], ['By day, there is still a shadow', style('.card', 'box-shadow', '0 2px 8px silver')], ['And bright pictures', style('img', 'filter', 'none')]],
+    }),
+    styled('hard', 'Four lines and their night', {
+      html: `<div class="chat day">\n  <p class="me">Are you awake?</p>\n  <p class="you">No.</p>\n</div>\n<div class="chat night">\n  <p class="me">Are you awake?</p>\n  <p class="you">Now I am.</p>\n</div>`, before: sheet(SCHEMES), after: sheet(`${SCHEMES} .chat{display:flex;flex-direction:column;gap:8px;padding:16px;background-color:${ld('white', '#1b1b22')};color:${ld('#111', '#eee')}} .chat p{margin:0;padding:10px 14px;border-radius:16px} .me{align-self:end;background-color:${ld('lightskyblue', '#1d4e79')}} .you{align-self:start;background-color:${ld('gainsboro', '#33333d')}}`),
+      prompt: 'A chat by day and by night:\n\n- `.chat` is a flex column with a gap of `8px` and a padding of `16px`. Background: `white` and `#1b1b22`. Text: `#111` and `#eee`\n- each `p` has no margin, a padding of `10px 14px`, and corners of `16px`\n- `.me` stands on the right: `lightskyblue` and `#1d4e79`\n- `.you` stands on the left: `gainsboro` and `#33333d`',
+      hint: 'Left and right are `align-self: start` and `end`.',
+      tests: [['The chat is a column', style('.chat', 'flex-direction', 'column')], ...on('.day', { 'By day, the paper is white': 'background-color: white', 'The text is dark': 'color: #111', 'There is a gap': 'row-gap: 8px', 'And a padding': 'padding: 16px' }), ...on('.night', { 'At night, the paper is dark': 'background-color: #1b1b22', 'The text is light': 'color: #eee' }), ...on('.chat p', { 'The bubbles have no margin': 'margin: 0', 'They have a padding': 'padding: 10px 14px', 'They are round': 'border-radius: 16px' }), ['Mine are on the right', style('.me', 'align-self', 'end')], ['Yours are on the left', style('.you', 'align-self', 'start')], ['Mine are blue by day', style('.day .me', 'background-color', 'lightskyblue')], ['And dark blue at night', style('.night .me', 'background-color', '#1d4e79')], ['Yours are gray by day', style('.day .you', 'background-color', 'gainsboro')], ['And dark gray at night', style('.night .you', 'background-color', '#33333d')], ['It fits on a phone', fits(PHONE)]],
+    }),
+    styled('hard', 'Clean up the colors', {
+      html: '<header>Owl post</header>\n<main>\n  <p>Your letter arrives tonight, or it is eaten. <a href="help.html">Help</a></p>\n</main>', before: sheet('body{margin:0;background-color:white;color:#333} header{background-color:gold;color:#333;padding:16px} main{padding:16px} a{color:brown} @media (prefers-color-scheme:dark){body{background-color:#1c1c1c;color:#ddd} header{background-color:#5c4a00;color:#ddd} a{color:burlywood}}'), after: sheet(`:root{color-scheme:light dark;--paper:${ld('white', '#1c1c1c')};--ink:${ld('#333', '#ddd')};--main:${ld('gold', '#5c4a00')};--link:${ld('brown', 'burlywood')}} body{margin:0;background-color:var(--paper);color:var(--ink)} header{background-color:var(--main);padding:16px} main{padding:16px} a{color:var(--link)}`),
+      prompt: 'It works, but the colors are scattered everywhere. Clean up:\n\n- in `:root` stand `color-scheme: light dark`, and four variables with `light-dark()`: `--paper` and `--ink` for the page, `--main` for the background of the header, and `--link` for the links\n- the rest of the page uses only the variables\n- the `@media` goes away',
+      hint: 'The first color is the one from the rule, the second the one from the `@media`.',
+      tests: [['The page can do both', has(':root|html', 'color-scheme', 'light\\s+dark')], ['The paper is right', codeHas('--paper\\s*:\\s*light-dark\\(\\s*(white|#fff|#ffffff)\\s*,\\s*#1c1c1c\\s*\\)')], ['The ink', codeHas('--ink\\s*:\\s*light-dark\\(\\s*#333\\s*,\\s*#ddd\\s*\\)')], ['The main color', codeHas('--main\\s*:\\s*light-dark\\(\\s*gold\\s*,\\s*#5c4a00\\s*\\)')], ['And the links', codeHas('--link\\s*:\\s*light-dark\\(\\s*brown\\s*,\\s*burlywood\\s*\\)')], ['The `@media` is gone', codeHasNot('@media')], ['By day, the header is gold', style('header', 'background-color', 'gold')], ['It uses the variable', has('header', 'background(-color)?', 'var\\(\\s*--main')], ['The links are brown', style('a', 'color', 'brown')], ['The text is dark gray', style('body', 'color', '#333')]],
+    }),
+    task('expert', 'Both next to each other', {
+      prompt: 'Show a design by day and by night. Write a `div` with the class `both`, and in it two `section`, the first with the class `day`, the second with `night`. Each has an `h2`, a `p`, and a `button`.\n\n- `.both` is a grid: as many equal columns as fit, each at least `240px`, with a gap of `16px`\n- `.day` is set to `light`, `.night` to `dark`\n- there is only **one** rule for the look of both `section`: background `floralwhite` and `#20201d`, text `#2b2b2b` and `#e9e6df`, a border of `1px solid` in `tan` and `#55503f`, a padding of `20px`, and corners of `14px`\n- one rule for the buttons: background `sienna` and `#e0a070`, text `white` and `black`, a border of `0`, and a padding of `10px 20px`',
+      starter: page('', ''),
+      hint: '`border: 1px solid light-dark(tan, #55503f);`',
+      solution: page(sheet(`.both{display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px} ${SCHEMES} section{background-color:${ld('floralwhite', '#20201d')};color:${ld('#2b2b2b', '#e9e6df')};border:1px solid ${ld('tan', '#55503f')};padding:20px;border-radius:14px} button{background-color:${ld('sienna', '#e0a070')};color:${ld('white', 'black')};border:0;padding:10px 20px}`), `<div class="both">\n${[['day', 'Good morning', 'Coffee is ready.'], ['night', 'Good night', 'Coffee is a bad idea.']].map(([cls, name, words]) => `  <section class="${cls}">\n    <h2>${name}</h2>\n    <p>${words}</p>\n    <button>Coffee</button>\n  </section>`).join('\n')}\n</div>`),
+      tests: [['Both parts are there', count('.both > section > h2 + p + button', 2)], ['First the day, then the night', exists('.both > section.day + section.night')], ['The grid counts by itself', has('\\.both', 'grid-template(-columns)?', '[^;]*repeat\\(\\s*auto-(fill|fit)\\s*,\\s*minmax\\(\\s*240px')], ['The gap is 16 pixels', style('.both', 'column-gap', '16px')], ...on('.day', { 'The day is light': 'color-scheme: light', 'Its paper is light': 'background-color: floralwhite', 'Its text is dark': 'color: #2b2b2b', 'Its line is brown': 'border: 1px solid tan' }), ...on('.night', { 'The night is dark': 'color-scheme: dark', 'Its paper is dark': 'background-color: #20201d', 'Its text is light': 'color: #e9e6df', 'Its line is darker': 'border: 1px solid #55503f' }), ...on('section', { 'There is a padding': 'padding: 20px', 'The corners are round': 'border-radius: 14px' }), ['By day, the button is dark', style('.day button', 'background-color', 'sienna')], ['With white text', style('.day button', 'color', 'white')], ['At night, it is light', style('.night button', 'background-color', '#e0a070')], ['With black text', style('.night button', 'color', 'black')], ['There is only one rule for the look', codeHasNot('\\.(day|night)\\s*\\{[^}]*(background|[;{\\s]color\\s*:)')], ['It fits on a phone', fits(PHONE)]],
+    }),
+    task('expert', 'A page for day and night', {
+      prompt: 'Write a page with a `header` (with an `h1` and a link) and a `main` (with a picture with an `alt`, and a `p`).\n\n- in `:root` stand `color-scheme: light dark`, and the variables `--paper` (`#fffdf7` and `#17181c`), `--ink` (`#26262b` and `#dedee3`), and `--link` (`#8a2be2` and `#c9a6ff`)\n- the `body` has no margin, and uses paper and ink. All links use `--link`. `header` and `main` have a padding of `1rem`\n- the picture is never wider than its place. For those who prefer dark, it is dimmed with `brightness(0.85)`',
+      starter: page('', ''),
+      hint: 'The colors need `light-dark()`, the picture a `@media (prefers-color-scheme: dark)`.',
+      solution: page(sheet(`:root{color-scheme:light dark;--paper:${ld('#fffdf7', '#17181c')};--ink:${ld('#26262b', '#dedee3')};--link:${ld('#8a2be2', '#c9a6ff')}} body{margin:0;background-color:var(--paper);color:var(--ink)} header, main{padding:1rem} a{color:var(--link)} img{max-width:100%} @media (prefers-color-scheme:dark){img{filter:brightness(0.85)}}`), '<header>\n  <h1>Moth club</h1>\n  <a href="lamps.html">Our favorite lamps</a>\n</header>\n<main>\n  <img src="mountain.svg" alt="Two mountains with snow">\n  <p>We meet wherever somebody has forgotten to turn off the light.</p>\n</main>'),
+      tests: [['There are a heading and a link', exists('header > h1 + a[href]')], ['There are a picture and a text', exists('main > img[alt]:not([alt=""]) + p')], ['The page can do both', has(':root|html', 'color-scheme', 'light\\s+dark')], ['The paper has two colors', codeHas('--paper\\s*:\\s*light-dark\\(\\s*#fffdf7\\s*,\\s*#17181c\\s*\\)')], ['The ink, too', codeHas('--ink\\s*:\\s*light-dark\\(\\s*#26262b\\s*,\\s*#dedee3\\s*\\)')], ['And the links', codeHas('--link\\s*:\\s*light-dark\\(\\s*#8a2be2\\s*,\\s*#c9a6ff\\s*\\)')], ...on('body', { 'By day, the paper is light': 'background-color: #fffdf7', 'The text is dark': 'color: #26262b', 'The page has no margin': 'margin: 0' }), ['It uses the variables', has('body', 'background(-color)?', 'var\\(\\s*--paper')], ['The links have their color', style('a', 'color', '#8a2be2')], ['There is some air', style('header, main', 'padding', '1rem')], ['The picture is never too wide', has('img', 'max-width', '100%')], ['At night, it is dimmed', within(DARK, 'img', 'filter', 'brightness\\(\\s*(0?\\.85|85%)\\s*\\)')], ['It fits on a phone', fits(PHONE)]],
+    }),
+  ],
+  questions: [
+    mc('What does `color-scheme: light dark` say?', ['This page can do both', 'The page is always dark', 'The page changes every minute', 'The first half is light, the second dark'], 0, 'Then the browser also makes fields and scroll bars dark.'),
+    mc('In `light-dark(white, black)`, which color comes when it is dark?', ['`black`', '`white`', 'Gray', 'Both, half and half'], 0, 'The second one is for dark.', shows(page(sheet('p{color-scheme:dark;color:light-dark(red, blue)}'), '<p>a</p>'), style('p', 'color', 'blue'))),
+    mc('What does `@media (prefers-color-scheme: dark)` ask?', ['Whether somebody has set their device to dark', 'Whether it is night', 'Whether the page is dark', 'Whether the lamp is on'], 0, 'It is about a setting, not about the time.'),
+    mc('Why is it a good idea to use variables for the colors?', ['Only the variables have to change, not every rule', 'Variables are darker', 'Otherwise dark doesn\'t work', 'They load faster'], 0, 'One place for all colors.'),
+    mc('Which pair is easiest on the eyes in the dark?', ['`#181818` and `#e8e8e8`', '`black` and `white`', '`black` and `red`', '`#181818` and `#282828`'], 0, 'Very dark gray and light gray. The last pair would be hard to read.'),
+    mc('A shadow around a card can\'t be seen on dark. What helps?', ['A thin line, or a slightly lighter box', 'A darker shadow', 'A larger shadow', 'Nothing'], 0, 'Dark on dark stays dark.'),
+    mc('What can the `@media` do that `light-dark()` can\'t?', ['Change things that aren\'t colors, such as a filter', 'Make the text blue', 'Work on phones', 'Work with variables'], 0, '`light-dark()` is only for colors.'),
+    mc('A header is always dark. How does the field in it get dark, too?', ['The header gets `color-scheme: dark`', 'The field gets an `alt`', 'The page gets `color-scheme: light`', 'It can\'t'], 0, 'It works for every single element.'),
+    qShort('Which function takes one color for light and one for dark?', 'light-dark', '`light-dark(white, black)`'),
+  ],
+})

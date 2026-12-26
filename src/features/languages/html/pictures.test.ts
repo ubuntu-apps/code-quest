@@ -14,8 +14,21 @@ describe('pictures in a page', () => {
     }
   })
 
+  it('shows a picture in several sizes', () => {
+    const code = '<picture>\n<source media="(min-width: 600px)" srcset="mountain.svg">\n<img srcset="beach-400.svg 400w,\n  beach-800.svg 800w, dog.svg 900w" sizes="100vw" src="beach-400.svg" alt="">\n</picture>'
+    const page = new DOMParser().parseFromString(pageSource(code), 'text/html')
+    const img = page.querySelector('img')!
+    expect(img.getAttribute('srcset')).toMatch(/^data:image\/svg\+xml,\S+ 400w,\s+data:image\/svg\+xml,\S+ 800w, dog\.svg 900w$/)
+    expect(decodeURIComponent(img.getAttribute('srcset')!)).toContain('>800</text>')
+    expect(img.src).toMatch(/^data:/)
+    expect(writtenAttribute(img, 'src')).toBe('beach-400.svg')
+    expect(writtenAttribute(img, 'srcset')).toContain('beach-800.svg 800w')
+    expect(writtenAttribute(page.querySelector('source')!, 'srcset')).toBe('mountain.svg')
+    expect(img.getAttribute('sizes')).toBe('100vw')
+  })
+
   it('are well-formed', () => {
-    for (const name of PICTURE_NAMES) {
+    for (const name of [...PICTURE_NAMES, 'cat-400.svg', 'logo-1600.svg']) {
       const svg = decodeURIComponent(image(`<img src="${name}">`).src.split(',').slice(1).join(','))
       expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror'), name).toBeNull()
     }

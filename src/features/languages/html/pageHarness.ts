@@ -45,6 +45,8 @@ function openPage(code: string, width: number): Promise<{ page: Document; close:
   frame.setAttribute('sandbox', FRAME_RIGHTS)
   frame.setAttribute('aria-hidden', 'true')
   frame.tabIndex = -1
+  // As on a phone, where scroll bars take no room. Otherwise one that appears would change every width.
+  frame.scrolling = 'no'
   frame.style.cssText = `position: fixed; left: -${width + 100}px; top: 0; width: ${width}px; height: 800px; border: 0; visibility: hidden; color-scheme: light`
   frame.srcdoc = pageSource(code)
   return new Promise((resolve, reject) => {
@@ -60,6 +62,7 @@ function openPage(code: string, width: number): Promise<{ page: Document; close:
         return reject(new Error('The page could not be opened.'))
       }
       tidyPage(page)
+      frame.getBoundingClientRect() // Gives the page its size now: a style that is asked for first would see a width of 0.
       resolve({ page, close: () => frame.remove() })
     }
     document.body.append(frame)
