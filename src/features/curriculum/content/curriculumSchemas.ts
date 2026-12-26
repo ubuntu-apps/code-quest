@@ -123,6 +123,7 @@ export const languageIndexSchema = z.object({
 })
 
 export const rootIndexSchema = z.object({
+  groups: z.array(z.object({ id: z.string(), title: z.string(), languages: z.array(z.string()) })).optional(),
   languages: z.array(
     z.object({
       id: z.string(),

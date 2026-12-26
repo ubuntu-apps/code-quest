@@ -150,6 +150,8 @@ export interface LanguageIndex {
 }
 
 export interface RootIndex {
+  /** The headings on Home, each with its courses' ids in order. The first course of `languages` is still where a new learner starts. */
+  groups?: { id: string; title: string; languages: string[] }[]
   /** `comingSoon` courses are listed but can't be opened yet (except in admin mode). */
   languages: { id: string; title: string; path: string; comingSoon?: boolean }[]
 }
