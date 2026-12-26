@@ -171,6 +171,8 @@ const styleOf = (element: Element, property: string) => element.ownerDocument.de
 function wantedStyle(element: HTMLElement, property: string, value: string): string {
   const twin = element.cloneNode(false) as HTMLElement
   twin.removeAttribute('id')
+  // In a row that is full, the twin would be squeezed.
+  twin.style.setProperty('flex-shrink', '0', 'important')
   twin.style.setProperty(property, value, 'important')
   element.after(twin)
   const wanted = styleOf(twin, property)
