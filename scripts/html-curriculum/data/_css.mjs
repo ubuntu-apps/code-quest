@@ -62,3 +62,10 @@ export const inside = (outer, name, ...words) => `<div class="${outer}">\n${boxe
 /** The same, in a rule that stands within `@media (…)` or another block whose first line matches `query`. */
 export const within = (query, selector, property, value) =>
   codeHas(`@[^{}]*${query}[^{}]*\\{(?:[^{}]*\\{[^{}]*\\})*[^{}]*?(?:${selector})\\s*(,[^{}]*)?\\{[^}]*(?<![\\w-])${property}\\s*:\\s*${value}`)
+
+/** In `@keyframes name`, this step (a pattern such as `from|0%`) sets this property to this value. */
+export const frame = (name, step, property, value) =>
+  codeHas(`@keyframes\\s+${name}\\s*\\{(?:[^{}]*\\{[^{}]*\\})*?[^{}]*(?<![\\w.])(?:${step})\\s*(,[^{}]*)?\\{[^}]*(?<![\\w-])${property}\\s*:\\s*${value}`)
+
+/** The same as `within`, for people who don't want to see movement. */
+export const calm = (selector, property, value) => within('prefers-reduced-motion\\s*:\\s*reduce', selector, property, value)
