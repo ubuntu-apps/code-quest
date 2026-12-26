@@ -28,9 +28,12 @@ export class Highlighter {
   private readonly groups: { kind: TokenKind; index: number }[]
   private readonly names: NameRule[]
   private readonly caseInsensitive: boolean
+  /** For web pages: colours the code inside `<script>`. */
+  private readonly script: Highlighter | null
 
   constructor(spec: LanguageSpec) {
-    const { tokens, names, caseInsensitive = false } = spec.highlight
+    const { tokens, names, caseInsensitive = false, script } = spec.highlight
+    this.script = script ? new Highlighter({ ...spec, highlight: script }) : null
     this.caseInsensitive = caseInsensitive
     let index = 1
     this.groups = tokens.map(({ kind, pattern }) => {
@@ -50,6 +53,27 @@ export class Highlighter {
   }
 
   highlight(code: string): Token[] {
+    if (!this.script) return this.colour(code)
+    // Lesson text shows single lines of a script, too.
+    if (!/^\s*</.test(code)) return this.script.colour(code)
+    const tokens: Token[] = []
+    const add = (more: Token[]) => more.forEach(({ text, kind }) => push(tokens, text, kind))
+    const scripts = /<script\b[^>]*>/gi
+    let last = 0
+    let m: RegExpExecArray | null
+    while ((m = scripts.exec(code)) !== null) {
+      const from = m.index + m[0].length
+      const close = code.slice(from).search(/<\/script/i)
+      const to = close < 0 ? code.length : from + close
+      add(this.colour(code.slice(last, from)))
+      add(this.script.colour(code.slice(from, to)))
+      last = scripts.lastIndex = to
+    }
+    add(this.colour(code.slice(last)))
+    return tokens
+  }
+
+  private colour(code: string): Token[] {
     const tokens: Token[] = []
     let last = 0
     // The name before this one (`def` in `def greet`); cleared by any other token.

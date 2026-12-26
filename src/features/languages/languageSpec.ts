@@ -59,6 +59,8 @@ export const languageSpecSchema = z
       setupCode: z.boolean(),
       /** The code is a web page, shown next to it while the learner types (PagePreview.tsx). */
       pagePreview: z.boolean().optional(),
+      /** The page has JavaScript, so it runs when the learner says so (ScriptPreview.tsx). */
+      pageScripts: z.boolean().optional(),
     }),
     /** Named word lists, used by the colouring rules and the editor's suggestions. */
     words: z.record(z.string(), z.array(z.string())),
@@ -68,6 +70,8 @@ export const languageSpecSchema = z
       /** The kinds of token, tried in order at each position. A pattern must not need its own capture groups. */
       tokens: z.array(z.object({ kind: tokenKindSchema, pattern: z.string() })),
       names: z.array(nameRuleSchema),
+      /** For web pages: how the code inside `<script>` is coloured, and code without any tag. */
+      script: z.object({ tokens: z.array(z.object({ kind: tokenKindSchema, pattern: z.string() })), names: z.array(nameRuleSchema) }).optional(),
     }),
     /** Which lesson blocks are code that can be tried, rather than sample output or a sketch. */
     tryIt: z.object({
@@ -144,7 +148,7 @@ export const languageSpecSchema = z
   })
   .superRefine((spec, ctx) => {
     const lists = [
-      ...spec.highlight.names.flatMap((rule) => (rule.words ? [rule.words] : [])),
+      ...[...spec.highlight.names, ...(spec.highlight.script?.names ?? [])].flatMap((rule) => (rule.words ? [rule.words] : [])),
       ...spec.editor.suggestKeywords,
       ...spec.editor.suggestFunctions,
     ]

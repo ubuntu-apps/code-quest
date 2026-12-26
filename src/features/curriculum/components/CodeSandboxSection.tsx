@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import { CodeEditor } from '../codeEditor'
 import type { SandboxSnippet, SqlTable } from '../content/types'
 import { PagePreview } from './PagePreview'
+import { ScriptPreview } from './ScriptPreview'
 import { CodeErrorPanel } from './CodeErrorPanel'
 import { SqlTablesNote } from './SqlTablesNote'
 import { sqlTableNames } from '../../languages/sql/sqlTables'
@@ -50,6 +51,8 @@ export function CodeSandboxSection({
 }: CodeSandboxSectionProps) {
   const [expanded, setExpanded] = useState(false)
   const [stdin, setStdin] = useState('')
+  // What the learner typed, as opposed to a sample or a "Try it" block.
+  const [typed, setTyped] = useState<string | null>(null)
   const pack = languagePack(languageId)
   if (!pack) return null
   const suggestNames = pack.hasDatabase ? sqlTableNames(tables) : undefined
@@ -105,7 +108,10 @@ export function CodeSandboxSection({
         className="cq-sandbox-input"
         rows={6}
         value={code}
-        onChange={onCodeChange}
+        onChange={(value) => {
+          setTyped(value)
+          onCodeChange(value)
+        }}
         errorLine={error?.line ?? null}
         errorSummary={error?.detail ? pack.errorSummaryLine(error.detail) : null}
         errorTitle={error?.title ?? null}
@@ -130,21 +136,23 @@ export function CodeSandboxSection({
           />
         </>
       )}
-      {pack.showsPage && runtimeSupported ? <PagePreview code={code} /> : null}
+      {!runtimeSupported ? null : pack.runsPage ? <ScriptPreview code={code} fromLesson={code !== typed} /> : pack.showsPage ? <PagePreview code={code} /> : null}
       {!runtimeSupported && (
         <p className="cq-muted cq-sandbox-unsupported" role="note">
           {CODE_RUNTIME_UNSUPPORTED_MESSAGE}
         </p>
       )}
       <div className="cq-row">
-        <button
-          type="button"
-          className="cq-btn cq-btn--primary"
-          onClick={handleRun}
-          disabled={running || !runtimeSupported}
-        >
-          {pack.showsPage ? 'Find mistakes' : running ? 'Running...' : 'Run code'}
-        </button>
+        {pack.runsPage ? null : (
+          <button
+            type="button"
+            className="cq-btn cq-btn--primary"
+            onClick={handleRun}
+            disabled={running || !runtimeSupported}
+          >
+            {pack.showsPage ? 'Find mistakes' : running ? 'Running...' : 'Run code'}
+          </button>
+        )}
         {running && onStop ? (
           <button type="button" className="cq-btn" onClick={onStop}>
             Stop

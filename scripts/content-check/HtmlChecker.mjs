@@ -1,8 +1,8 @@
 /**
- * Checks HTML and CSS stages by opening the pages in a real browser (PageEngine.mjs), with the
+ * Checks HTML and CSS stages, and interactive pages, by opening the pages in a real browser (PageEngine.mjs), with the
  * app's own checks. Samples and "Try it" blocks must have no mistakes, unless they say so. Every
  * solution must pass, look right on a phone, and neither empty code nor the starter may pass.
- * The questions' checks come from html-curriculum/data/course.mjs.
+ * The questions' checks come from the course's data/course.mjs.
  */
 import { LanguageChecker } from './LanguageChecker.mjs'
 

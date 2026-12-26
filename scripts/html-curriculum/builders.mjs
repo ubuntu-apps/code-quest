@@ -11,6 +11,8 @@ import { CourseBuilders } from '../course-kit/CourseBuilders.mjs'
 const test = (what, at) => JSON.stringify({ ...what, ...(at ? { at } : {}) })
 
 export class HtmlBuilders extends CourseBuilders {
+  static TEST_MODE = 'html_tests'
+
   /** @param {{ prompt: string, starter?: string, hint: string, solution: string, tests: [string, string][] }} spec */
   task(difficulty, title, { prompt, starter = '', hint, solution, tests }) {
     return {
@@ -19,7 +21,7 @@ export class HtmlBuilders extends CourseBuilders {
       starterCode: starter,
       hint,
       solution,
-      validation: { mode: 'html_tests', tests: this._tests(tests) },
+      validation: { mode: this.constructor.TEST_MODE, tests: this._tests(tests) },
     }
   }
 

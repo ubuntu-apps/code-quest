@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { FRAME_RIGHTS, jumpTo, pageSource, PHONE, tidyPage, WIDE } from '../../languages/html/pageFrame'
+import { useEffect, useState } from 'react'
+import { FRAME_RIGHTS, jumpTo, pageSource, tidyPage } from '../../languages/html/pageFrame'
+import { usePageSize } from '../hooks/usePageSize'
+import { PreviewBar } from './PreviewBar'
 
 interface PagePreviewProps {
   code: string
@@ -17,11 +19,9 @@ const MAX_HEIGHT = 420
  */
 export function PagePreview({ code, goal }: PagePreviewProps) {
   const [showGoal, setShowGoal] = useState(false)
-  const [wide, setWide] = useState(false)
   const [shown, setShown] = useState(code)
-  const [space, setSpace] = useState(0)
   const [height, setHeight] = useState(MIN_HEIGHT)
-  const box = useRef<HTMLDivElement>(null)
+  const { box, wide, setWide, space, width, scale } = usePageSize()
 
   // A pause in the typing, so the page doesn't flicker with every letter.
   useEffect(() => {
@@ -29,16 +29,6 @@ export function PagePreview({ code, goal }: PagePreviewProps) {
     return () => clearTimeout(timer)
   }, [code])
 
-  useEffect(() => {
-    const element = box.current
-    if (!element) return
-    const observer = new ResizeObserver(() => setSpace(element.clientWidth))
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-
-  const width = wide ? WIDE : Math.min(PHONE, space || PHONE)
-  const scale = space > 0 ? Math.min(1, space / width) : 1
   const source = showGoal && goal ? goal : shown
 
   const opened = (frame: HTMLIFrameElement) => {
@@ -62,28 +52,9 @@ export function PagePreview({ code, goal }: PagePreviewProps) {
     })
   }
 
-  const choice = (label: string, active: boolean, choose: () => void) => (
-    <button type="button" className={`cq-btn cq-btn--snippet${active ? ' cq-btn--snippet-active' : ''}`} aria-pressed={active} onClick={choose}>
-      {label}
-    </button>
-  )
-
   return (
     <div className="cq-page-preview">
-      <div className="cq-page-preview-bar">
-        {goal ? (
-          <div className="cq-sandbox-snippets" role="group" aria-label="Which page to show">
-            {choice('Your page', !showGoal, () => setShowGoal(false))}
-            {choice('Goal', showGoal, () => setShowGoal(true))}
-          </div>
-        ) : (
-          <span className="cq-label">Your page</span>
-        )}
-        <div className="cq-sandbox-snippets" role="group" aria-label="Screen width">
-          {choice('Phone', !wide, () => setWide(false))}
-          {choice('Computer', wide, () => setWide(true))}
-        </div>
-      </div>
+      <PreviewBar hasGoal={Boolean(goal)} showGoal={showGoal} onShowGoal={setShowGoal} wide={wide} onWide={setWide} />
       <div ref={box} className="cq-page-box" style={{ height: height * scale }}>
         {space > 0 ? (
           <iframe

@@ -12,6 +12,7 @@ import { SqlTablesNote } from './SqlTablesNote'
 import { sqlTableNames } from '../../languages/sql/sqlTables'
 import { CodeErrorPanel } from './CodeErrorPanel'
 import { PagePreview } from './PagePreview'
+import { ScriptPreview } from './ScriptPreview'
 import { ValueDiff } from './ValueDiff'
 import { HighlightedCode } from './HighlightedCode'
 import { reportProblemUrl } from '../reportProblem'
@@ -222,7 +223,11 @@ export function ChallengeCard({
           errorColumn={isRuntimeTests ? (runtimeErr?.column ?? null) : null}
           errorUiEpoch={errorUiEpoch}
         />
-        {pack?.showsPage && !cannotRun ? <PagePreview code={draft} goal={ch.solution} /> : null}
+        {pack?.runsPage && !cannotRun ? (
+          <ScriptPreview code={draft} goal={ch.solution} fromLesson={draft === (ch.starterCode ?? '') || draft === ch.solution} />
+        ) : pack?.showsPage && !cannotRun ? (
+          <PagePreview code={draft} goal={ch.solution} />
+        ) : null}
         {cannotRun ? (
           <p className="cq-muted cq-sandbox-unsupported" role="note">
             {CODE_RUNTIME_UNSUPPORTED_MESSAGE}
