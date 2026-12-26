@@ -20,7 +20,8 @@ export function sheet(compact) {
       depth++
       continue
     }
-    if (text) add(`${text.replace(/:\s*/, ': ')};`)
+    if (/^grid-template-areas:\s*"/.test(text)) add(`grid-template-areas:\n${text.match(/"[^"]*"/g).map((line) => `${'  '.repeat(depth + 1)}${line}`).join('\n')};`)
+    else if (text) add(`${text.replace(/:\s*/, ': ')};`)
     if (end === '}') {
       depth--
       add('}')
@@ -48,6 +49,12 @@ export const has = (selector, property, value) => codeHas(`${selector}\\s*(,[^{}
 
 /** Elements with the same class. */
 export const boxes = (name, ...words) => words.map((word) => `  <div class="${name}">${word}</div>`).join('\n')
+
+/** `item('a', 'One')`: one box with these classes, in a container. */
+export const item = (classes, words = '') => `  <div class="${classes}">${words}</div>`
+
+/** A container with these lines. */
+export const box = (name, ...lines) => `<div class="${name}">\n${lines.join('\n')}\n</div>`
 
 /** Boxes in a box. */
 export const inside = (outer, name, ...words) => `<div class="${outer}">\n${boxes(name, ...words)}\n</div>`

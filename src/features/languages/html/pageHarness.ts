@@ -144,7 +144,7 @@ function findProblem(test: PageTest, page: Document, code: string): string | nul
     const [, property, value] = test.style
     for (const element of elements) {
       const given = styleOf(element, property)
-      if (given !== wantedStyle(element, property, value)) return `${property} is ${given}.`
+      if (!sameStyle(given, wantedStyle(element, property, value))) return `${property} is ${given}.`
     }
     return null
   }
@@ -166,6 +166,14 @@ function findProblem(test: PageTest, page: Document, code: string): string | nul
 const none = (selector: string) => `There is no ${selector} on the page.`
 
 const styleOf = (element: Element, property: string) => element.ownerDocument.defaultView!.getComputedStyle(element).getPropertyValue(property)
+
+/** Equal, apart from tiny differences: three columns that share 1000px can be 333.328px and 333.344px wide. */
+function sameStyle(given: string, wanted: string): boolean {
+  const LENGTH = /-?\d+(?:\.\d+)?px/g
+  if (given.replace(LENGTH, 'px') !== wanted.replace(LENGTH, 'px')) return false
+  const lengths = wanted.match(LENGTH) ?? []
+  return (given.match(LENGTH) ?? []).every((length, i) => Math.abs(parseFloat(length) - parseFloat(lengths[i]!)) < 0.05)
+}
 
 /** What the browser makes of this value on this element, so `red` and `#ff0000` are the same. */
 function wantedStyle(element: HTMLElement, property: string, value: string): string {
