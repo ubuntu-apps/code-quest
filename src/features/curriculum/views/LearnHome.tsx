@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { BellRing, ChevronRight, Compass, Flame, Lock, Snowflake, Zap } from 'lucide-react'
 import type { RootIndex } from '../content/types'
+import { courseGroups } from '../content/courseGroups'
 import { HOME_LEAD } from '../appText'
 import { CatalogListItem } from '../components/CatalogListItem'
 import { FREEZE_EVERY_DAYS, type StreakStatus } from '../progress/streak'
@@ -72,21 +73,29 @@ export function LearnHome({
   const activeCourse = activeCourseId
     ? (displayRootIndex.languages.find((lang) => lang.id === activeCourseId) ?? null)
     : null
+  const groups = courseGroups(displayRootIndex)
   const courseList = (
     <>
       <p className="cq-lead">{HOME_LEAD}</p>
-      <ul className="cq-card-list">
-        {displayRootIndex.languages.map((lang) => (
-          <CatalogListItem
-            key={lang.id}
-            title={lang.title}
-            onClick={() => onOpenLanguage(lang.path, lang.id)}
-            meta={lang.comingSoon ? <span className="cq-card-meta">Coming soon</span> : undefined}
-            locked={lang.comingSoon === true && !canOpenComingSoon}
-            disabled={lang.comingSoon === true && !canOpenComingSoon}
-          />
-        ))}
-      </ul>
+      {groups.map((group) => (
+        <section key={group.id} className="cq-course-group" aria-labelledby={`cq-group-${group.id}`}>
+          <h2 id={`cq-group-${group.id}`} className="cq-course-group-title">
+            {group.title}
+          </h2>
+          <ul className="cq-card-list">
+            {group.courses.map((lang) => (
+              <CatalogListItem
+                key={lang.id}
+                title={lang.title}
+                onClick={() => onOpenLanguage(lang.path, lang.id)}
+                meta={lang.comingSoon ? <span className="cq-card-meta">Coming soon</span> : undefined}
+                locked={lang.comingSoon === true && !canOpenComingSoon}
+                disabled={lang.comingSoon === true && !canOpenComingSoon}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
     </>
   )
 
@@ -94,34 +103,43 @@ export function LearnHome({
     <div className="cq-stack">
       <div className="cq-home-head">
         <h1 className="cq-title">Home</h1>
-        {activeCourse ? (
-          <div className="cq-course-switch" role="group" aria-label="Your course">
-            {displayRootIndex.languages.map((lang) => {
-              const soon = lang.comingSoon === true && !canOpenComingSoon
-              const current = lang.id === activeCourse.id
-              return (
-                <button
-                  key={lang.id}
-                  type="button"
-                  className={`cq-course-switch-btn${current ? ' cq-course-switch-btn--current' : ''}`}
-                  aria-pressed={current}
-                  disabled={soon}
-                  title={soon ? `${lang.title}: coming soon` : undefined}
-                  onClick={() => onSelectCourse?.(lang.id)}
-                >
-                  {lang.title}
-                  {soon ? (
-                    <>
-                      <Lock size={12} aria-hidden />
-                      <span className="cq-sr-only">, coming soon</span>
-                    </>
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
-        ) : null}
       </div>
+      {activeCourse ? (
+        <div className="cq-course-switches">
+          {groups.map((group) => (
+            <div key={group.id} className="cq-course-switch-group" role="group" aria-labelledby={`cq-switch-${group.id}`}>
+              <span id={`cq-switch-${group.id}`} className="cq-course-switch-title">
+                {group.title}
+              </span>
+              <div className="cq-course-switch">
+                {group.courses.map((lang) => {
+                  const soon = lang.comingSoon === true && !canOpenComingSoon
+                  const current = lang.id === activeCourse.id
+                  return (
+                    <button
+                      key={lang.id}
+                      type="button"
+                      className={`cq-course-switch-btn${current ? ' cq-course-switch-btn--current' : ''}`}
+                      aria-pressed={current}
+                      disabled={soon}
+                      title={soon ? `${lang.title}: coming soon` : undefined}
+                      onClick={() => onSelectCourse?.(lang.id)}
+                    >
+                      {lang.title}
+                      {soon ? (
+                        <>
+                          <Lock size={12} aria-hidden />
+                          <span className="cq-sr-only">, coming soon</span>
+                        </>
+                      ) : null}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
       {activeCourse ? (
         <button
           type="button"
