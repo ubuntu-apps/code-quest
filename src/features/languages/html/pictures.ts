@@ -77,9 +77,25 @@ const address = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`
 /** Where the learner's own `src` and `srcset` are kept, so that a test sees the names they wrote. */
 const KEPT = 'data-cq-'
 
+/** The app's pictures by name, for a page whose scripts may ask for them: all of them, and the other sizes that `code` names. */
+export function picturesFor(code: string): Record<string, string> {
+  const names = [...PICTURE_NAMES, ...(code.match(/\w+-(?:400|800|1600)\.svg/g) ?? [])]
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const svg = pictureFor(name)
+      return svg ? [[name, address(svg)]] : []
+    }),
+  )
+}
+
 /** Puts the pictures into the page's `<img>` and `<source>` tags. A name that isn't here stays, and shows no picture. */
 export function withPictures(code: string): string {
-  return code
+  // Not into the scripts: there it could break a text (an interactive page looks after those itself).
+  return code.replace(/(<script\b[\s\S]*?(?:<\/script|$))|((?:(?!<script\b)[\s\S])+)/gi, (_whole, script?: string, html?: string) => script ?? inHtml(html!))
+}
+
+function inHtml(html: string): string {
+  return html
     .replace(/(<(?:img|source)\b[^<>]*?\s)srcset\s*=\s*(["'])([^"'<>]*)\2/gi, (whole, start: string, quote: string, list: string) => {
       const shown = list.replace(/[\w.-]+\.svg(?=[\s,]|$)/g, (name) => {
         const svg = pictureFor(name)

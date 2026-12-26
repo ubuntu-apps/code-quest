@@ -28,14 +28,34 @@ export class InteractiveBuilders extends HtmlBuilders {
     return Array.from({ length: times }, () => ({ click: selector }))
   }
 
-  click(selector) {
-    return { click: selector }
+  /** A click in the middle, or at a place: `click('#field', 10, 20)`. */
+  click(selector, ...at) {
+    return { click: at.length ? [selector, ...at] : selector }
+  }
+
+  doubleClick(selector) {
+    return { doubleClick: selector }
+  }
+
+  /** The mouse moves there, without a click. `point(null)` leaves the page. */
+  point(selector, ...at) {
+    return { point: at.length ? [selector, ...at] : selector }
+  }
+
+  /** The mouse or a finger goes down there, and stays. */
+  down(selector, ...at) {
+    return { down: at.length ? [selector, ...at] : selector }
+  }
+
+  up(selector, ...at) {
+    return { up: at.length ? [selector, ...at] : selector }
   }
 
   type(selector, text) {
     return { type: [selector, text] }
   }
 
+  /** One key, such as `Enter`, `Tab` or `Shift+Tab`. The browser does what it always does with it. */
   press(key) {
     return { press: key }
   }

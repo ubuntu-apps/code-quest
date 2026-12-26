@@ -6,5 +6,5 @@ export { MDN, PHONE } from '../../html-curriculum/data/_builders.mjs'
 export const {
   makeTopic, makeProject, snippet, mc, qShort, code, output, task, live, shows, mistake,
   exists, count, text, order, attribute, style, row, column, gap, fits, codeHas, codeHasNot,
-  after, click, clicks, type, press, wait, shown, hidden, logged, focused,
+  after, click, clicks, doubleClick, point, down, up, type, press, wait, shown, hidden, logged, focused,
 } = new InteractiveBuilders().exports()

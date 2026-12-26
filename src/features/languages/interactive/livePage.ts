@@ -6,6 +6,7 @@
  */
 import type { FriendlyCodeError } from '../LanguagePack'
 import { pageSource } from '../html/pageFrame.ts'
+import { picturesFor } from '../html/pictures.ts'
 import { mistakeIn } from '../html/pageHarness.ts'
 import { findScriptMistake, guardPage } from './guardScripts.ts'
 import inside from './inside.js?raw'
@@ -18,7 +19,18 @@ import inside from './inside.js?raw'
 export const LIVE_RIGHTS = 'allow-scripts allow-forms'
 
 /** What a Check does on the page before it looks. */
-export type Step = { click: string } | { type: [selector: string, text: string] } | { press: string } | { wait: number }
+/** An element, or a place in it: `['#field', 10, 20]`, in pixels from its top left corner. */
+export type Where = string | [selector: string, x: number, y: number]
+
+export type Step =
+  | { click: Where }
+  | { doubleClick: string }
+  | { point: Where | null }
+  | { down: Where }
+  | { up: Where }
+  | { type: [selector: string, text: string] }
+  | { press: string }
+  | { wait: number }
 
 /** What inside.js tells the app. */
 export type LiveMessage =
@@ -56,7 +68,7 @@ export function livePage(code: string, steps?: Step[]): LivePage {
   const token = secret()
   const rules = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'nonce-${nonce}'; form-action 'none'; base-uri 'none'`
   const page = pageSource(guardPage(code, nonce), rules, (linesBefore) => {
-    const settings = JSON.stringify({ token, steps, linesBefore }).replace(/</g, '\\u003c')
+    const settings = JSON.stringify({ token, steps, linesBefore, pictures: picturesFor(code) }).replace(/</g, '\\u003c')
     return `<script nonce="${nonce}" data-cq>(${inside})(${settings})</script>`
   })
   return {
