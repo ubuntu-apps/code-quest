@@ -320,6 +320,12 @@ function inside(cq) {
   let sent = false
   window.addEventListener('submit', (event) => {
     if (event.defaultPrevented) return
+    if (event.target.getAttribute('method')?.toLowerCase() === 'dialog') {
+      // The browser closes the dialog itself. In a Check, our own `close` has to know.
+      if (!cq.steps) return
+      event.preventDefault()
+      return event.target.closest('dialog')?.close(event.submitter?.value)
+    }
     event.preventDefault()
     sent = true
     send({ type: 'sent' })
@@ -363,7 +369,7 @@ function inside(cq) {
   // when it moves. So the page's own focus events are replaced by these.
   let focused = null
   const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]'
-  const canFocus = (element) => element.matches(FOCUSABLE) && !element.disabled && element.getClientRects().length > 0
+  const canFocus = (element) => element.matches(FOCUSABLE) && !element.disabled && element.getClientRects().length > 0 && (!element.checkVisibility || element.checkVisibility()) && !element.closest('[inert]')
   for (const type of ['focus', 'blur', 'focusin', 'focusout']) window.addEventListener(type, (event) => event.isTrusted && event.stopImmediatePropagation(), true)
   function moveFocus(next) {
     const last = focused
@@ -384,6 +390,35 @@ function inside(cq) {
   }
   const nowFocused = () => (focused && focused.isConnected && !focused.disabled ? focused : null)
   Object.defineProperty(document, 'activeElement', { get: () => nowFocused() || document.body })
+
+  // A dialog takes the focus when it opens, and gives it back when it closes.
+  const openedFrom = new WeakMap()
+  // The browser tells about closing a little later: a Check waits for it.
+  let closing = null
+  const { showModal, show: showDialog, close: closeDialog } = HTMLDialogElement.prototype
+  const opening = (open) =>
+    function () {
+      const before = nowFocused()
+      const isNew = !this.open
+      open.call(this)
+      if (!isNew) return
+      openedFrom.set(this, before)
+      moveFocus([...this.querySelectorAll('[autofocus]')].find(canFocus) || [...this.querySelectorAll(FOCUSABLE)].find(canFocus) || null)
+    }
+  HTMLDialogElement.prototype.showModal = opening(showModal)
+  HTMLDialogElement.prototype.show = opening(showDialog)
+  HTMLDialogElement.prototype.close = function (...value) {
+    const wasOpen = this.open
+    if (wasOpen && cq.steps) {
+      closing = new Promise((resolve) => {
+        this.addEventListener('close', resolve, { once: true })
+        real.setTimeout(resolve, 200)
+      })
+    }
+    closeDialog.apply(this, value)
+    const before = openedFrom.get(this)
+    if (wasOpen && before && before.isConnected && canFocus(before)) before.focus()
+  }
 
   // ---- The pointer ----
 
@@ -440,7 +475,8 @@ function inside(cq) {
   /** What the browser itself does with a key, unless the page has said no. */
   function keyDoes(key, element, shift) {
     if (key === 'Tab') {
-      const all = [...document.querySelectorAll(FOCUSABLE)].filter((one) => canFocus(one) && one.tabIndex >= 0)
+      const modal = [...document.querySelectorAll(':modal')].pop() || document
+      const all = [...modal.querySelectorAll(FOCUSABLE)].filter((one) => canFocus(one) && one.tabIndex >= 0)
       const at = all.indexOf(element)
       const next = shift ? all[at < 0 ? all.length - 1 : at - 1] : all[at + 1]
       if (next) next.focus()
@@ -543,6 +579,7 @@ function inside(cq) {
           return send({ type: 'again', saved: { local, session: name === 'reload' ? session : {} }, now: today(), steps: cq.steps.slice(i + 1) })
         }
         await steps[name](step[name])
+        await closing
         await settle()
         await pass(0)
       }

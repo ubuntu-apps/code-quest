@@ -125,7 +125,8 @@ export function findProblem(test: PageTest, page: Document, code: string): strin
   if ('shown' in test || 'hidden' in test) {
     const selector = 'shown' in test ? test.shown : test.hidden
     const elements = [...page.querySelectorAll(selector)]
-    const seen = elements.some((element) => element.getClientRects().length > 0)
+    // What is in a closed `<details>` still has its place, but can't be seen.
+    const seen = elements.some((element) => element.getClientRects().length > 0 && (element.checkVisibility?.() ?? true))
     if ('hidden' in test) return seen ? `${selector} can still be seen.` : null
     return seen ? null : elements.length ? `${selector} can't be seen.` : none(selector)
   }
