@@ -8,7 +8,7 @@
 import type { FriendlyCodeError } from '../LanguagePack.ts'
 import { CODE_START, DATA_START, REGISTERS, type Operation, type Program } from './assembler.ts'
 
-const STACK_TOP = 0x7ffffff0
+export const STACK_TOP = 0x7ffffff0
 const STACK_SIZE = 1 << 16
 /** `ra` at the start: a `ret` from there ends the program. */
 const END = CODE_START - 4
@@ -144,6 +144,10 @@ export class Machine {
         return this.print(String.fromCodePoint(value & 0xff))
       case 34:
         return this.print(hex(value))
+      case 35:
+        return this.print(`0b${(value >>> 0).toString(2).padStart(32, '0')}`)
+      case 36:
+        return this.print(String(value >>> 0))
       case 10:
       case 93:
         this.ended = true
@@ -285,6 +289,11 @@ export class Machine {
 export function showValue(register: number, value: number): string {
   const isAddress = register === SP || register === 1 || (value >= DATA_START && value < DATA_START + STACK_SIZE)
   return isAddress ? hex(value) : String(value)
+}
+
+/** The same 32 bits, written in another way. */
+export function inBase(value: number, base: 2 | 16): string {
+  return `${base === 2 ? '0b' : '0x'}${(value >>> 0).toString(base)}`
 }
 
 /** The registers a program uses, in the order of their numbers. */

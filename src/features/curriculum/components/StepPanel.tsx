@@ -8,6 +8,12 @@ interface StepPanelProps {
   setup?: string
 }
 
+const BASES = [
+  ['Numbers', 10],
+  ['Hex', 16],
+  ['Bits', 2],
+] as const
+
 type Harness = typeof import('../../languages/assembly/asmHarness')
 
 /**
@@ -18,6 +24,7 @@ export function StepPanel({ code, setup }: StepPanelProps) {
   const [harness, setHarness] = useState<Harness | null>(null)
   const [at, setAt] = useState<{ code: string; moment: Moment } | null>(null)
   const [expanded, setExpanded] = useState(false)
+  const [base, setBase] = useState<10 | 16 | 2>(10)
   const listing = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
@@ -82,12 +89,21 @@ export function StepPanel({ code, setup }: StepPanelProps) {
       </div>
       {registers.length > 0 ? (
         <>
-          <span className="cq-label">Registers</span>
-          <dl className="cq-steps-registers">
-            {registers.map(({ name, value, isNew }) => (
+          <div className="cq-page-preview-bar">
+            <span className="cq-label">Registers</span>
+            <div className="cq-sandbox-snippets" role="group" aria-label="How to write the numbers">
+              {BASES.map(([label, choice]) => (
+                <button key={label} type="button" className={`cq-btn cq-btn--snippet${base === choice ? ' cq-btn--snippet-active' : ''}`} aria-pressed={base === choice} onClick={() => setBase(choice)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <dl className={`cq-steps-registers${base === 2 ? ' cq-steps-registers--wide' : ''}`}>
+            {registers.map(({ name, value, number, isNew }) => (
               <div key={name} className={isNew ? 'cq-steps-new' : undefined}>
                 <dt>{name}</dt>
-                <dd>{value}</dd>
+                <dd>{base === 10 ? value : harness.inBase(number, base)}</dd>
               </div>
             ))}
           </dl>

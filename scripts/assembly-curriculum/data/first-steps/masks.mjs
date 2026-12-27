@@ -1,0 +1,47 @@
+// First steps: Masks. Single bits with and, or, xor.
+import { bytes, calling, code, holding, makeProject, makeTopic, matches, mc, output, prints, qShort, register, returns, snippet, starting, task, textAt, words } from '../_builders.mjs'
+import { LINE, PRINT, RISCV, WIKI } from '../_asm.mjs'
+export default makeTopic({
+  id: 'masks',
+  title: 'Switches in a number',
+  paragraphs: [
+    'One register can hold 32 switches: every bit is one, on or off. File permissions, keys that are pressed and network packets are often saved like this. To work with single bits, there are three instructions.',
+    '**`and` keeps.** A bit is only 1 if it is 1 in both numbers. The second number is called a **mask**: where it has a 1, the bit stays, and everywhere else there will be a 0.',
+    code('li t0, 0b10110111\nandi t1, t0, 0b1111    # 0111: only the last four'),
+    '**`or` switches on.** A bit is 1 if it is 1 in one of them:',
+    code('li t0, 0b0001\nori t0, t0, 0b0100     # 0101'),
+    '**`xor` turns over.** A bit is 1 if the two are different. Where the mask has a 1, on becomes off, and off becomes on:',
+    code('li t0, 0b0101\nxori t0, t0, 0b0001    # 0100'),
+    '**Switching off** needs two steps: a mask with a 0 in this place, and ones everywhere else. `not` turns over all bits, so you get it from the opposite:',
+    code('li t0, 0b0111\nli t1, 0b0010\nnot t1, t1             # everything but this one\nand t0, t0, t1         # 0101'),
+    '**Is it on?** Take `andi` with the mask. If the result is 0, it is off. `snez` ("set if not equal to zero") makes a clean 0 or 1 out of it:',
+    code('li t0, 0b0111\nandi t1, t0, 0b0100\nsnez t1, t1            # 1: it is on'),
+    'In C, the same is written with `&`, `|`, `^` and `~`.',
+  ],
+  sandboxCode: 'li t0, 0b0101\nori t0, t0, 0b1000\nandi t1, t0, 0b0011\nxori t0, t0, 0b0001',
+  sandboxSnippets: [snippet('Switch off', 'li t0, 0b0111\nli t1, 0b0010\nnot t1, t1\nand t0, t0, t1'), snippet('Is it on?', 'li t0, 0b0111\nandi t1, t0, 0b0100\nsnez t1, t1')],
+  readMore: WIKI('Mask_(computing)', 'Masks'),
+  challenges: [
+    task('easy', 'Only the last four', { prompt: 'Put the last four bits of `t0` into `t1`. All others are 0.', setup: 'li t0, 0b11011001', starter: '# t0 is 0b11011001\n', hint: '`andi` with four ones.', solution: 'andi t1, t0, 0b1111', tests: [['1001', register('t1', 9)], ['Works with other numbers', starting({ t0: 0xabc }, register('t1', 12))]] }),
+    task('easy', 'Switch it on', { prompt: 'Switch on the bit `0b1000` in `t0`. All others stay as they are.', setup: 'li t0, 0b0010', starter: '# t0 is 0b0010\n', hint: '`ori`', solution: 'ori t0, t0, 0b1000', tests: [['1010', register('t0', 10)], ['It was on already', starting({ t0: 8 }, register('t0', 8))], ['The others stay', starting({ t0: 7 }, register('t0', 15))]] }),
+    task('easy', 'Turn it over', { prompt: 'The light is the last bit of `t0`. If it is on, switch it off, and the other way round. The other bits stay as they are.', setup: 'li t0, 0b0110', starter: '# t0 is 0b0110\n', hint: '`xori` with 1.', solution: 'xori t0, t0, 1', tests: [['On', register('t0', 7)], ['Off again', starting({ t0: 7 }, register('t0', 6))]] }),
+    task('medium', 'Switch it off', { prompt: 'Switch off the bit `0b0100` in `t0`. All others stay as they are, whether it was on or not.', setup: 'li t0, 0b0111', starter: '# t0 is 0b0111\n', hint: 'Put the bit into `t1`, turn everything over with `not`, and then `and`.', solution: 'li t1, 0b0100\nnot t1, t1\nand t0, t0, t1', tests: [['0011', register('t0', 3)], ['It was off already', starting({ t0: 3 }, register('t0', 3))], ['The others stay', starting({ t0: 0x7f4 }, register('t0', 0x7f0))]] }),
+    task('medium', 'Is it on?', { prompt: 'Put 1 into `a0` if the bit `0b10000` in `t0` is on, otherwise 0.', setup: 'li t0, 0b10110', starter: '# t0 is 0b10110\n', hint: '`andi`, and then `snez`.', solution: 'andi a0, t0, 0b10000\nsnez a0, a0', tests: [['It is on', register('a0', 1)], ['It is off', starting({ t0: 0b01111 }, register('a0', 0))], ['Others don\'t count', starting({ t0: 0b1110000 }, register('a0', 1))]] }),
+    task('medium', 'Who may do what?', { prompt: 'On Linux, 4 means reading, 2 writing, and 1 running a file. `t0` holds what Ada may do, and `t1` what Tim may do. Put into `t2` what **both** may do, and into `t3` what **at least one** of them may do.', setup: 'li t0, 6\nli t1, 5', starter: '# t0 is 6 (4 + 2), and t1 is 5 (4 + 1)\n', hint: 'Both: `and`. At least one: `or`.', solution: 'and t2, t0, t1\nor t3, t0, t1', tests: [['Both may read', register('t2', 4)], ['Together, they may do everything', register('t3', 7)], ['Nothing in common', starting({ t0: 4, t1: 3 }, register('t2', 0))]] }),
+    task('hard', 'The green part', { prompt: '`t0` holds a color as `0xRRGGBB`. Put its green part into `a0`: for `0xff8010`, that is `0x80`.', setup: 'li t0, 0xff8010', starter: '# t0 is 0xff8010\n', hint: 'Shift it to the right by 8, and then keep only the last eight bits with `0xff`.', solution: 'srli a0, t0, 8\nandi a0, a0, 0xff', tests: [['0x80', register('a0', 0x80)], ['Works with other colors', starting({ t0: 0x123456 }, register('a0', 0x34))], ['No green', starting({ t0: 0xff00ff }, register('a0', 0))]] }),
+    task('hard', 'Bit number n', { prompt: 'Put the bit number `t1` of `t0` into `a0`, as 0 or 1. The last bit has the number 0.', setup: 'li t0, 0b1010\nli t1, 3', starter: '# t0 is 0b1010, and t1 is 3\n', hint: 'Shift `t0` to the right with `srl`, by `t1`. Then the bit is the last one.', solution: 'srl a0, t0, t1\nandi a0, a0, 1', tests: [['Bit 3 is 1', register('a0', 1)], ['Bit 0 is 0', starting({ t0: 10, t1: 0 }, register('a0', 0))], ['The very first one', starting({ t0: -1, t1: 31 }, register('a0', 1))]] }),
+    task('expert', 'Swap without a third register', { prompt: 'Swap `t0` and `t1`, and use no other register. With three times `xor`, it works: the first puts the difference into `t0`.', setup: 'li t0, 12\nli t1, 99', starter: '# t0 is 12, and t1 is 99\n', hint: '`xor t0, t0, t1`, then `xor t1, t0, t1`, then `xor t0, t0, t1`.', solution: 'xor t0, t0, t1\nxor t1, t0, t1\nxor t0, t0, t1', tests: [['t0', register('t0', 99)], ['t1', register('t1', 12)], ['Works with other numbers', starting({ t0: -5, t1: 5 }, register('t1', -5))], ['No other register', JSON.stringify({ avoids: '\\b(t[2-6]|s\\d+|a\\d)\\b' })]] }),
+    task('expert', 'Change only the blue', { prompt: '`t0` holds a color as `0xRRGGBB`, and `t1` a new value for blue, from 0 to 255. Put the color with the new blue into `a0`.', setup: 'li t0, 0x336699\nli t1, 0x0f', starter: '# t0 is 0x336699, and t1 is 0x0f\n', hint: 'First switch off the last eight bits. `andi` can take -256: that is ones everywhere, but not in the last eight. Then `or`.', solution: 'andi a0, t0, -256\nor a0, a0, t1', tests: [['0x33660f', register('a0', 0x33660f)], ['Works with other colors', starting({ t0: 0xffffff, t1: 0 }, register('a0', 0xffff00))]] }),
+  ],
+  questions: [
+    mc('What does `1100` and `1010` give?', ['1000', '1110', '0110', '0001'], 0, 'Only where both have a 1.', { code: 'li t0, 0b1100\nandi a0, t0, 0b1010\nli a7, 1\necall', output: '8' }),
+    mc('And with `or`?', ['1110', '1000', '0110', '1111'], 0, 'Where at least one has a 1.', { code: 'li t0, 0b1100\nori a0, t0, 0b1010\nli a7, 1\necall', output: '14' }),
+    mc('And with `xor`?', ['0110', '1000', '1110', '0000'], 0, 'Where they are different.', { code: 'li t0, 0b1100\nxori a0, t0, 0b1010\nli a7, 1\necall', output: '6' }),
+    mc('What is a mask?', ['A number that says which bits you mean', 'A secret instruction', 'A register without a name', 'A kind of loop'], 0, 'It has a 1 in each of these places.'),
+    mc('What does a number `xor` itself give?', ['0', '1', 'The number', 'Its opposite'], 0, 'No bit is different.', { code: 'li t0, 77\nxor a0, t0, t0\nli a7, 1\necall', output: '0' }),
+    mc('How do you switch a bit off?', ['`and` with everything but this bit', '`or` with this bit', '`xor` with 0', '`add` with -1'], 0, '`xor` with the bit would switch it on if it was off.'),
+    mc('What does `snez a0, t0` do?', ['It puts 1 into `a0` if `t0` isn\'t 0, otherwise 0', 'It jumps if `t0` is 0', 'It turns over all bits', 'It counts the ones'], 0, 'Good for a clean yes or no.', { code: 'li t0, 48\nsnez a0, t0\nli a7, 1\necall', output: '1' }),
+    mc('Which sign does C use for `xor`?', ['`^`', '`&`', '`|`', '`!`'], 0, 'It doesn\'t mean "to the power of" there.'),
+    qShort('Which number does `andi t1, t0, 1` give if `t0` is 7?', '1', 'The last bit of 7 (`111`) is on.', { code: 'li t0, 7\nandi a0, t0, 1\nli a7, 1\necall', output: '1' }),
+  ],
+})

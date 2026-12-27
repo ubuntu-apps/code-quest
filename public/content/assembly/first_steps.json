@@ -516,6 +516,2371 @@
           }
         ]
       }
+    },
+    {
+      "id": "calculating",
+      "title": "Calculating",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "too_large",
+          "label": "Too large",
+          "code": "li t0, 2147483647\naddi t0, t0, 1"
+        },
+        {
+          "id": "divide_by_zero",
+          "label": "Divide by zero",
+          "code": "li t0, 7\ndiv t1, t0, zero\nrem t2, t0, zero"
+        },
+        {
+          "id": "less_than_zero",
+          "label": "Less than zero",
+          "code": "li t0, -17\nli t1, 5\ndiv t2, t0, t1\nrem t3, t0, t1"
+        }
+      ],
+      "intro": {
+        "title": "Calculating",
+        "bodyMarkdown": "A processor can add, subtract, multiply and divide. Each of these is one instruction, and each has exactly two numbers to work with.\n\n```\nli t0, 17\nli t1, 5\nmul t2, t0, t1    # 85\ndiv t3, t0, t1    # 3\nrem t4, t0, t1    # 2\n```\n\n`div` only gives whole numbers: 17 / 5 is 3. What is left over comes from `rem` (\"remainder\"), like `%` in C.\n\n**One step at a time.** A longer calculation has to be taken apart. The results in between need registers of their own:\n\n```text\nC:         area = (a + b) * h / 2;\n\nAssembly:  add t3, t0, t1\n           mul t3, t3, t2\n           li t4, 2\n           div t3, t3, t4\n```\n\nThere is no `muli` and no `divi`: a number has to be in a register first. For `add`, there is `addi`, because it is needed all the time.\n\n**The zero register.** `zero` is always 0, whatever you write into it. It is surprisingly useful: `sub t0, zero, t1` gives the negative number, and that is what the short form `neg t0, t1` stands for.\n\n**32 bits.** A register can hold numbers from -2147483648 to 2147483647. What is too large starts again from the other end, without any warning:\n\n```\nli t0, 2147483647\naddi t0, t0, 1    # -2147483648\n```\n\n**Dividing by zero** is no error on this processor: `div` gives -1. On x86, the program would crash. In C, it is undefined, and now you know why: C leaves it to the processor.",
+        "sandboxCode": "li t0, 17\nli t1, 5\nmul t2, t0, t1\ndiv t3, t0, t1\nrem t4, t0, t1",
+        "readMore": {
+          "label": "Integer overflow",
+          "url": "https://en.wikipedia.org/wiki/Integer_overflow",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "calculating-multiply",
+          "title": "Easy: Multiply",
+          "promptMarkdown": "A box holds `t0` bottles, and there are `t1` boxes. Put the number of all bottles into `t2`.",
+          "starterCode": "# t0 is 6, and t1 is 12\n",
+          "hint": "`mul`, with the result first.",
+          "solution": "mul t2, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 6\nli t1, 12",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "6 times 12",
+                "assertion": "{\"register\":[\"t2\",72]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":24,\"t1\":3}},\"register\":[\"t2\",72]}"
+              },
+              {
+                "id": "t3",
+                "label": "And with these",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":5,\"t1\":5}},\"register\":[\"t2\",25]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-share-fairly",
+          "title": "Easy: Share fairly",
+          "promptMarkdown": "`t0` sweets are shared between `t1` children. Put into `t2` how many each of them gets, and into `t3` how many are left over.",
+          "starterCode": "# t0 is 23, and t1 is 4\n",
+          "hint": "`div` for the first, `rem` for the second.",
+          "solution": "div t2, t0, t1\nrem t3, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 23\nli t1, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Each gets 5",
+                "assertion": "{\"register\":[\"t2\",5]}"
+              },
+              {
+                "id": "t2",
+                "label": "3 are left",
+                "assertion": "{\"register\":[\"t3\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":30,\"t1\":7}},\"register\":[\"t3\",2]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-the-other-sign",
+          "title": "Easy: The other sign",
+          "promptMarkdown": "Turn the number in `a0` into its opposite: 8 becomes -8, and -3 becomes 3.",
+          "starterCode": "# a0 is 8\n",
+          "hint": "`neg a0, a0`, or take it away from `zero`.",
+          "solution": "neg a0, a0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li a0, 8",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "8 becomes -8",
+                "assertion": "{\"register\":[\"a0\",-8]}"
+              },
+              {
+                "id": "t2",
+                "label": "-3 becomes 3",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":-3}},\"register\":[\"a0\",3]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-minutes",
+          "title": "Medium: Minutes",
+          "promptMarkdown": "`t0` holds a number of minutes. Put the full hours into `t1`, and the minutes that are left into `t2`.",
+          "starterCode": "# t0 is 135\n",
+          "hint": "Put 60 into a register first, for example into `t3`.",
+          "solution": "li t3, 60\ndiv t1, t0, t3\nrem t2, t0, t3",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 135",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2 hours",
+                "assertion": "{\"register\":[\"t1\",2]}"
+              },
+              {
+                "id": "t2",
+                "label": "15 minutes",
+                "assertion": "{\"register\":[\"t2\",15]}"
+              },
+              {
+                "id": "t3",
+                "label": "Less than an hour",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":59}},\"register\":[\"t1\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":200}},\"register\":[\"t2\",20]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-the-triangle",
+          "title": "Medium: The triangle",
+          "promptMarkdown": "Translate: `area = width * height / 2;` The width is in `t0`, the height in `t1`. The area goes into `t2`.",
+          "starterCode": "# t0 is 10, and t1 is 7\n",
+          "hint": "First `mul`, then put 2 into a register, then `div`.",
+          "solution": "mul t2, t0, t1\nli t3, 2\ndiv t2, t2, t3",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 10\nli t1, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "10 * 7 / 2",
+                "assertion": "{\"register\":[\"t2\",35]}"
+              },
+              {
+                "id": "t2",
+                "label": "Multiply before you divide",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":5,\"t1\":5}},\"register\":[\"t2\",12]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-celsius",
+          "title": "Medium: Celsius",
+          "promptMarkdown": "`a0` holds a temperature in Fahrenheit. Turn it into Celsius, also in `a0`: `(f - 32) * 5 / 9`.",
+          "starterCode": "# a0 is 212\n",
+          "hint": "Taking 32 away is `addi` with `-32`.",
+          "solution": "addi a0, a0, -32\nli t0, 5\nmul a0, a0, t0\nli t0, 9\ndiv a0, a0, t0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li a0, 212",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "212 is 100",
+                "assertion": "{\"register\":[\"a0\",100]}"
+              },
+              {
+                "id": "t2",
+                "label": "32 is 0",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":32}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "14 is -10",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":14}},\"register\":[\"a0\",-10]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-the-last-digit-and-the-others",
+          "title": "Hard: The last digit, and the others",
+          "promptMarkdown": "Put the last digit of the number in `t0` into `t1`, and the number without it into `t2`: 4207 becomes 7 and 420.",
+          "starterCode": "# t0 is 4207\n",
+          "hint": "What is left over when you divide by 10?",
+          "solution": "li t3, 10\nrem t1, t0, t3\ndiv t2, t0, t3",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 4207",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The last digit",
+                "assertion": "{\"register\":[\"t1\",7]}"
+              },
+              {
+                "id": "t2",
+                "label": "The others",
+                "assertion": "{\"register\":[\"t2\",420]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":95}},\"register\":[\"t1\",5]}"
+              },
+              {
+                "id": "t4",
+                "label": "Only one digit",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8}},\"register\":[\"t2\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-a-date-as-a-number",
+          "title": "Hard: A date as a number",
+          "promptMarkdown": "A date is in `t0` (day), `t1` (month) and `t2` (year). Put it into `a0` as one number: 24, 12 and 2026 become `20261224`.",
+          "starterCode": "# t0 is 24, t1 is 12, and t2 is 2026\n",
+          "hint": "Year times 100, plus the month. All of that times 100, plus the day.",
+          "solution": "li t3, 100\nmul a0, t2, t3\nadd a0, a0, t1\nmul a0, a0, t3\nadd a0, a0, t0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 24\nli t1, 12\nli t2, 2026",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "24 December 2026",
+                "assertion": "{\"register\":[\"a0\",20261224]}"
+              },
+              {
+                "id": "t2",
+                "label": "1 February 1999",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":2,\"t2\":1999}},\"register\":[\"a0\",19990201]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-round-and-don-t-cut-off",
+          "title": "Expert: Round, and don't cut off",
+          "promptMarkdown": "`div` cuts off: 17 / 5 is 3.4, and gives 3, but 19 / 5 is 3.8, and gives 3 as well. Divide `t0` by `t1` and put the **rounded** result into `t2`: 3 for the first, and 4 for the second. Both numbers are larger than 0.",
+          "starterCode": "# t0 is 19, and t1 is 5\n",
+          "hint": "Add half of `t1` to `t0` before you divide.",
+          "solution": "li t3, 2\ndiv t3, t1, t3\nadd t2, t0, t3\ndiv t2, t2, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 19\nli t1, 5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "19 / 5 gives 4",
+                "assertion": "{\"register\":[\"t2\",4]}"
+              },
+              {
+                "id": "t2",
+                "label": "17 / 5 gives 3",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":17,\"t1\":5}},\"register\":[\"t2\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "Exactly half goes up",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":10,\"t1\":4}},\"register\":[\"t2\",3]}"
+              },
+              {
+                "id": "t4",
+                "label": "No rest",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":12,\"t1\":4}},\"register\":[\"t2\",3]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculating-the-digit-sum",
+          "title": "Expert: The digit sum",
+          "promptMarkdown": "The number in `t0` has exactly three digits. Add them up in `a0`: 527 gives 5 + 2 + 7 = 14. You don't need a loop.",
+          "starterCode": "# t0 is 527\n",
+          "hint": "The last digit with `rem`, then take it off with `div`. What is left at the end is the first digit.",
+          "solution": "li t1, 10\nrem a0, t0, t1\ndiv t0, t0, t1\nrem t2, t0, t1\nadd a0, a0, t2\ndiv t0, t0, t1\nadd a0, a0, t0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 527",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "5 + 2 + 7",
+                "assertion": "{\"register\":[\"a0\",14]}"
+              },
+              {
+                "id": "t2",
+                "label": "9 + 0 + 4",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":904}},\"register\":[\"a0\",13]}"
+              },
+              {
+                "id": "t3",
+                "label": "1 + 0 + 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":100}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "calculating-q-q9pfg6",
+            "type": "mcq",
+            "prompt": "What does `div` give for 17 and 5?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "3"
+              },
+              {
+                "id": "b",
+                "label": "2"
+              },
+              {
+                "id": "c",
+                "label": "4"
+              },
+              {
+                "id": "d",
+                "label": "3.4"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Only whole numbers. The rest comes from `rem`."
+          },
+          {
+            "id": "calculating-q-lrr2sv",
+            "type": "mcq",
+            "prompt": "And `rem`, for the same numbers?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "2"
+              },
+              {
+                "id": "b",
+                "label": "5"
+              },
+              {
+                "id": "c",
+                "label": "0.4"
+              },
+              {
+                "id": "d",
+                "label": "3"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "3 times 5 is 15, and 2 are left."
+          },
+          {
+            "id": "calculating-q-1e9xrgo",
+            "type": "mcq",
+            "prompt": "How do you multiply `t0` by 10?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Put 10 into a register, and use `mul`"
+              },
+              {
+                "id": "b",
+                "label": "`muli t0, t0, 10`"
+              },
+              {
+                "id": "c",
+                "label": "`add t0, 10`"
+              },
+              {
+                "id": "d",
+                "label": "`mul t0, t0, 10`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "There is no `mul` with a number in it."
+          },
+          {
+            "id": "calculating-q-c7nt0r",
+            "type": "mcq",
+            "prompt": "What is in `zero` after `li zero, 5`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "5"
+              },
+              {
+                "id": "b",
+                "label": "0"
+              },
+              {
+                "id": "c",
+                "label": "An error"
+              },
+              {
+                "id": "d",
+                "label": "Nothing"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It can't be changed."
+          },
+          {
+            "id": "calculating-q-152k1w9",
+            "type": "mcq",
+            "prompt": "What happens when a result is larger than 2147483647?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The program stops"
+              },
+              {
+                "id": "b",
+                "label": "The register grows"
+              },
+              {
+                "id": "c",
+                "label": "It stays at 2147483647"
+              },
+              {
+                "id": "d",
+                "label": "It starts again from the smallest number"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Without any warning."
+          },
+          {
+            "id": "calculating-q-6t9b9",
+            "type": "mcq",
+            "prompt": "What does RISC-V do when you divide by zero?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The program crashes"
+              },
+              {
+                "id": "b",
+                "label": "The computer turns off"
+              },
+              {
+                "id": "c",
+                "label": "It gives 0"
+              },
+              {
+                "id": "d",
+                "label": "`div` gives -1"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Other processors do something else, so C says that it is undefined."
+          },
+          {
+            "id": "calculating-q-1m277m3",
+            "type": "mcq",
+            "prompt": "Why does `a = b * c + d;` need two instructions?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Each one only does a single calculation"
+              },
+              {
+                "id": "b",
+                "label": "Because of the semicolon"
+              },
+              {
+                "id": "c",
+                "label": "One is for printing"
+              },
+              {
+                "id": "d",
+                "label": "C is slower"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "First `mul`, then `add`."
+          },
+          {
+            "id": "calculating-q-1pcdd2l",
+            "type": "mcq",
+            "prompt": "What does `neg t0, t1` stand for?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`not t0, t1`"
+              },
+              {
+                "id": "b",
+                "label": "`addi t0, t1, -1`"
+              },
+              {
+                "id": "c",
+                "label": "`sub t0, zero, t1`"
+              },
+              {
+                "id": "d",
+                "label": "`sub t0, t1, zero`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "0 minus the number."
+          },
+          {
+            "id": "calculating-q-1lq7pq1",
+            "type": "shortText",
+            "prompt": "What does `rem` give for 60 and 7?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "4"
+            },
+            "explanation": "8 times 7 is 56, and 4 are left."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bits",
+      "title": "Bits and hex",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "doubling",
+          "label": "Doubling",
+          "code": "li t0, 1\nslli t0, t0, 1\nslli t0, t0, 1\nslli t0, t0, 1\nslli t0, t0, 1"
+        },
+        {
+          "id": "minus_one",
+          "label": "Minus one",
+          "code": "li t0, -1\nsrli t1, t0, 28\nsrai t2, t0, 28"
+        }
+      ],
+      "intro": {
+        "title": "Bits and hex",
+        "bodyMarkdown": "A register has 32 **bits**, and each is 0 or 1. A number is only one way to read them. Above the registers, you can choose between **Numbers**, **Hex** and **Bits**: it is always the same content, only written in another way.\n\n**Binary.** From the right, the bits are worth 1, 2, 4, 8, 16 … So `1101` is 8 + 4 + 1 = 13. In code, you write `0b` in front of it:\n\n```\nli t0, 0b1101    # 13\n```\n\n**Hex.** Long rows of 0 and 1 are hard to read. In hex, one character stands for exactly four bits: 0 to 9, and then `a` to `f` for 10 to 15. It begins with `0x`:\n\n```\nli t0, 0xff      # 255: 1111 1111\nli t1, 0x10      # 16:  0001 0000\n```\n\n**Shifting.** `slli` (\"shift left\") moves all bits to the left, and zeros come in from the right. Each step doubles the number. `srli` moves them to the right, which halves it:\n\n```\nli t0, 5         # 101\nslli t1, t0, 1   # 1010 is 10\nslli t2, t0, 3   # 101000 is 40\nsrli t3, t0, 1   # 10 is 2\n```\n\nShifting is faster than multiplying. That is why compilers turn `x * 8` into a shift by 3.\n\n**Less than zero.** If the first of the 32 bits is 1, the number is negative. -1 consists of ones only. To halve negative numbers, there is `srai` (\"arithmetic\"), which keeps the sign. `srli` would put a 0 in front, and make a large positive number of it:\n\n```\nli t0, -8\nsrai t1, t0, 1   # -4\nsrli t2, t0, 1   # 2147483644\n```\n\nThe number doesn't know whether it is meant to have a sign. The **instruction** decides.",
+        "sandboxCode": "li t0, 0b1101\nli t1, 0xff\nslli t2, t0, 4\nadd t3, t1, t2",
+        "readMore": {
+          "label": "Hexadecimal numbers",
+          "url": "https://en.wikipedia.org/wiki/Hexadecimal",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "bits-written-in-bits",
+          "typedOk": true,
+          "title": "Easy: Written in bits",
+          "promptMarkdown": "Put the number with the bits `10110` into `t0`, and write it in binary.",
+          "starterCode": "",
+          "hint": "It begins with `0b`.",
+          "solution": "li t0, 0b10110",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "t0 is 22",
+                "assertion": "{\"register\":[\"t0\",22]}"
+              },
+              {
+                "id": "t2",
+                "label": "Written in binary",
+                "assertion": "{\"matches\":\"0b0*10110\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-written-in-hex",
+          "typedOk": true,
+          "title": "Easy: Written in hex",
+          "promptMarkdown": "Put 255 into `t0`, and write it in hex.",
+          "starterCode": "",
+          "hint": "Eight ones are two characters in hex.",
+          "solution": "li t0, 0xff",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "t0 is 255",
+                "assertion": "{\"register\":[\"t0\",255]}"
+              },
+              {
+                "id": "t2",
+                "label": "Written in hex",
+                "assertion": "{\"matches\":\"0x0*ff\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-times-eight",
+          "title": "Easy: Times eight",
+          "promptMarkdown": "Multiply the number in `t0` by 8, with a single shift. The result goes into `t1`.",
+          "starterCode": "# t0 is 5\n",
+          "hint": "Each step to the left doubles it. 8 is 2 * 2 * 2.",
+          "solution": "slli t1, t0, 3",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "5 times 8",
+                "assertion": "{\"register\":[\"t1\",40]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-3}},\"register\":[\"t1\",-24]}"
+              },
+              {
+                "id": "t3",
+                "label": "With a shift",
+                "assertion": "{\"matches\":\"\\\\bslli?\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-a-quarter",
+          "title": "Medium: A quarter",
+          "promptMarkdown": "Divide the number in `t0` by 4, with a shift. The result goes into `t1`. It can be negative, too: -20 gives -5.",
+          "starterCode": "# t0 is 48\n",
+          "hint": "Two steps to the right, and the sign has to stay: `srai`.",
+          "solution": "srai t1, t0, 2",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 48",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "A quarter of 48",
+                "assertion": "{\"register\":[\"t1\",12]}"
+              },
+              {
+                "id": "t2",
+                "label": "Less than zero",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-20}},\"register\":[\"t1\",-5]}"
+              },
+              {
+                "id": "t3",
+                "label": "With a shift",
+                "assertion": "{\"matches\":\"\\\\bsrai?\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-times-ten-without-mul",
+          "title": "Medium: Times ten, without mul",
+          "promptMarkdown": "Multiply the number in `t0` by 10, only with shifts and `add`: that is 8 times the number, plus 2 times the number. The result goes into `t1`.",
+          "starterCode": "# t0 is 7\n",
+          "hint": "One shift by 3 into `t1`, another one by 1 into `t2`, and add them.",
+          "solution": "slli t1, t0, 3\nslli t2, t0, 1\nadd t1, t1, t2",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "10 times 7",
+                "assertion": "{\"register\":[\"t1\",70]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":123}},\"register\":[\"t1\",1230]}"
+              },
+              {
+                "id": "t3",
+                "label": "With a shift",
+                "assertion": "{\"matches\":\"\\\\bslli?\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-two-in-the-power-of",
+          "title": "Medium: Two in the power of",
+          "promptMarkdown": "`t0` holds a number `n` from 0 to 30. Put 2 to the power of `n` into `t1`: for 5, that is 32. The instruction `sll t1, t2, t0` shifts by the number in a register.",
+          "starterCode": "# t0 is 5\n",
+          "hint": "Shift a 1 to the left, `n` times.",
+          "solution": "li t2, 1\nsll t1, t2, t0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2 to the power of 5",
+                "assertion": "{\"register\":[\"t1\",32]}"
+              },
+              {
+                "id": "t2",
+                "label": "To the power of 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"t1\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "To the power of 20",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":20}},\"register\":[\"t1\",1048576]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-the-upper-half",
+          "title": "Hard: The upper half",
+          "promptMarkdown": "A register can hold two smaller numbers: one in its upper 16 bits, and one in its lower 16 bits. Get both out of `t0`: the upper one into `t1`, and the lower one into `t2`.",
+          "starterCode": "# t0 is 0x00070003: 7 and 3\n",
+          "hint": "The upper one: shift right by 16. The lower one: shift left by 16, so that the upper one falls out, and back again.",
+          "solution": "srli t1, t0, 16\nslli t2, t0, 16\nsrli t2, t2, 16",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0x00070003",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The upper one",
+                "assertion": "{\"register\":[\"t1\",7]}"
+              },
+              {
+                "id": "t2",
+                "label": "The lower one",
+                "assertion": "{\"register\":[\"t2\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":32771000}},\"register\":[\"t2\",3000]}"
+              },
+              {
+                "id": "t4",
+                "label": "Large ones",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-65535}},\"register\":[\"t1\",65535]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-pack-a-color",
+          "title": "Hard: Pack a color",
+          "promptMarkdown": "A color consists of red (`t0`), green (`t1`) and blue (`t2`), each from 0 to 255. On web pages, it is one number: `0xRRGGBB`. Put it into `a0`.",
+          "starterCode": "# t0 is 0xff, t1 is 0x80, and t2 is 0x10\n",
+          "hint": "Red goes 16 bits to the left, green 8. Then add up all three.",
+          "solution": "slli a0, t0, 16\nslli t3, t1, 8\nadd a0, a0, t3\nadd a0, a0, t2",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0xff\nli t1, 0x80\nli t2, 0x10",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "0xff8010",
+                "assertion": "{\"register\":[\"a0\",16744464]}"
+              },
+              {
+                "id": "t2",
+                "label": "Another color",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":2,\"t2\":3}},\"register\":[\"a0\",66051]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-even-or-odd",
+          "title": "Expert: Even or odd",
+          "promptMarkdown": "Put 1 into `t1` if the number in `t0` is odd, and 0 if it is even. It also has to work for negative numbers. Use only shifts.",
+          "starterCode": "# t0 is 13\n",
+          "hint": "The last bit decides. Shift left by 31, so that only this bit is left, and then all the way back.",
+          "solution": "slli t1, t0, 31\nsrli t1, t1, 31",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 13",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "13 is odd",
+                "assertion": "{\"register\":[\"t1\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "8 is even",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8}},\"register\":[\"t1\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "-3 is odd",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-3}},\"register\":[\"t1\",1]}"
+              },
+              {
+                "id": "t4",
+                "label": "-4 is even",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-4}},\"register\":[\"t1\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bits-always-positive",
+          "title": "Expert: Always positive",
+          "promptMarkdown": "Put the number in `t0` into `a0` without its sign: -9 becomes 9, and 9 stays 9. There is a trick without a jump: `srai t1, t0, 31` gives 0 for positive numbers, and -1 for negative ones. If you add this to the number, and then turn over all bits with `xor` and the same register, you are done.",
+          "starterCode": "# t0 is -9\n",
+          "hint": "Three instructions: `srai`, `add` and `xor a0, a0, t1`.",
+          "solution": "srai t1, t0, 31\nadd a0, t0, t1\nxor a0, a0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, -9",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "-9 becomes 9",
+                "assertion": "{\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t2",
+                "label": "9 stays 9",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9}},\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t3",
+                "label": "0 stays 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "A large one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1000000}},\"register\":[\"a0\",1000000]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "bits-q-l2zxnd",
+            "type": "mcq",
+            "prompt": "Which number has the bits `1010`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "1010"
+              },
+              {
+                "id": "b",
+                "label": "10"
+              },
+              {
+                "id": "c",
+                "label": "12"
+              },
+              {
+                "id": "d",
+                "label": "5"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "8 + 2."
+          },
+          {
+            "id": "bits-q-5zkh3t",
+            "type": "mcq",
+            "prompt": "How many bits does one hex character stand for?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "16"
+              },
+              {
+                "id": "b",
+                "label": "4"
+              },
+              {
+                "id": "c",
+                "label": "1"
+              },
+              {
+                "id": "d",
+                "label": "8"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "That is why it fits so well."
+          },
+          {
+            "id": "bits-q-121apd2",
+            "type": "mcq",
+            "prompt": "What is `0x20`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "200"
+              },
+              {
+                "id": "b",
+                "label": "32"
+              },
+              {
+                "id": "c",
+                "label": "20"
+              },
+              {
+                "id": "d",
+                "label": "2"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "2 times 16."
+          },
+          {
+            "id": "bits-q-1j1mbu0",
+            "type": "mcq",
+            "prompt": "What does shifting to the left by 1 do to a number?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It adds 1"
+              },
+              {
+                "id": "b",
+                "label": "It changes the sign"
+              },
+              {
+                "id": "c",
+                "label": "It doubles it"
+              },
+              {
+                "id": "d",
+                "label": "It halves it"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Every bit moves to a place that is worth twice as much."
+          },
+          {
+            "id": "bits-q-4wx4f3",
+            "type": "mcq",
+            "prompt": "How would a compiler write `x * 16`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "As a shift to the left by 4"
+              },
+              {
+                "id": "b",
+                "label": "As a shift to the left by 16"
+              },
+              {
+                "id": "c",
+                "label": "As 16 additions"
+              },
+              {
+                "id": "d",
+                "label": "As a loop"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "2 to the power of 4 is 16."
+          },
+          {
+            "id": "bits-q-oozo0g",
+            "type": "mcq",
+            "prompt": "Which bits does -1 have?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A one at the beginning"
+              },
+              {
+                "id": "b",
+                "label": "Only zeros"
+              },
+              {
+                "id": "c",
+                "label": "Only ones"
+              },
+              {
+                "id": "d",
+                "label": "A one at the end"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "In hex, it is `0xffffffff`."
+          },
+          {
+            "id": "bits-q-7vumsq",
+            "type": "mcq",
+            "prompt": "Why is there `srai` besides `srli`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "For very small numbers"
+              },
+              {
+                "id": "b",
+                "label": "So that negative numbers stay negative"
+              },
+              {
+                "id": "c",
+                "label": "It shifts to the left"
+              },
+              {
+                "id": "d",
+                "label": "It is faster"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It fills up with the sign, and not with zeros."
+          },
+          {
+            "id": "bits-q-91bbsw",
+            "type": "mcq",
+            "prompt": "How does the processor know whether a register holds a number with a sign?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It doesn't know: the instruction decides"
+              },
+              {
+                "id": "b",
+                "label": "From the comment"
+              },
+              {
+                "id": "c",
+                "label": "From its name"
+              },
+              {
+                "id": "d",
+                "label": "There is a mark on it"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The same bits can be read in both ways."
+          },
+          {
+            "id": "bits-q-42yvph",
+            "type": "shortText",
+            "prompt": "Which number is `0b1111`? Write it as a normal number.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "15"
+            },
+            "explanation": "8 + 4 + 2 + 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "masks",
+      "title": "Switches in a number",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "switch_off",
+          "label": "Switch off",
+          "code": "li t0, 0b0111\nli t1, 0b0010\nnot t1, t1\nand t0, t0, t1"
+        },
+        {
+          "id": "is_it_on",
+          "label": "Is it on?",
+          "code": "li t0, 0b0111\nandi t1, t0, 0b0100\nsnez t1, t1"
+        }
+      ],
+      "intro": {
+        "title": "Switches in a number",
+        "bodyMarkdown": "One register can hold 32 switches: every bit is one, on or off. File permissions, keys that are pressed and network packets are often saved like this. To work with single bits, there are three instructions.\n\n**`and` keeps.** A bit is only 1 if it is 1 in both numbers. The second number is called a **mask**: where it has a 1, the bit stays, and everywhere else there will be a 0.\n\n```\nli t0, 0b10110111\nandi t1, t0, 0b1111    # 0111: only the last four\n```\n\n**`or` switches on.** A bit is 1 if it is 1 in one of them:\n\n```\nli t0, 0b0001\nori t0, t0, 0b0100     # 0101\n```\n\n**`xor` turns over.** A bit is 1 if the two are different. Where the mask has a 1, on becomes off, and off becomes on:\n\n```\nli t0, 0b0101\nxori t0, t0, 0b0001    # 0100\n```\n\n**Switching off** needs two steps: a mask with a 0 in this place, and ones everywhere else. `not` turns over all bits, so you get it from the opposite:\n\n```\nli t0, 0b0111\nli t1, 0b0010\nnot t1, t1             # everything but this one\nand t0, t0, t1         # 0101\n```\n\n**Is it on?** Take `andi` with the mask. If the result is 0, it is off. `snez` (\"set if not equal to zero\") makes a clean 0 or 1 out of it:\n\n```\nli t0, 0b0111\nandi t1, t0, 0b0100\nsnez t1, t1            # 1: it is on\n```\n\nIn C, the same is written with `&`, `|`, `^` and `~`.",
+        "sandboxCode": "li t0, 0b0101\nori t0, t0, 0b1000\nandi t1, t0, 0b0011\nxori t0, t0, 0b0001",
+        "readMore": {
+          "label": "Masks",
+          "url": "https://en.wikipedia.org/wiki/Mask_(computing)",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "masks-only-the-last-four",
+          "title": "Easy: Only the last four",
+          "promptMarkdown": "Put the last four bits of `t0` into `t1`. All others are 0.",
+          "starterCode": "# t0 is 0b11011001\n",
+          "hint": "`andi` with four ones.",
+          "solution": "andi t1, t0, 0b1111",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0b11011001",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "1001",
+                "assertion": "{\"register\":[\"t1\",9]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2748}},\"register\":[\"t1\",12]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-switch-it-on",
+          "title": "Easy: Switch it on",
+          "promptMarkdown": "Switch on the bit `0b1000` in `t0`. All others stay as they are.",
+          "starterCode": "# t0 is 0b0010\n",
+          "hint": "`ori`",
+          "solution": "ori t0, t0, 0b1000",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0b0010",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "1010",
+                "assertion": "{\"register\":[\"t0\",10]}"
+              },
+              {
+                "id": "t2",
+                "label": "It was on already",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8}},\"register\":[\"t0\",8]}"
+              },
+              {
+                "id": "t3",
+                "label": "The others stay",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7}},\"register\":[\"t0\",15]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-turn-it-over",
+          "title": "Easy: Turn it over",
+          "promptMarkdown": "The light is the last bit of `t0`. If it is on, switch it off, and the other way round. The other bits stay as they are.",
+          "starterCode": "# t0 is 0b0110\n",
+          "hint": "`xori` with 1.",
+          "solution": "xori t0, t0, 1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0b0110",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "On",
+                "assertion": "{\"register\":[\"t0\",7]}"
+              },
+              {
+                "id": "t2",
+                "label": "Off again",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7}},\"register\":[\"t0\",6]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-switch-it-off",
+          "title": "Medium: Switch it off",
+          "promptMarkdown": "Switch off the bit `0b0100` in `t0`. All others stay as they are, whether it was on or not.",
+          "starterCode": "# t0 is 0b0111\n",
+          "hint": "Put the bit into `t1`, turn everything over with `not`, and then `and`.",
+          "solution": "li t1, 0b0100\nnot t1, t1\nand t0, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0b0111",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "0011",
+                "assertion": "{\"register\":[\"t0\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "It was off already",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3}},\"register\":[\"t0\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "The others stay",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2036}},\"register\":[\"t0\",2032]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-is-it-on",
+          "title": "Medium: Is it on?",
+          "promptMarkdown": "Put 1 into `a0` if the bit `0b10000` in `t0` is on, otherwise 0.",
+          "starterCode": "# t0 is 0b10110\n",
+          "hint": "`andi`, and then `snez`.",
+          "solution": "andi a0, t0, 0b10000\nsnez a0, a0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0b10110",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It is on",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "It is off",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":15}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Others don't count",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":112}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-who-may-do-what",
+          "title": "Medium: Who may do what?",
+          "promptMarkdown": "On Linux, 4 means reading, 2 writing, and 1 running a file. `t0` holds what Ada may do, and `t1` what Tim may do. Put into `t2` what **both** may do, and into `t3` what **at least one** of them may do.",
+          "starterCode": "# t0 is 6 (4 + 2), and t1 is 5 (4 + 1)\n",
+          "hint": "Both: `and`. At least one: `or`.",
+          "solution": "and t2, t0, t1\nor t3, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 6\nli t1, 5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Both may read",
+                "assertion": "{\"register\":[\"t2\",4]}"
+              },
+              {
+                "id": "t2",
+                "label": "Together, they may do everything",
+                "assertion": "{\"register\":[\"t3\",7]}"
+              },
+              {
+                "id": "t3",
+                "label": "Nothing in common",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":4,\"t1\":3}},\"register\":[\"t2\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-the-green-part",
+          "title": "Hard: The green part",
+          "promptMarkdown": "`t0` holds a color as `0xRRGGBB`. Put its green part into `a0`: for `0xff8010`, that is `0x80`.",
+          "starterCode": "# t0 is 0xff8010\n",
+          "hint": "Shift it to the right by 8, and then keep only the last eight bits with `0xff`.",
+          "solution": "srli a0, t0, 8\nandi a0, a0, 0xff",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0xff8010",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "0x80",
+                "assertion": "{\"register\":[\"a0\",128]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other colors",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1193046}},\"register\":[\"a0\",52]}"
+              },
+              {
+                "id": "t3",
+                "label": "No green",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":16711935}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-bit-number-n",
+          "title": "Hard: Bit number n",
+          "promptMarkdown": "Put the bit number `t1` of `t0` into `a0`, as 0 or 1. The last bit has the number 0.",
+          "starterCode": "# t0 is 0b1010, and t1 is 3\n",
+          "hint": "Shift `t0` to the right with `srl`, by `t1`. Then the bit is the last one.",
+          "solution": "srl a0, t0, t1\nandi a0, a0, 1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0b1010\nli t1, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Bit 3 is 1",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "Bit 0 is 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":10,\"t1\":0}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "The very first one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1,\"t1\":31}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-swap-without-a-third-register",
+          "title": "Expert: Swap without a third register",
+          "promptMarkdown": "Swap `t0` and `t1`, and use no other register. With three times `xor`, it works: the first puts the difference into `t0`.",
+          "starterCode": "# t0 is 12, and t1 is 99\n",
+          "hint": "`xor t0, t0, t1`, then `xor t1, t0, t1`, then `xor t0, t0, t1`.",
+          "solution": "xor t0, t0, t1\nxor t1, t0, t1\nxor t0, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 12\nli t1, 99",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "t0",
+                "assertion": "{\"register\":[\"t0\",99]}"
+              },
+              {
+                "id": "t2",
+                "label": "t1",
+                "assertion": "{\"register\":[\"t1\",12]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-5,\"t1\":5}},\"register\":[\"t1\",-5]}"
+              },
+              {
+                "id": "t4",
+                "label": "No other register",
+                "assertion": "{\"avoids\":\"\\\\b(t[2-6]|s\\\\d+|a\\\\d)\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "masks-change-only-the-blue",
+          "title": "Expert: Change only the blue",
+          "promptMarkdown": "`t0` holds a color as `0xRRGGBB`, and `t1` a new value for blue, from 0 to 255. Put the color with the new blue into `a0`.",
+          "starterCode": "# t0 is 0x336699, and t1 is 0x0f\n",
+          "hint": "First switch off the last eight bits. `andi` can take -256: that is ones everywhere, but not in the last eight. Then `or`.",
+          "solution": "andi a0, t0, -256\nor a0, a0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0x336699\nli t1, 0x0f",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "0x33660f",
+                "assertion": "{\"register\":[\"a0\",3368463]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other colors",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":16777215,\"t1\":0}},\"register\":[\"a0\",16776960]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "masks-q-xrj8b7",
+            "type": "mcq",
+            "prompt": "What does `1100` and `1010` give?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "0110"
+              },
+              {
+                "id": "b",
+                "label": "1000"
+              },
+              {
+                "id": "c",
+                "label": "0001"
+              },
+              {
+                "id": "d",
+                "label": "1110"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Only where both have a 1."
+          },
+          {
+            "id": "masks-q-1fxw06a",
+            "type": "mcq",
+            "prompt": "And with `or`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "1111"
+              },
+              {
+                "id": "b",
+                "label": "1110"
+              },
+              {
+                "id": "c",
+                "label": "0110"
+              },
+              {
+                "id": "d",
+                "label": "1000"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Where at least one has a 1."
+          },
+          {
+            "id": "masks-q-1vonzva",
+            "type": "mcq",
+            "prompt": "And with `xor`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "1000"
+              },
+              {
+                "id": "b",
+                "label": "1110"
+              },
+              {
+                "id": "c",
+                "label": "0000"
+              },
+              {
+                "id": "d",
+                "label": "0110"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Where they are different."
+          },
+          {
+            "id": "masks-q-qg7y1n",
+            "type": "mcq",
+            "prompt": "What is a mask?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A kind of loop"
+              },
+              {
+                "id": "b",
+                "label": "A secret instruction"
+              },
+              {
+                "id": "c",
+                "label": "A register without a name"
+              },
+              {
+                "id": "d",
+                "label": "A number that says which bits you mean"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "It has a 1 in each of these places."
+          },
+          {
+            "id": "masks-q-1ecbmv8",
+            "type": "mcq",
+            "prompt": "What does a number `xor` itself give?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Its opposite"
+              },
+              {
+                "id": "b",
+                "label": "The number"
+              },
+              {
+                "id": "c",
+                "label": "1"
+              },
+              {
+                "id": "d",
+                "label": "0"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "No bit is different."
+          },
+          {
+            "id": "masks-q-1l6w3vf",
+            "type": "mcq",
+            "prompt": "How do you switch a bit off?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`xor` with 0"
+              },
+              {
+                "id": "b",
+                "label": "`add` with -1"
+              },
+              {
+                "id": "c",
+                "label": "`and` with everything but this bit"
+              },
+              {
+                "id": "d",
+                "label": "`or` with this bit"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "`xor` with the bit would switch it on if it was off."
+          },
+          {
+            "id": "masks-q-1evgot7",
+            "type": "mcq",
+            "prompt": "What does `snez a0, t0` do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It counts the ones"
+              },
+              {
+                "id": "b",
+                "label": "It jumps if `t0` is 0"
+              },
+              {
+                "id": "c",
+                "label": "It puts 1 into `a0` if `t0` isn't 0, otherwise 0"
+              },
+              {
+                "id": "d",
+                "label": "It turns over all bits"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Good for a clean yes or no."
+          },
+          {
+            "id": "masks-q-iw336z",
+            "type": "mcq",
+            "prompt": "Which sign does C use for `xor`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`&`"
+              },
+              {
+                "id": "b",
+                "label": "`^`"
+              },
+              {
+                "id": "c",
+                "label": "`|`"
+              },
+              {
+                "id": "d",
+                "label": "`!`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It doesn't mean \"to the power of\" there."
+          },
+          {
+            "id": "masks-q-iets6k",
+            "type": "shortText",
+            "prompt": "Which number does `andi t1, t0, 1` give if `t0` is 7?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "1"
+            },
+            "explanation": "The last bit of 7 (`111`) is on."
+          }
+        ]
+      }
+    },
+    {
+      "id": "printing",
+      "title": "Printing",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "a_number",
+          "label": "A number",
+          "code": "li a0, 42\nli a7, 1\necall"
+        },
+        {
+          "id": "two_lines",
+          "label": "Two lines",
+          "code": ".data\none: .asciz \"First\\n\"\ntwo: .asciz \"Second\"\n\n.text\nla a0, one\nli a7, 4\necall\nla a0, two\necall"
+        },
+        {
+          "id": "in_hex",
+          "label": "In hex",
+          "code": "li a0, 255\nli a7, 34\necall"
+        }
+      ],
+      "intro": {
+        "title": "Printing",
+        "bodyMarkdown": "A processor has no idea of screens, files or keyboards. For that, there is the **operating system**. With `ecall`, a program stops for a moment and hands over: the system does what `a7` asks for, and then the program goes on.\n\n```text\na7 = 1     print the number in a0\na7 = 4     print the text at the address in a0\na7 = 11    print the character in a0\na7 = 34    print a0 in hex\na7 = 10    end the program\n```\n\nThese numbers belong to the simulator (many courses use the same ones). Linux has others, but the idea is the same: a number for the wish, and registers with everything it needs.\n\n**Characters are numbers.** `A` is 65, `a` is 97, and `0` is 48. The new line is 10. You can write them in single quotes:\n\n```\nli a0, 'A'\nli a7, 11\necall\n```\n\n**Texts** are too long for a register. They are in the memory, in the part `.data`. `.asciz` puts all characters there, one after the other, and a 0 at the end. `la` (\"load address\") says where it begins:\n\n```\n.data\nhello: .asciz \"Hello!\"\n\n.text\nla a0, hello\nli a7, 4\necall\n```\n\nThe 0 at the end tells the system where to stop, just as in C.\n\n**Don't lose your numbers.** `a0` and `a7` are needed for each `ecall`. What you want to keep has to be somewhere else, for example in `s0` or `t0`:\n\n```\nli s0, 7\nmv a0, s0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi a0, s0, 1\nli a7, 1\necall\n```",
+        "sandboxCode": ".data\nhello: .asciz \"Hello!\"\n\n.text\nla a0, hello\nli a7, 4\necall",
+        "readMore": {
+          "label": "System calls",
+          "url": "https://en.wikipedia.org/wiki/System_call",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "printing-print-a-number",
+          "title": "Easy: Print a number",
+          "promptMarkdown": "Print the number in `t0`.",
+          "starterCode": "# t0 is 2026\n",
+          "hint": "It has to be in `a0`, and 1 in `a7`.",
+          "solution": "mv a0, t0\nli a7, 1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2026",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2026",
+                "assertion": "{\"prints\":\"2026\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-4}},\"prints\":\"-4\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-print-a-text",
+          "title": "Easy: Print a text",
+          "promptMarkdown": "Print the text `greeting`.",
+          "starterCode": ".data\ngreeting: .asciz \"Good morning\"\n\n.text\n",
+          "hint": "`la a0, greeting`, and 4 in `a7`.",
+          "solution": ".data\ngreeting: .asciz \"Good morning\"\n\n.text\nla a0, greeting\nli a7, 4\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The text",
+                "assertion": "{\"prints\":\"Good morning\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Whatever the text is",
+                "assertion": "{\"with\":{\"data\":{\"greeting\":\"Hi there\"}},\"prints\":\"Hi there\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-one-character",
+          "typedOk": true,
+          "title": "Easy: One character",
+          "promptMarkdown": "Print an exclamation mark, as a character.",
+          "starterCode": "",
+          "hint": "`'!'` in single quotes, and 11 in `a7`.",
+          "solution": "li a0, '!'\nli a7, 11\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "!",
+                "assertion": "{\"prints\":\"!\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-two-lines",
+          "title": "Medium: Two lines",
+          "promptMarkdown": "Print the number in `t0`, and the one in `t1` on the next line.",
+          "starterCode": "# t0 is 15, and t1 is 30\n",
+          "hint": "Between them, print the character 10.",
+          "solution": "mv a0, t0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\nmv a0, t1\nli a7, 1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 15\nli t1, 30",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Two lines",
+                "assertion": "{\"prints\":\"15\\n30\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":2}},\"prints\":\"1\\n2\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-a-sentence-with-a-number",
+          "title": "Medium: A sentence with a number",
+          "promptMarkdown": "Print `You are 12 years old`, with the number from `t0`. The two pieces of text are already there.",
+          "starterCode": "# t0 is 12\n.data\nbefore: .asciz \"You are \"\nbehind: .asciz \" years old\"\n\n.text\n",
+          "hint": "Three times `ecall`: a text (4), a number (1), and a text (4).",
+          "solution": ".data\nbefore: .asciz \"You are \"\nbehind: .asciz \" years old\"\n\n.text\nla a0, before\nli a7, 4\necall\nmv a0, t0\nli a7, 1\necall\nla a0, behind\nli a7, 4\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 12",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The sentence",
+                "assertion": "{\"prints\":\"You are 12 years old\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":40}},\"prints\":\"You are 40 years old\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-from-a-digit-to-a-character",
+          "title": "Medium: From a digit to a character",
+          "promptMarkdown": "`t0` holds a digit from 0 to 9. Print it as a **character**, with 11 in `a7`. The digits stand one after the other: `0` is 48, `1` is 49 …",
+          "starterCode": "# t0 is 7\n",
+          "hint": "Add `'0'`.",
+          "solution": "addi a0, t0, '0'\nli a7, 11\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "7",
+                "assertion": "{\"prints\":\"7\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other digits",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"0\"}"
+              },
+              {
+                "id": "t3",
+                "label": "As a character",
+                "assertion": "{\"matches\":\"li\\\\s+a7\\\\s*,\\\\s*(11|0xb)\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-a-capital-letter",
+          "title": "Hard: A capital letter",
+          "promptMarkdown": "`t0` holds a small letter, such as `m`. Print it as a capital letter.",
+          "starterCode": "# t0 is 'm'\n",
+          "hint": "`a` is 97, and `A` is 65. The distance is the same for all letters.",
+          "solution": "addi a0, t0, -32\nli a7, 11\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 'm'",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "M",
+                "assertion": "{\"prints\":\"M\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other letters",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":97}},\"prints\":\"A\"}"
+              },
+              {
+                "id": "t3",
+                "label": "And with the last one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":122}},\"prints\":\"Z\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-the-time",
+          "title": "Hard: The time",
+          "promptMarkdown": "`t0` holds a number of minutes since midnight. Print the time, such as `13:05`: the minutes always have two digits, the hours only when they need them.",
+          "starterCode": "# t0 is 785\n",
+          "hint": "Divide by 60. Then print the minutes as two digits: divided by 10, and what is left over.",
+          "solution": "li t1, 60\ndiv a0, t0, t1\nli a7, 1\necall\nli a0, ':'\nli a7, 11\necall\nrem t2, t0, t1\nli t1, 10\ndiv a0, t2, t1\nli a7, 1\necall\nrem a0, t2, t1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 785",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "13:05",
+                "assertion": "{\"prints\":\"13:05\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Midnight",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"0:00\"}"
+              },
+              {
+                "id": "t3",
+                "label": "Before noon",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":599}},\"prints\":\"9:59\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-the-receipt",
+          "title": "Expert: The receipt",
+          "promptMarkdown": "Print a receipt. The price of one piece is in `t0`, in cents, and the number of pieces in `t1`. For 250 and 3, it is:\n\n`3 x 250`\n`Total: 750`",
+          "starterCode": "# t0 is 250, and t1 is 3\n.data\ntimes: .asciz \" x \"\ntotal: .asciz \"\\nTotal: \"\n\n.text\n",
+          "hint": "`total` already begins with a new line. Calculate with `mul`.",
+          "solution": ".data\ntimes: .asciz \" x \"\ntotal: .asciz \"\\nTotal: \"\n\n.text\nmv a0, t1\nli a7, 1\necall\nla a0, times\nli a7, 4\necall\nmv a0, t0\nli a7, 1\necall\nla a0, total\nli a7, 4\necall\nmul a0, t0, t1\nli a7, 1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 250\nli t1, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The receipt",
+                "assertion": "{\"prints\":\"3 x 250\\nTotal: 750\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":99,\"t1\":10}},\"prints\":\"10 x 99\\nTotal: 990\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "printing-euros-and-cents",
+          "title": "Expert: Euros and cents",
+          "promptMarkdown": "Print the amount in `t0`, which is in cents, as euros: 1205 becomes `12.05`. There are always two digits behind the dot.",
+          "starterCode": "# t0 is 1205\n",
+          "hint": "Divide by 100 for the euros. The rest is printed as two digits, one by one.",
+          "solution": "li t1, 100\ndiv a0, t0, t1\nli a7, 1\necall\nli a0, '.'\nli a7, 11\necall\nrem t2, t0, t1\nli t1, 10\ndiv a0, t2, t1\nli a7, 1\necall\nrem a0, t2, t1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1205",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "12.05",
+                "assertion": "{\"prints\":\"12.05\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Only cents",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7}},\"prints\":\"0.07\"}"
+              },
+              {
+                "id": "t3",
+                "label": "No cents",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9900}},\"prints\":\"99.00\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "printing-q-10k7ayo",
+            "type": "mcq",
+            "prompt": "Who really prints when you use `ecall`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The register `a7`"
+              },
+              {
+                "id": "b",
+                "label": "The assembler"
+              },
+              {
+                "id": "c",
+                "label": "The processor"
+              },
+              {
+                "id": "d",
+                "label": "The operating system"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The program only asks for it."
+          },
+          {
+            "id": "printing-q-zbjqbk",
+            "type": "mcq",
+            "prompt": "What does `a7` say?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "What you want"
+              },
+              {
+                "id": "b",
+                "label": "Where the text is"
+              },
+              {
+                "id": "c",
+                "label": "Which screen you mean"
+              },
+              {
+                "id": "d",
+                "label": "How long it takes"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "1 for a number, 4 for a text, and so on."
+          },
+          {
+            "id": "printing-q-1g64a9o",
+            "type": "mcq",
+            "prompt": "A program prints a text with 4 in `a7`. What is in `a0`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The text itself"
+              },
+              {
+                "id": "b",
+                "label": "The length of the text"
+              },
+              {
+                "id": "c",
+                "label": "The first word"
+              },
+              {
+                "id": "d",
+                "label": "The address of the text"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "A whole text doesn't fit into a register."
+          },
+          {
+            "id": "printing-q-1wpen4j",
+            "type": "mcq",
+            "prompt": "How does the system know where a text ends?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It is always 80 characters long"
+              },
+              {
+                "id": "b",
+                "label": "There is a 0 behind it"
+              },
+              {
+                "id": "c",
+                "label": "By the full stop"
+              },
+              {
+                "id": "d",
+                "label": "By the quotes"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "`.asciz` puts it there."
+          },
+          {
+            "id": "printing-q-qbaedo",
+            "type": "mcq",
+            "prompt": "What does `li a0, 'A'` put into `a0`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "1"
+              },
+              {
+                "id": "b",
+                "label": "An address"
+              },
+              {
+                "id": "c",
+                "label": "A text"
+              },
+              {
+                "id": "d",
+                "label": "65"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Every character has a number."
+          },
+          {
+            "id": "printing-q-mmbvdt",
+            "type": "mcq",
+            "prompt": "Which character has the number 10?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A new line"
+              },
+              {
+                "id": "b",
+                "label": "The full stop"
+              },
+              {
+                "id": "c",
+                "label": "The space"
+              },
+              {
+                "id": "d",
+                "label": "The digit 1"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "In C, it is `\\n`."
+          },
+          {
+            "id": "printing-q-ol4mgr",
+            "type": "mcq",
+            "prompt": "A number is in `a0`, and you print a new line. What is in `a0` then?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "0"
+              },
+              {
+                "id": "b",
+                "label": "Still the number"
+              },
+              {
+                "id": "c",
+                "label": "11"
+              },
+              {
+                "id": "d",
+                "label": "10"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "So keep the number somewhere else."
+          },
+          {
+            "id": "printing-q-hi7lgv",
+            "type": "mcq",
+            "prompt": "What does `la` do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It loads the text into a register"
+              },
+              {
+                "id": "b",
+                "label": "It ends the program"
+              },
+              {
+                "id": "c",
+                "label": "It prints a text"
+              },
+              {
+                "id": "d",
+                "label": "It puts an address into a register"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "\"Load address\"."
+          },
+          {
+            "id": "printing-q-1wob0nr",
+            "type": "shortText",
+            "prompt": "Which number does `'0'` have?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "48"
+            },
+            "explanation": "The digits begin there, so `'0'` plus 5 is `'5'`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "proj_clock",
+      "title": "Easy side quest: The clock",
+      "kind": "project",
+      "projectDifficulty": "easy",
+      "sandboxSnippets": [
+        {
+          "id": "the_seconds",
+          "label": "The seconds",
+          "code": "li a0, 53577\nandi t2, a0, 63"
+        }
+      ],
+      "intro": {
+        "title": "Easy side quest: The clock",
+        "bodyMarkdown": "Many small devices have very little memory, so they pack several numbers into one register. A clock needs an hour (0 to 23), a minute and a second (0 to 59). 6 bits are enough for a number up to 63, so the whole time fits into 17 bits:\n\n```text\nhhhhh mmmmmm ssssss\n```\n\nThe seconds are in the last 6 bits, the minutes in the 6 bits before, and the hours in front of them.\n\nIn this side quest, you build such a clock: from seconds to a time, into a packed number, out of it again, and on to the screen.\n\n```\nli t0, 13        # hours\nli t1, 5         # minutes\nli t2, 9         # seconds\nslli a0, t0, 12\nslli t3, t1, 6\nor a0, a0, t3\nor a0, a0, t2\n```",
+        "sandboxCode": "li t0, 13\nli t1, 5\nli t2, 9\nslli a0, t0, 12\nslli t3, t1, 6\nor a0, a0, t3\nor a0, a0, t2",
+        "readMore": {
+          "label": "Bit fields",
+          "url": "https://en.wikipedia.org/wiki/Bit_field",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "proj_clock-hours-minutes-seconds",
+          "title": "Easy: Hours, minutes, seconds",
+          "promptMarkdown": "`a0` holds the seconds since midnight. Put the hours into `t0`, the minutes into `t1`, and the seconds into `t2`.",
+          "starterCode": "# a0 is 47109: 13:05:09\n",
+          "hint": "Hours: divided by 3600. Take what is left over, and divide it by 60.",
+          "solution": "li t3, 3600\ndiv t0, a0, t3\nrem t4, a0, t3\nli t3, 60\ndiv t1, t4, t3\nrem t2, t4, t3",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li a0, 47109",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "13 hours",
+                "assertion": "{\"register\":[\"t0\",13]}"
+              },
+              {
+                "id": "t2",
+                "label": "5 minutes",
+                "assertion": "{\"register\":[\"t1\",5]}"
+              },
+              {
+                "id": "t3",
+                "label": "9 seconds",
+                "assertion": "{\"register\":[\"t2\",9]}"
+              },
+              {
+                "id": "t4",
+                "label": "The last second of the day",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":86399}},\"register\":[\"t1\",59]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_clock-pack-it",
+          "title": "Medium: Pack it",
+          "promptMarkdown": "Pack the hours (`t0`), minutes (`t1`) and seconds (`t2`) into `a0`, as in the lesson.",
+          "starterCode": "# t0 is 13, t1 is 5, and t2 is 9\n",
+          "hint": "The hours go 12 bits to the left, the minutes 6.",
+          "solution": "slli a0, t0, 12\nslli t3, t1, 6\nor a0, a0, t3\nor a0, a0, t2",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 13\nli t1, 5\nli t2, 9",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "13:05:09",
+                "assertion": "{\"register\":[\"a0\",53577]}"
+              },
+              {
+                "id": "t2",
+                "label": "23:59:58",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":23,\"t1\":59,\"t2\":58}},\"register\":[\"a0\",98042]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_clock-unpack-it",
+          "title": "Hard: Unpack it",
+          "promptMarkdown": "`a0` holds a packed time. Put the hours into `t0`, the minutes into `t1`, and the seconds into `t2`.",
+          "starterCode": "# a0 is a packed 13:05:09\n",
+          "hint": "Shift to the right, and keep only the last 6 bits with `andi` and 63.",
+          "solution": "srli t0, a0, 12\nsrli t1, a0, 6\nandi t1, t1, 63\nandi t2, a0, 63",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li a0, 53577",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The hours",
+                "assertion": "{\"register\":[\"t0\",13]}"
+              },
+              {
+                "id": "t2",
+                "label": "The minutes",
+                "assertion": "{\"register\":[\"t1\",5]}"
+              },
+              {
+                "id": "t3",
+                "label": "The seconds",
+                "assertion": "{\"register\":[\"t2\",9]}"
+              },
+              {
+                "id": "t4",
+                "label": "Another time",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":98042}},\"register\":[\"t1\",59]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_clock-on-the-screen",
+          "title": "Expert: On the screen",
+          "promptMarkdown": "`a0` holds a packed time. Print it with two digits for each part: `13:05:09`.",
+          "starterCode": "# a0 is a packed 13:05:09\n",
+          "hint": "Unpack it first, because `a0` is needed for printing. Two digits are `div` and `rem` with 10.",
+          "solution": "srli t0, a0, 12\nsrli t1, a0, 6\nandi t1, t1, 63\nandi t2, a0, 63\nli t6, 10\ndiv a0, t0, t6\nli a7, 1\necall\nrem a0, t0, t6\necall\nli a0, ':'\nli a7, 11\necall\ndiv a0, t1, t6\nli a7, 1\necall\nrem a0, t1, t6\necall\nli a0, ':'\nli a7, 11\necall\ndiv a0, t2, t6\nli a7, 1\necall\nrem a0, t2, t6\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li a0, 53577",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "13:05:09",
+                "assertion": "{\"prints\":\"13:05:09\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Early in the morning",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":24583}},\"prints\":\"06:00:07\"}"
+              },
+              {
+                "id": "t3",
+                "label": "Late",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":98042}},\"prints\":\"23:59:58\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "proj_clock-q-oc18y9",
+            "type": "mcq",
+            "prompt": "Why are 6 bits enough for the minutes?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A minute has 6 seconds"
+              },
+              {
+                "id": "b",
+                "label": "There are 6 digits"
+              },
+              {
+                "id": "c",
+                "label": "They can hold numbers up to 63"
+              },
+              {
+                "id": "d",
+                "label": "They can hold numbers up to 100"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "2 to the power of 6 is 64 numbers: 0 to 63."
+          },
+          {
+            "id": "proj_clock-q-19id9m8",
+            "type": "mcq",
+            "prompt": "Why pack several numbers into one register?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The processor demands it"
+              },
+              {
+                "id": "b",
+                "label": "So that nobody can change it"
+              },
+              {
+                "id": "c",
+                "label": "It is easier to read"
+              },
+              {
+                "id": "d",
+                "label": "It needs less room"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Small devices and network packets do it."
+          },
+          {
+            "id": "proj_clock-q-dptuse",
+            "type": "mcq",
+            "prompt": "What does `andi t2, a0, 63` keep?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Only bit 63"
+              },
+              {
+                "id": "b",
+                "label": "The last 6 bits"
+              },
+              {
+                "id": "c",
+                "label": "63 bits"
+              },
+              {
+                "id": "d",
+                "label": "The first 6 bits"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "63 is `111111`."
+          },
+          {
+            "id": "proj_clock-q-1qg8cia",
+            "type": "mcq",
+            "prompt": "How do you get the hours out?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Shift to the left by 12"
+              },
+              {
+                "id": "b",
+                "label": "Divide by 24"
+              },
+              {
+                "id": "c",
+                "label": "`andi` with 12"
+              },
+              {
+                "id": "d",
+                "label": "Shift to the right by 12"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Then the minutes and seconds fall out."
+          },
+          {
+            "id": "proj_clock-q-ljki76",
+            "type": "shortText",
+            "prompt": "How many seconds does an hour have?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "3600"
+            },
+            "explanation": "60 times 60."
+          }
+        ]
+      }
     }
   ]
 }

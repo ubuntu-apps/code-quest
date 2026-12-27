@@ -117,7 +117,7 @@ describe('step by step', () => {
 
   it('starts with the numbers of the challenge', () => {
     expect(momentAfter('add t1, t0, t0', 'li t0, 4', 1).registers).toMatchObject([{ value: '4' }, { value: '8' }])
-    expect(momentAfter('', 'li t0, 4', 0).registers).toEqual([{ name: 't0', value: '4', isNew: false }])
+    expect(momentAfter('', 'li t0, 4', 0).registers).toEqual([{ name: 't0', value: '4', number: 4, isNew: false }])
   })
 })
 
@@ -133,6 +133,21 @@ describe('checking', () => {
   it('tries other data', () => {
     const code = '.data\nn: .word 1, 2\n.text\nla a0, n\nlw t0, 0(a0)\nlw t1, 4(a0)\nadd t2, t0, t1'
     expect(checkAssembly(code, '', test({ with: { data: { n: [30, 12] } }, register: ['t2', 42] })).passed).toBe(true)
+  })
+
+  it('calls a function, and sees what it leaves behind', () => {
+    const calls = (code: string, assertion: object) => checkAssembly(code, '', test(assertion)).tests[0]?.detail ?? 'passed'
+    const four = { with: { call: ['double', 4] }, register: ['a0', 8] }
+    expect(calls('li a0, 0\nj end\ndouble: add a0, a0, a0\nret\nend:', four)).toBe('passed')
+    expect(calls('j end\ndouble: mv s1, a0\nadd a0, s1, s1\nret\nend:', four)).toContain('`s1` has another number')
+    expect(calls('j end\ndouble: addi sp, sp, -16\nadd a0, a0, a0\nret\nend:', four)).toContain('`sp`')
+    expect(calls('li a0, 8', four)).toContain('no place with the name `double`')
+  })
+
+  it('reads and writes texts', () => {
+    const code = '.data\nname: .asciz "Ada"\n.text\nj end\nfirst: li t0, 90\nsb t0, 0(a0)\nret\nend:'
+    expect(checkAssembly(code, '', test({ with: { data: { name: 'Bob' }, call: ['first', 'name'] }, text: ['name', 'Zob'] })).passed).toBe(true)
+    expect(checkAssembly(code, '', test({ with: { call: ['first', 'name'] }, bytes: ['name', [90, 100, 97, 0]] })).passed).toBe(true)
   })
 
   it('gives every run a fresh memory', () => {

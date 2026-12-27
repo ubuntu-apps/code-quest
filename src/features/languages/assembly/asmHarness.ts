@@ -9,24 +9,31 @@
 import type { RuntimeAssertionTest } from '../../curriculum/content/types.ts'
 import type { ChallengeCheckResult, ChallengeTestResult, CodeRunResult, FriendlyCodeError } from '../LanguagePack.ts'
 import { assemble, AssemblyMistake, DATA_START, registerNumber, REGISTERS, withoutComment, type Program } from './assembler.ts'
-import { Machine, MOST_STEPS, showValue, usedRegisters } from './machine.ts'
+import { Machine, MOST_STEPS, STACK_TOP, showValue, usedRegisters } from './machine.ts'
 
 /** What a test starts with instead of the challenge's own numbers. */
 interface Start {
   /** Registers, such as `{ "a0": 7 }`. */
   registers?: Record<string, number>
-  /** Words in `.data`, such as `{ "numbers": [4, 5, 6] }`: as many as there are, or fewer. */
-  data?: Record<string, number[]>
+  /** What is in `.data`, such as `{ "numbers": [4, 5, 6], "name": "Ada" }`: as much as there is room for. */
+  data?: Record<string, number[] | string>
+  /** Calls one function instead of running the program: `["add", 2, 3]`. A text is the address of a label. */
+  call?: [name: string, ...values: (number | string)[]]
 }
 
 /** One test, as JSON in the lesson file. */
 export type AsmTest = { with?: Start } & (
   | { register: [name: string, value: number] }
   | { words: [label: string, values: number[]] }
+  | { bytes: [label: string, values: number[]] }
+  /** The text there, up to its 0. */
+  | { text: [label: string, text: string] }
   | { prints: string }
   | { matches: string }
   | { avoids: string }
 )
+
+export { inBase } from './machine.ts'
 
 export const TOO_LONG: FriendlyCodeError = {
   title: 'The program never ends',
@@ -49,9 +56,31 @@ export function prepare(code: string, setup = '', start: Start = {}): { program:
     const place = program.data.get(label)
     if (!place) continue
     const bytes = machine.dataAt(place.address, place.size)
-    bytes.set(new Uint8Array(Int32Array.from(values).buffer).slice(0, place.size))
+    const isSmall = place.kind === 'byte' || place.kind === 'text'
+    const content = typeof values === 'string' ? new TextEncoder().encode(`${values}\0`) : isSmall ? Uint8Array.from(values) : new Uint8Array(Int32Array.from(values).buffer)
+    bytes.set(content.slice(0, place.size))
   }
+  if (start.call) enter(program, machine, start.call)
   return { program, machine }
+}
+
+/** What a function has to give back as it was: `s0` to `s11` hold these numbers when a test calls it. */
+const KEPT = [8, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].map((register, i) => [register, 1000 + i] as const)
+
+function enter(program: Program, machine: Machine, [name, ...values]: NonNullable<Start['call']>) {
+  const place = program.code.get(name)
+  if (place === undefined) throw new AssemblyMistake({ title: 'The function is missing', detail: `There is no place with the name \`${name}\`.`, errorType: 'Assembly' })
+  machine.next = place
+  for (const [i, value] of values.entries()) machine.registers[10 + i] = typeof value === 'number' ? value : (program.data.get(value)?.address ?? 0)
+  for (const [register, value] of KEPT) machine.registers[register] = value
+}
+
+/** What a function has left behind in a register that belongs to its caller. */
+function findDamage(machine: Machine, start: Start | undefined): string | null {
+  if (!start?.call) return null
+  if (machine.registers[2] !== STACK_TOP) return '`sp` isn\'t where it was before. Give back exactly as much of the stack as you took.'
+  const changed = KEPT.find(([register, value]) => machine.registers[register] !== value)
+  return changed ? `\`${REGISTERS[changed[0]]}\` has another number than before. A function has to save the \`s\` registers it uses, and bring them back.` : null
 }
 
 const problemOf = (machine: Machine) => machine.error ?? (machine.isEndless ? TOO_LONG : null)
@@ -85,16 +114,23 @@ export function runAssembly(code: string, setup?: string): CodeRunResult {
 /** The code without comments, for tests that look at how it is written. */
 const codeOnly = (code: string) => code.split('\n').map(withoutComment).filter(Boolean).join('\n')
 
-const startsWith = ({ registers = {}, data = {} }: Start) =>
-  [...Object.entries(registers).map(([name, value]) => `${name} = ${value}`), ...Object.entries(data).map(([label, values]) => `${label} = ${values.join(', ')}`)].join(' and ')
+const startsWith = ({ registers = {}, data = {}, call }: Start) => {
+  const values = [
+    ...Object.entries(registers).map(([name, value]) => `${name} = ${value}`),
+    ...Object.entries(data).map(([label, values]) => `${label} = ${typeof values === 'string' ? `“${values}”` : values.join(', ')}`),
+  ].join(' and ')
+  return [...(call ? [`Calling ${call[0]}(${call.slice(1).join(', ')})`] : []), ...(values ? [`${call ? 'with' : 'With'} ${values}`] : [])].join(' ')
+}
 
 function lookAt(test: AsmTest, code: string, setup?: string): string | null {
   if ('matches' in test) return new RegExp(test.matches, 'mi').test(codeOnly(code)) ? null : 'It isn\'t in your code yet.'
   if ('avoids' in test) return new RegExp(test.avoids, 'mi').test(codeOnly(code)) ? 'It is still in your code.' : null
   const { program, machine } = prepare(code, setup, test.with)
   const problem = problemOf(machine.run())
-  const when = test.with ? `With ${startsWith(test.with)}: ` : ''
+  const when = test.with ? `${startsWith(test.with)}: ` : ''
   if (problem) return `${when}${problem.title}. ${problem.detail}`
+  const damage = findDamage(machine, test.with)
+  if (damage) return `${when}${damage}`
   if ('register' in test) {
     const [name, value] = test.register
     const actual = machine.registers[registerNumber(name)!]!
@@ -108,6 +144,19 @@ function lookAt(test: AsmTest, code: string, setup?: string): string | null {
     const actual = [...new Int32Array(bytes.slice().buffer)]
     return actual.every((word, i) => word === values[i]) ? null : `${when}${label} is ${actual.join(', ')} at the end.`
   }
+  if ('bytes' in test || 'text' in test) {
+    const [label, wanted] = 'bytes' in test ? test.bytes : test.text
+    const place = program.data.get(label)
+    if (!place) return `There is no \`${label}\` in the data.`
+    const bytes = [...machine.dataAt(place.address, place.size)]
+    if (typeof wanted === 'string') {
+      const end = bytes.indexOf(0)
+      const text = new TextDecoder().decode(Uint8Array.from(end < 0 ? bytes : bytes.slice(0, end)))
+      return text === wanted ? null : `${when}${label} is “${text}” at the end.`
+    }
+    const actual = bytes.slice(0, wanted.length)
+    return actual.length === wanted.length && actual.every((byte, i) => byte === (wanted[i]! & 255)) ? null : `${when}${label} is ${actual.join(', ')} at the end.`
+  }
   return machine.output.trimEnd() === test.prints ? null : `${when}it prints ${machine.output ? `“${machine.output.trimEnd()}”` : 'nothing'}.`
 }
 
@@ -115,7 +164,8 @@ export function checkAssembly(code: string, setup: string | undefined, tests: Ru
   const run = runAssembly(code, setup)
   if (run.error) return { ...run, passed: false, tests: [] }
   const results = tests.map(({ id, label, assertion }): ChallengeTestResult => {
-    const problem = lookAt(JSON.parse(assertion) as AsmTest, code, setup)
+    const looked = guarded(() => ({ problem: lookAt(JSON.parse(assertion) as AsmTest, code, setup) }))
+    const problem = 'mistake' in looked ? `${looked.mistake.title}. ${looked.mistake.detail}` : looked.problem
     return { id, label, passed: problem === null, ...(problem ? { detail: problem } : {}) }
   })
   return { ...run, tests: results, passed: results.length > 0 && results.every((result) => result.passed) }
@@ -128,7 +178,7 @@ export interface Moment {
   line: number | null
   /** The line that was just done. */
   done: number | null
-  registers: { name: string; value: string; isNew: boolean }[]
+  registers: { name: string; value: string; number: number; isNew: boolean }[]
   memory: { name: string; cells: { value: string; isNew: boolean }[] }[]
   output: string
   error: FriendlyCodeError | null
@@ -167,7 +217,7 @@ export function momentAfter(code: string, setup: string | undefined, steps: numb
       steps: machine.steps,
       line: machine.line,
       done: machine.done,
-      registers: shown.map((i) => ({ name: REGISTERS[i]!, value: showValue(i, machine.registers[i]!), isNew: steps > 0 && register === i })),
+      registers: shown.map((i) => ({ name: REGISTERS[i]!, value: showValue(i, machine.registers[i]!), number: machine.registers[i]!, isNew: steps > 0 && register === i })),
       memory: [...data, ...(stack.length > 0 ? [{ name: 'stack', cells: stack }] : [])],
       output: machine.output,
       error: problemOf(machine),
