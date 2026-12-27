@@ -229,7 +229,7 @@ export function ChallengeCard({
         ) : pack?.showsPage && !cannotRun ? (
           <PagePreview code={draft} goal={ch.solution} />
         ) : pack?.hasSteps ? (
-          <StepPanel code={draft} setup={ch.validation.setupCode} />
+          <StepPanel code={draft} setup={ch.validation.setupCode} tests={ch.validation.tests} />
         ) : null}
         {cannotRun ? (
           <p className="cq-muted cq-sandbox-unsupported" role="note">

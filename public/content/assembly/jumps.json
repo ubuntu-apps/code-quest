@@ -1,0 +1,3874 @@
+{
+  "sectionId": "jumps",
+  "title": "Jumps and loops",
+  "levels": [
+    {
+      "id": "if",
+      "title": "If and else",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "without_the_jump",
+          "label": "Without the jump",
+          "code": "# The line j done is missing: both parts are done, one after the other.\nli t0, 50\nli t1, 10\nblt t0, t1, small\nli a0, 100\nsmall:\nli a0, 1"
+        },
+        {
+          "id": "only_if",
+          "label": "Only if",
+          "code": "li t0, -5\nbgez t0, done\nli t0, 0\ndone:"
+        }
+      ],
+      "intro": {
+        "title": "If and else",
+        "bodyMarkdown": "A processor does one instruction after the other. For an `if`, it has to leave some of them out. That is what a **branch** does: it compares two registers, and jumps if the comparison is true. Otherwise, it simply goes on with the next line.\n\n```\nli t0, 15          # the age\nli t1, 18\nbge t0, t1, adult  # jump if t0 >= t1\nli a0, 0           # too young\nadult:\n```\n\n**The branches:**\n\n- `beq` equal, `bne` not equal\n- `blt` less than, `bge` greater or equal\n- `bgt` greater than, `ble` less or equal\n- with a `z` at the end, they compare with 0: `beqz t0, place`\n\n**Turned around.** In C, the condition says when the block **is** done. In assembly, you jump **over** the block, so you need the opposite:\n\n```text\nC:         if (x < 0) x = 0;\n\nAssembly:  bge t0, zero, done    # not less than 0? Then skip it.\n           li t0, 0\n           done:\n```\n\n**With `else`**, there are two blocks. At the end of the first one, `j` jumps over the second. Without it, both would be done:\n\n```\nli t0, 7\nli t1, 10\nblt t0, t1, small\nli a0, 100         # the else part\nj done\nsmall:\nli a0, 1           # the if part\ndone:\n```\n\n**Labels cost nothing.** They are only names for places. The program runs right through them: a label doesn't stop anything.\n\nA processor starts with the next instructions before the current one is finished. At a branch, it has to **guess** where it goes on. Modern ones are right most of the time, and a wrong guess costs some time.",
+        "sandboxCode": "li t0, 7\nli t1, 10\nblt t0, t1, small\nli a0, 100\nj done\nsmall:\nli a0, 1\ndone:",
+        "readMore": {
+          "label": "Branches",
+          "url": "https://en.wikipedia.org/wiki/Branch_(computer_science)",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "if-not-below-zero",
+          "title": "Easy: Not below zero",
+          "promptMarkdown": "If the number in `t0` is less than 0, set it to 0. Otherwise, it stays.",
+          "starterCode": "# t0 is -5\n",
+          "hint": "`bgez t0, done` jumps over the next line.",
+          "solution": "bgez t0, done\nli t0, 0\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, -5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "-5 becomes 0",
+                "assertion": "{\"register\":[\"t0\",0]}"
+              },
+              {
+                "id": "t2",
+                "label": "8 stays",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8}},\"register\":[\"t0\",8]}"
+              },
+              {
+                "id": "t3",
+                "label": "0 stays",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"t0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-the-same",
+          "title": "Easy: The same?",
+          "promptMarkdown": "Put 1 into `a0` if `t0` and `t1` are equal, otherwise 0. Use a branch.",
+          "starterCode": "# t0 is 4, and t1 is 4\n",
+          "hint": "Begin with `li a0, 0`, and jump over `li a0, 1` with `bne`.",
+          "solution": "li a0, 0\nbne t0, t1, done\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 4\nli t1, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "4 and 4",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "4 and 5",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":4,\"t1\":5}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "There is a branch",
+                "assertion": "{\"matches\":\"\\\\b(beq|bne)\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-what-is-missing",
+          "title": "Easy: What is missing?",
+          "promptMarkdown": "The program should put 200 into `a0` if `t0` is larger than 10, and 100 otherwise. But it always gives 100. Repair it.",
+          "starterCode": "# t0 is 30\nli t1, 10\nble t0, t1, small\nli a0, 200\nsmall:\nli a0, 100",
+          "hint": "After `li a0, 200`, the program runs right on. It needs a jump, and a place to jump to.",
+          "solution": "li t1, 10\nble t0, t1, small\nli a0, 200\nj done\nsmall:\nli a0, 100\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 30",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "30",
+                "assertion": "{\"register\":[\"a0\",200]}"
+              },
+              {
+                "id": "t2",
+                "label": "7",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7}},\"register\":[\"a0\",100]}"
+              },
+              {
+                "id": "t3",
+                "label": "10 isn't larger",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":10}},\"register\":[\"a0\",100]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-the-smaller-one",
+          "title": "Medium: The smaller one",
+          "promptMarkdown": "Put the smaller of the numbers in `t0` and `t1` into `a0`.",
+          "starterCode": "# t0 is 15, and t1 is 40\n",
+          "hint": "Begin with `mv a0, t0`. If `t0` is less or equal, you are done.",
+          "solution": "mv a0, t0\nble t0, t1, done\nmv a0, t1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 15\nli t1, 40",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The first one",
+                "assertion": "{\"register\":[\"a0\",15]}"
+              },
+              {
+                "id": "t2",
+                "label": "The second one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9,\"t1\":2}},\"register\":[\"a0\",2]}"
+              },
+              {
+                "id": "t3",
+                "label": "Less than zero",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-3,\"t1\":-8}},\"register\":[\"a0\",-8]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-the-price-of-a-ticket",
+          "title": "Medium: The price of a ticket",
+          "promptMarkdown": "The age is in `t0`. Put the price into `a0`: 5 for everybody under 14, and 12 for all others.",
+          "starterCode": "# t0 is 30\n",
+          "hint": "Either `if` and `else` with a `j`, or begin with 5 and change it to 12.",
+          "solution": "li a0, 5\nli t1, 14\nblt t0, t1, done\nli a0, 12\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 30",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "30 years",
+                "assertion": "{\"register\":[\"a0\",12]}"
+              },
+              {
+                "id": "t2",
+                "label": "8 years",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8}},\"register\":[\"a0\",5]}"
+              },
+              {
+                "id": "t3",
+                "label": "Exactly 14",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":14}},\"register\":[\"a0\",12]}"
+              },
+              {
+                "id": "t4",
+                "label": "13 years",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":13}},\"register\":[\"a0\",5]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-even-or-odd",
+          "title": "Medium: Even or odd",
+          "promptMarkdown": "Print `even` or `odd` for the number in `t0`. The texts are already there.",
+          "starterCode": "# t0 is 7\n.data\neven: .asciz \"even\"\nodd: .asciz \"odd\"\n\n.text\n",
+          "hint": "The last bit (`andi` with 1) is 0 for even numbers. Choose the address first, and print only once.",
+          "solution": ".data\neven: .asciz \"even\"\nodd: .asciz \"odd\"\n\n.text\nla a0, even\nandi t1, t0, 1\nbeqz t1, show\nla a0, odd\nshow:\nli a7, 4\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "7",
+                "assertion": "{\"prints\":\"odd\"}"
+              },
+              {
+                "id": "t2",
+                "label": "10",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":10}},\"prints\":\"even\"}"
+              },
+              {
+                "id": "t3",
+                "label": "-3",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-3}},\"prints\":\"odd\"}"
+              },
+              {
+                "id": "t4",
+                "label": "0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"even\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-three-steps",
+          "title": "Hard: Three steps",
+          "promptMarkdown": "Postage depends on the weight in `t0`, in grams: up to 20 costs 95, up to 50 costs 110, up to 500 costs 180. Heavier letters cost 290. Put the price into `a0`.",
+          "starterCode": "# t0 is 35\n",
+          "hint": "Begin with the lightest. Each time: set the price, compare, and jump to `done` if it fits.",
+          "solution": "li a0, 95\nli t1, 20\nble t0, t1, done\nli a0, 110\nli t1, 50\nble t0, t1, done\nli a0, 180\nli t1, 500\nble t0, t1, done\nli a0, 290\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 35",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "35 g",
+                "assertion": "{\"register\":[\"a0\",110]}"
+              },
+              {
+                "id": "t2",
+                "label": "20 g",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":20}},\"register\":[\"a0\",95]}"
+              },
+              {
+                "id": "t3",
+                "label": "51 g",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":51}},\"register\":[\"a0\",180]}"
+              },
+              {
+                "id": "t4",
+                "label": "500 g",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":500}},\"register\":[\"a0\",180]}"
+              },
+              {
+                "id": "t5",
+                "label": "501 g",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":501}},\"register\":[\"a0\",290]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-pay-if-there-is-enough",
+          "title": "Hard: Pay, if there is enough",
+          "promptMarkdown": "`balance` is in memory, and `t0` is a price. If there is enough, take the price away in memory, and put 1 into `a0`. If not, change nothing, and put 0 into `a0`.",
+          "starterCode": "# t0 is 30\n.data\nbalance: .word 100\n\n.text\n",
+          "hint": "Load the balance, and compare it with the price **before** you calculate.",
+          "solution": ".data\nbalance: .word 100\n\n.text\nli a0, 0\nla a1, balance\nlw t1, 0(a1)\nblt t1, t0, done\nsub t1, t1, t0\nsw t1, 0(a1)\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 30",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "70 are left",
+                "assertion": "{\"words\":[\"balance\",[70]]}"
+              },
+              {
+                "id": "t2",
+                "label": "It worked",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "Not enough",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":101}},\"words\":[\"balance\",[100]]}"
+              },
+              {
+                "id": "t4",
+                "label": "Then a0 is 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":101}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "Everything",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":100}},\"words\":[\"balance\",[0]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-the-largest-of-three",
+          "title": "Expert: The largest of three",
+          "promptMarkdown": "Put the largest of the numbers in `t0`, `t1` and `t2` into `a0`.",
+          "starterCode": "# t0 is 5, t1 is 9, and t2 is 7\n",
+          "hint": "Keep the largest one so far in `a0`, and compare it with the next, twice. Each comparison needs a label of its own.",
+          "solution": "mv a0, t0\nbge a0, t1, next\nmv a0, t1\nnext:\nbge a0, t2, done\nmv a0, t2\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 5\nli t1, 9\nli t2, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The second one",
+                "assertion": "{\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t2",
+                "label": "The first one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8,\"t1\":1,\"t2\":3}},\"register\":[\"a0\",8]}"
+              },
+              {
+                "id": "t3",
+                "label": "The third one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":2,\"t2\":3}},\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t4",
+                "label": "Less than zero",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-5,\"t1\":-2,\"t2\":-9}},\"register\":[\"a0\",-2]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "if-a-leap-year",
+          "title": "Expert: A leap year",
+          "promptMarkdown": "`t0` holds a year. Put 1 into `a0` if it is a leap year, otherwise 0. A year is one if it can be divided by 4. If it can also be divided by 100, it isn't one, unless it can be divided by 400.",
+          "starterCode": "# t0 is 2028\n",
+          "hint": "Three times `rem` and a branch. Not by 4: no. Not by 100: yes. Not by 400: no. Otherwise: yes.",
+          "solution": "li a0, 0\nli t1, 4\nrem t2, t0, t1\nbnez t2, done\nli a0, 1\nli t1, 100\nrem t2, t0, t1\nbnez t2, done\nli t1, 400\nrem t2, t0, t1\nbeqz t2, done\nli a0, 0\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2028",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2028",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "2026",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2026}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "1900",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1900}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "2000",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2000}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "if-q-ym3ok",
+            "type": "mcq",
+            "prompt": "What does a branch do if its comparison is false?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It stops the program"
+              },
+              {
+                "id": "b",
+                "label": "It jumps to the end"
+              },
+              {
+                "id": "c",
+                "label": "It jumps back"
+              },
+              {
+                "id": "d",
+                "label": "It goes on with the next line"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "It only jumps if it is true."
+          },
+          {
+            "id": "if-q-1cnvtbv",
+            "type": "mcq",
+            "prompt": "Which branch do you use for `if (a == b) { … }`, to jump over the block?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`bge`"
+              },
+              {
+                "id": "b",
+                "label": "`blt`"
+              },
+              {
+                "id": "c",
+                "label": "`beq`"
+              },
+              {
+                "id": "d",
+                "label": "`bne`"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "You need the opposite of the condition."
+          },
+          {
+            "id": "if-q-1juwpt7",
+            "type": "mcq",
+            "prompt": "And for `if (a < b) { … }`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`bge`"
+              },
+              {
+                "id": "b",
+                "label": "`bgt`"
+              },
+              {
+                "id": "c",
+                "label": "`blt`"
+              },
+              {
+                "id": "d",
+                "label": "`beq`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The opposite of \"less than\" is \"greater or equal\"."
+          },
+          {
+            "id": "if-q-pl60gk",
+            "type": "mcq",
+            "prompt": "What is the `j done` between the two parts of an `if` and `else` for?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It repeats the comparison"
+              },
+              {
+                "id": "b",
+                "label": "It ends the program"
+              },
+              {
+                "id": "c",
+                "label": "It makes the program faster"
+              },
+              {
+                "id": "d",
+                "label": "So that the `else` part isn't done as well"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "A label doesn't stop anything."
+          },
+          {
+            "id": "if-q-1ijcg27",
+            "type": "mcq",
+            "prompt": "What does the processor do when it gets to a label?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Nothing special: it goes on"
+              },
+              {
+                "id": "b",
+                "label": "It jumps back to the beginning"
+              },
+              {
+                "id": "c",
+                "label": "It prints the name"
+              },
+              {
+                "id": "d",
+                "label": "It stops"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "A label is only a name for a place."
+          },
+          {
+            "id": "if-q-1158fvl",
+            "type": "mcq",
+            "prompt": "What does `beqz t0, place` do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It jumps if `t0` is 0"
+              },
+              {
+                "id": "b",
+                "label": "It always jumps"
+              },
+              {
+                "id": "c",
+                "label": "It jumps if `t0` isn't 0"
+              },
+              {
+                "id": "d",
+                "label": "It sets `t0` to 0"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The short form of `beq t0, zero, place`."
+          },
+          {
+            "id": "if-q-17ooexb",
+            "type": "mcq",
+            "prompt": "How many comparisons does one branch do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "As many as you like"
+              },
+              {
+                "id": "b",
+                "label": "Two"
+              },
+              {
+                "id": "c",
+                "label": "None"
+              },
+              {
+                "id": "d",
+                "label": "Exactly one"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Longer conditions need several branches."
+          },
+          {
+            "id": "if-q-ri2yod",
+            "type": "mcq",
+            "prompt": "Why do processors guess at a branch?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "They can't compare exactly"
+              },
+              {
+                "id": "b",
+                "label": "The label may be missing"
+              },
+              {
+                "id": "c",
+                "label": "It is a game"
+              },
+              {
+                "id": "d",
+                "label": "They begin with the next instructions early"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "If the guess is wrong, that work is thrown away."
+          },
+          {
+            "id": "if-q-1jbq5ry",
+            "type": "shortText",
+            "prompt": "Which instruction always jumps, without a comparison? Only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "j"
+            },
+            "explanation": "It stands for \"jump\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "conditions",
+      "title": "Longer conditions",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "and",
+          "label": "And",
+          "code": "li t0, 3\nli t1, -1\nli t2, 0\nblez t0, done\nblez t1, done\nli t2, 1\ndone:"
+        },
+        {
+          "id": "or",
+          "label": "Or",
+          "code": "li t0, 3\nli t1, 0\nli t2, 0\nbeqz t0, yes\nbnez t1, done\nyes:\nli t2, 1\ndone:"
+        }
+      ],
+      "intro": {
+        "title": "Longer conditions",
+        "bodyMarkdown": "A branch compares only two registers. For `&&` and `||`, you need several of them.\n\n**And:** if one part is wrong, the whole is wrong. So each part can jump over the block:\n\n```text\nC:         if (a > 0 && b > 0) x = 1;\n\nAssembly:  blez t0, done\n           blez t1, done\n           li t2, 1\n           done:\n```\n\n**Or:** if one part is right, that is enough. The first branch jumps **into** the block, and only the last one over it:\n\n```text\nC:         if (a == 0 || b == 0) x = 1;\n\nAssembly:  beqz t0, yes\n           bnez t1, done\n           yes:\n           li t2, 1\n           done:\n```\n\nIf the first part already decides, the second is never looked at. That is why `if (p != NULL && *p == 5)` is safe in C: it isn't a special rule, but simply what these jumps do.\n\n**A yes or no without a jump.** `slt` (\"set if less than\") puts 1 into a register if the first number is less than the second, otherwise 0. There is `slti` for a fixed number, and `sltu` without a sign:\n\n```\nli t0, 15\nslti t1, t0, 18    # 1: less than 18\n```\n\nYou can put such answers together with `and` and `or`. `xori` with 1 turns 0 into 1, and 1 into 0. `seqz` (\"set if equal to zero\") does the same.\n\n**A range with one comparison.** Is `t0` between 10 and 20? Take away 10, and compare without a sign. Everything below 10 becomes very large that way:\n\n```\nli t0, 15\naddi t1, t0, -10\nsltiu t2, t1, 11   # 1 for 10 to 20\n```\n\nCompilers love this trick. You have already seen it for the index of a list.",
+        "sandboxCode": "li t0, 15\naddi t1, t0, -10\nsltiu t2, t1, 11",
+        "readMore": {
+          "label": "Short-circuit evaluation",
+          "url": "https://en.wikipedia.org/wiki/Short-circuit_evaluation",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "conditions-under-18",
+          "title": "Easy: Under 18",
+          "promptMarkdown": "Put 1 into `a0` if the number in `t0` is less than 18, otherwise 0. Without a jump.",
+          "starterCode": "# t0 is 15\n",
+          "hint": "One instruction: `slti`.",
+          "solution": "slti a0, t0, 18",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 15",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "15",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "18",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":18}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Without a jump",
+                "assertion": "{\"avoids\":\"^(b[a-z]+|j)\\\\s\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-both-above-zero",
+          "title": "Easy: Both above zero",
+          "promptMarkdown": "Put 1 into `a0` if `t0` **and** `t1` are larger than 0, otherwise 0.",
+          "starterCode": "# t0 is 3, and t1 is 8\nli a0, 0\n",
+          "hint": "Two times `blez … done`, and then `li a0, 1`.",
+          "solution": "li a0, 0\nblez t0, done\nblez t1, done\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3\nli t1, 8",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 and 8",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "Only the first",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3,\"t1\":0}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Only the second",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1,\"t1\":5}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-not",
+          "title": "Easy: Not",
+          "promptMarkdown": "`t0` is 0 or 1. Turn it around: 0 becomes 1, and 1 becomes 0.",
+          "starterCode": "# t0 is 1\n",
+          "hint": "`xori` with 1, or `seqz`.",
+          "solution": "xori t0, t0, 1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "1 becomes 0",
+                "assertion": "{\"register\":[\"t0\",0]}"
+              },
+              {
+                "id": "t2",
+                "label": "0 becomes 1",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"t0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-weekend",
+          "title": "Medium: Weekend",
+          "promptMarkdown": "`t0` is a day: 1 is Monday, and 7 is Sunday. Put 1 into `a0` if it is Saturday **or** Sunday, otherwise 0.",
+          "starterCode": "# t0 is 6\n",
+          "hint": "All days after Friday. That is \"not less than 6\".",
+          "solution": "slti a0, t0, 6\nxori a0, a0, 1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 6",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Saturday",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "Sunday",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "Friday",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":5}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "Monday",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-a-digit",
+          "title": "Medium: A digit?",
+          "promptMarkdown": "`t0` holds a character. Put 1 into `a0` if it is a digit (`0` to `9`), otherwise 0.",
+          "starterCode": "# t0 is '7'\n",
+          "hint": "Take 48 away. Then compare without a sign: less than 10?",
+          "solution": "addi t1, t0, -48\nsltiu a0, t1, 10",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, '7'",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "7",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":48}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "The one before",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":47}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "The one behind 9",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":58}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-free-entry",
+          "title": "Medium: Free entry",
+          "promptMarkdown": "Children under 6 and people of 65 or more don't pay. The age is in `t0`. Put the price into `a0`: 0 or 9.",
+          "starterCode": "# t0 is 40\n",
+          "hint": "This is an \"or\". Begin with 0, and jump to `done` for each of the two cases.",
+          "solution": "li a0, 0\nli t1, 6\nblt t0, t1, done\nli t1, 65\nbge t0, t1, done\nli a0, 9\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 40",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "40",
+                "assertion": "{\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t2",
+                "label": "5",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":5}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "6",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":6}},\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t4",
+                "label": "65",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":65}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "64",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":64}},\"register\":[\"a0\",9]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-a-letter",
+          "title": "Hard: A letter?",
+          "promptMarkdown": "`t0` holds a character. Put 1 into `a0` if it is a letter, small or capital, otherwise 0.",
+          "starterCode": "# t0 is 'g'\n",
+          "hint": "With `ori t1, t0, 32`, a capital letter becomes a small one. Then only one range is left: 26 characters from 97 on.",
+          "solution": "ori t1, t0, 32\naddi t1, t1, -97\nsltiu a0, t1, 26",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 'g'",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "g",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "Q",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":81}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "Z",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":90}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t4",
+                "label": "The digit 5",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":53}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "[",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":91}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t6",
+                "label": "@",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":64}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-a-triangle",
+          "title": "Hard: A triangle",
+          "promptMarkdown": "`t0`, `t1` and `t2` are three lengths. They can only make a triangle if each of them is less than the other two together. Put 1 into `a0` if it works, otherwise 0.",
+          "starterCode": "# t0 is 3, t1 is 4, and t2 is 5\n",
+          "hint": "Three parts with \"and\": add two of them, compare with the third, and jump to `done` if it is too long.",
+          "solution": "li a0, 0\nadd t3, t1, t2\nbge t0, t3, done\nadd t3, t0, t2\nbge t1, t3, done\nadd t3, t0, t1\nbge t2, t3, done\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3\nli t1, 4\nli t2, 5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3, 4, 5",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "1, 2, 3 is flat",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":2,\"t2\":3}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "The first is too long",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9,\"t1\":2,\"t2\":3}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "The second is too long",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2,\"t1\":9,\"t2\":3}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-look-only-if-you-may",
+          "title": "Expert: Look only if you may",
+          "promptMarkdown": "In C: `a0 = (i < 4 && list[i] == 0);` The index `i` is in `t0`, and it is never negative. `list` has 4 numbers. If the index is too large, the list may not be touched.",
+          "starterCode": "# t0 is 2\n.data\nlist: .word 7, 5, 0, 1\n\n.text\n",
+          "hint": "First the check of the index, with a jump. Only behind it, load the number. `seqz` makes the answer.",
+          "solution": ".data\nlist: .word 7, 5, 0, 1\n\n.text\nli a0, 0\nli t1, 4\nbge t0, t1, done\nla a1, list\nslli t2, t0, 2\nadd t2, a1, t2\nlw t3, 0(t2)\nseqz a0, t3\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "There is a 0",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "There is a 7",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Too far",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":4}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "Much too far",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9000}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "conditions-without-a-branch",
+          "title": "Expert: Without a branch",
+          "promptMarkdown": "Put the larger of `t0` and `t1` into `a0`, **without** any jump. This is fast, because the processor has nothing to guess.",
+          "starterCode": "# t0 is 15, and t1 is 40\n",
+          "hint": "`slt t2, t0, t1` gives 1 if the second is larger. `neg` makes -1 of it: that is a mask with only ones. `and` it with the difference `t1 - t0`, and add this to `t0`.",
+          "solution": "slt t2, t0, t1\nneg t2, t2\nsub t3, t1, t0\nand t3, t3, t2\nadd a0, t0, t3",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 15\nli t1, 40",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The second one",
+                "assertion": "{\"register\":[\"a0\",40]}"
+              },
+              {
+                "id": "t2",
+                "label": "The first one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9,\"t1\":2}},\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t3",
+                "label": "Less than zero",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-3,\"t1\":-8}},\"register\":[\"a0\",-3]}"
+              },
+              {
+                "id": "t4",
+                "label": "Without a jump",
+                "assertion": "{\"avoids\":\"^(b[a-z]+|j)\\\\s\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "conditions-q-1kexdkp",
+            "type": "mcq",
+            "prompt": "How does an \"and\" with two parts look in assembly?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It needs a loop"
+              },
+              {
+                "id": "b",
+                "label": "Both parts can jump over the block"
+              },
+              {
+                "id": "c",
+                "label": "The instruction `and` is enough for every comparison"
+              },
+              {
+                "id": "d",
+                "label": "One branch with four registers"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "One wrong part is enough to skip it."
+          },
+          {
+            "id": "conditions-q-1ceorcg",
+            "type": "mcq",
+            "prompt": "In `if (p != NULL && *p == 5)`, what happens if `p` is `NULL`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`*p` is 0"
+              },
+              {
+                "id": "b",
+                "label": "The program stops"
+              },
+              {
+                "id": "c",
+                "label": "`*p` is never looked at"
+              },
+              {
+                "id": "d",
+                "label": "Both parts are done"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The first jump is already over the block."
+          },
+          {
+            "id": "conditions-q-1ssod0",
+            "type": "mcq",
+            "prompt": "What does `slt a0, t0, t1` give for 3 and 8?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "3"
+              },
+              {
+                "id": "b",
+                "label": "1"
+              },
+              {
+                "id": "c",
+                "label": "0"
+              },
+              {
+                "id": "d",
+                "label": "5"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "3 is less than 8."
+          },
+          {
+            "id": "conditions-q-12e3fth",
+            "type": "mcq",
+            "prompt": "What does `seqz a0, t0` give if `t0` is 0?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Nothing"
+              },
+              {
+                "id": "b",
+                "label": "-1"
+              },
+              {
+                "id": "c",
+                "label": "0"
+              },
+              {
+                "id": "d",
+                "label": "1"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "\"Set if equal to zero\"."
+          },
+          {
+            "id": "conditions-q-aya7vy",
+            "type": "mcq",
+            "prompt": "You take 10 away from 4, and read the result without a sign. What do you get?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A very large number"
+              },
+              {
+                "id": "b",
+                "label": "-6"
+              },
+              {
+                "id": "c",
+                "label": "6"
+              },
+              {
+                "id": "d",
+                "label": "0"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "So \"less than 11\" is false, as it should be."
+          },
+          {
+            "id": "conditions-q-1bj2f7d",
+            "type": "mcq",
+            "prompt": "How do you turn \"less than\" into \"greater or equal\", after `slt`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`neg`"
+              },
+              {
+                "id": "b",
+                "label": "`not`"
+              },
+              {
+                "id": "c",
+                "label": "`xori` with 1"
+              },
+              {
+                "id": "d",
+                "label": "`addi` with 1"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "0 becomes 1, and 1 becomes 0. `not` would turn over all 32 bits."
+          },
+          {
+            "id": "conditions-q-1uw8jcs",
+            "type": "mcq",
+            "prompt": "Why can code without a branch be faster?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It is always shorter"
+              },
+              {
+                "id": "b",
+                "label": "Branches are forbidden in fast programs"
+              },
+              {
+                "id": "c",
+                "label": "Registers are faster than labels"
+              },
+              {
+                "id": "d",
+                "label": "The processor has nothing to guess"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "A wrong guess costs time."
+          },
+          {
+            "id": "conditions-q-1njfv9t",
+            "type": "mcq",
+            "prompt": "For an \"or\", where does the first branch jump to?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "To the end of the program"
+              },
+              {
+                "id": "b",
+                "label": "To the second part"
+              },
+              {
+                "id": "c",
+                "label": "Over the block"
+              },
+              {
+                "id": "d",
+                "label": "Into the block"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "One right part is enough."
+          },
+          {
+            "id": "conditions-q-1ob2j28",
+            "type": "shortText",
+            "prompt": "Which instruction is `slt` for a fixed number? Only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "slti"
+            },
+            "explanation": "As with `add` and `addi`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "loops",
+      "title": "Loops",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "while",
+          "label": "While",
+          "code": "li t0, 5\nli t1, 0\n\nloop:\nblez t0, done\nadd t1, t1, t0\naddi t0, t0, -1\nj loop\n\ndone:"
+        },
+        {
+          "id": "endless",
+          "label": "Endless",
+          "code": "# This program has a mistake: t0 never changes.\nli t0, 5\n\nloop:\nblez t0, done\nj loop\n\ndone:"
+        }
+      ],
+      "intro": {
+        "title": "Loops",
+        "bodyMarkdown": "A loop is a jump **back**. In the first lesson, you saw one that counts down. Here is how the loops of C look.\n\n**While:** at the top, a branch leaves the loop when it is over. At the bottom, `j` goes back to the top:\n\n```text\nC:         while (n > 0) { sum += n; n--; }\n\nAssembly:  loop:\n           blez t0, done\n           add t1, t1, t0\n           addi t0, t0, -1\n           j loop\n           done:\n```\n\n**For** is only another way to write `while`. The first part stands in front of the loop, and the step at its end:\n\n```\nli s0, 1\nli s1, 5\n\nloop:\nbgt s0, s1, done\nmul a0, s0, s0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi s0, s0, 1\nj loop\n\ndone:\n```\n\n**Do-while** looks at the condition at the end, so it needs only one jump. But its block is always done at least once:\n\n```text\n           loop:\n           add t1, t1, t0\n           addi t0, t0, -1\n           bgtz t0, loop\n```\n\nThat is one instruction less in each round, and for a million rounds, this is a million. So compilers often check once in front of the loop, and then use the second form.\n\n**Keep your numbers safe.** `ecall` needs `a0` and `a7`. Count in `s0` or `t0`, never in one of these.\n\n**Counting down** is popular in assembly, because the comparison with 0 needs no second register.\n\n**Endless.** If you forget the step, the loop never ends. The simulator stops after a million steps and says so.",
+        "sandboxCode": "li s0, 1\nli s1, 5\n\nloop:\nbgt s0, s1, done\nmul a0, s0, s0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi s0, s0, 1\nj loop\n\ndone:",
+        "readMore": {
+          "label": "Control flow",
+          "url": "https://en.wikipedia.org/wiki/Control_flow",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "loops-five-stars",
+          "title": "Easy: Five stars",
+          "promptMarkdown": "Print as many stars (`*`) as the number in `t0` says, in one line. For 0, print nothing.",
+          "starterCode": "# t0 is 5\n",
+          "hint": "At the top of the loop: `blez t0, done`. A character is printed with 11 in `a7`.",
+          "solution": "li a0, '*'\nli a7, 11\nloop:\nblez t0, done\necall\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "5 stars",
+                "assertion": "{\"prints\":\"*****\"}"
+              },
+              {
+                "id": "t2",
+                "label": "2 stars",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"prints\":\"**\"}"
+              },
+              {
+                "id": "t3",
+                "label": "None",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-count-up",
+          "title": "Easy: Count up",
+          "promptMarkdown": "Print the numbers from 1 to the number in `t0`, each on a line of its own.",
+          "starterCode": "# t0 is 3\n",
+          "hint": "Count in another register, such as `t1`. Leave the loop when it is larger than `t0`.",
+          "solution": "li t1, 1\nloop:\nbgt t1, t0, done\nmv a0, t1\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi t1, t1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "1 to 3",
+                "assertion": "{\"prints\":\"1\\n2\\n3\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Only 1",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"prints\":\"1\"}"
+              },
+              {
+                "id": "t3",
+                "label": "Nothing",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-what-is-missing",
+          "typedOk": true,
+          "title": "Easy: What is missing?",
+          "promptMarkdown": "This loop should add up 1 to 10 in `a0`, but it never ends. Repair it.",
+          "starterCode": "li a0, 0\nli t0, 1\nli t1, 10\n\nloop:\nbgt t0, t1, done\nadd a0, a0, t0\nj loop\n\ndone:",
+          "hint": "Which register should change in each round?",
+          "solution": "li a0, 0\nli t0, 1\nli t1, 10\n\nloop:\nbgt t0, t1, done\nadd a0, a0, t0\naddi t0, t0, 1\nj loop\n\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "1 + 2 + … + 10",
+                "assertion": "{\"register\":[\"a0\",55]}"
+              },
+              {
+                "id": "t2",
+                "label": "With a loop",
+                "assertion": "{\"matches\":\"^(j|b[a-z]+)\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-to-the-power-of",
+          "title": "Medium: To the power of",
+          "promptMarkdown": "Put `t0` to the power of `t1` into `a0`, with a loop. `t1` is 0 or more, and anything to the power of 0 is 1.",
+          "starterCode": "# t0 is 3, and t1 is 4\n",
+          "hint": "Begin with 1 in `a0`, and multiply it `t1` times.",
+          "solution": "li a0, 1\nloop:\nblez t1, done\nmul a0, a0, t0\naddi t1, t1, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3\nli t1, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 to the power of 4",
+                "assertion": "{\"register\":[\"a0\",81]}"
+              },
+              {
+                "id": "t2",
+                "label": "2 to the power of 10",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2,\"t1\":10}},\"register\":[\"a0\",1024]}"
+              },
+              {
+                "id": "t3",
+                "label": "To the power of 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7,\"t1\":0}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-how-many-digits",
+          "title": "Medium: How many digits?",
+          "promptMarkdown": "Put into `a0` how many digits the number in `t0` has. It isn't negative, and 0 has one digit.",
+          "starterCode": "# t0 is 4207\n",
+          "hint": "Divide by 10 until nothing is left, and count. Because 0 also has a digit, check at the end of the loop.",
+          "solution": "li a0, 0\nli t1, 10\nloop:\naddi a0, a0, 1\ndiv t0, t0, t1\nbnez t0, loop",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 4207",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "4207",
+                "assertion": "{\"register\":[\"a0\",4]}"
+              },
+              {
+                "id": "t2",
+                "label": "9",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t4",
+                "label": "10",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":10}},\"register\":[\"a0\",2]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-the-digit-sum",
+          "title": "Medium: The digit sum",
+          "promptMarkdown": "Add up all digits of the number in `t0` in `a0`, however many there are: 5271 gives 15.",
+          "starterCode": "# t0 is 5271\n",
+          "hint": "`rem` by 10 gives the last digit, and `div` by 10 takes it away.",
+          "solution": "li a0, 0\nli t1, 10\nloop:\nbeqz t0, done\nrem t2, t0, t1\nadd a0, a0, t2\ndiv t0, t0, t1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 5271",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "5271",
+                "assertion": "{\"register\":[\"a0\",15]}"
+              },
+              {
+                "id": "t2",
+                "label": "7",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7}},\"register\":[\"a0\",7]}"
+              },
+              {
+                "id": "t3",
+                "label": "0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "1000000",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1000000}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-the-greatest-common-divisor",
+          "title": "Hard: The greatest common divisor",
+          "promptMarkdown": "Find the largest number that divides both `t0` and `t1`, and put it into `a0`. Euclid knew how, 2300 years ago: as long as the second isn't 0, the first becomes the second, and the second becomes the rest of dividing them.",
+          "starterCode": "# t0 is 48, and t1 is 36\n",
+          "hint": "In the loop: `rem t2, t0, t1`, then `mv t0, t1`, then `mv t1, t2`.",
+          "solution": "loop:\nbeqz t1, done\nrem t2, t0, t1\nmv t0, t1\nmv t1, t2\nj loop\ndone:\nmv a0, t0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 48\nli t1, 36",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "48 and 36",
+                "assertion": "{\"register\":[\"a0\",12]}"
+              },
+              {
+                "id": "t2",
+                "label": "17 and 5",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":17,\"t1\":5}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "12 and 60",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":12,\"t1\":60}},\"register\":[\"a0\",12]}"
+              },
+              {
+                "id": "t4",
+                "label": "9 and 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9,\"t1\":0}},\"register\":[\"a0\",9]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-the-way-to-1",
+          "title": "Hard: The way to 1",
+          "promptMarkdown": "Take a number. If it is even, halve it. If it is odd, multiply it by 3 and add 1. Everybody believes that you always get to 1, but nobody has proved it. Count in `a0` how many steps it takes from the number in `t0`.",
+          "starterCode": "# t0 is 6\n",
+          "hint": "The loop is over when `t0` is 1. Inside, there is an `if` and `else`: the last bit says whether the number is odd.",
+          "solution": "li a0, 0\nli t1, 1\nloop:\nbeq t0, t1, done\naddi a0, a0, 1\nandi t2, t0, 1\nbnez t2, odd\nsrli t0, t0, 1\nj loop\nodd:\nli t3, 3\nmul t0, t0, t3\naddi t0, t0, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 6",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "6 needs 8 steps",
+                "assertion": "{\"register\":[\"a0\",8]}"
+              },
+              {
+                "id": "t2",
+                "label": "1 needs none",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "27 needs 111",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":27}},\"register\":[\"a0\",111]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-fibonacci",
+          "title": "Expert: Fibonacci",
+          "promptMarkdown": "Print the first `t0` Fibonacci numbers, each on a line of its own: 0, 1, 1, 2, 3, 5 … Each is the sum of the two before it.",
+          "starterCode": "# t0 is 7\n",
+          "hint": "Keep two numbers, such as `s0` and `s1`, that begin with 0 and 1. In each round: print the first, calculate the sum, and move both on.",
+          "solution": "li s0, 0\nli s1, 1\nloop:\nblez t0, done\nmv a0, s0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\nadd t1, s0, s1\nmv s0, s1\nmv s1, t1\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "7 numbers",
+                "assertion": "{\"prints\":\"0\\n1\\n1\\n2\\n3\\n5\\n8\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Only one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"prints\":\"0\"}"
+              },
+              {
+                "id": "t3",
+                "label": "None",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loops-count-the-ones",
+          "title": "Expert: Count the ones",
+          "promptMarkdown": "Count in `a0` how many bits of `t0` are 1. It has to work for negative numbers, too.",
+          "starterCode": "# t0 is 0b10110\n",
+          "hint": "Add the last bit (`andi` with 1) to `a0`, and shift to the right with `srli`. With `srai`, a negative number would never become 0.",
+          "solution": "li a0, 0\nloop:\nbeqz t0, done\nandi t1, t0, 1\nadd a0, a0, t1\nsrli t0, t0, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0b10110",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 ones",
+                "assertion": "{\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "0 has none",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "-1 has 32",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1}},\"register\":[\"a0\",32]}"
+              },
+              {
+                "id": "t4",
+                "label": "The smallest number has 1",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-2147483648}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "loops-q-1dms4wz",
+            "type": "mcq",
+            "prompt": "What makes a loop out of a few instructions?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The instruction `loop`"
+              },
+              {
+                "id": "b",
+                "label": "The label `loop`"
+              },
+              {
+                "id": "c",
+                "label": "An `ecall`"
+              },
+              {
+                "id": "d",
+                "label": "A jump back"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The name of the label doesn't matter."
+          },
+          {
+            "id": "loops-q-y7hzgu",
+            "type": "mcq",
+            "prompt": "Where does `while` look at its condition?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Only at the end"
+              },
+              {
+                "id": "b",
+                "label": "At the top, before each round"
+              },
+              {
+                "id": "c",
+                "label": "Only once"
+              },
+              {
+                "id": "d",
+                "label": "In the middle"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "So its block may never be done at all."
+          },
+          {
+            "id": "loops-q-1k8wtnq",
+            "type": "mcq",
+            "prompt": "How many times is the block of a do-while loop done, at least?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Ten times"
+              },
+              {
+                "id": "b",
+                "label": "Once"
+              },
+              {
+                "id": "c",
+                "label": "Twice"
+              },
+              {
+                "id": "d",
+                "label": "Never"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It looks at the condition at the end."
+          },
+          {
+            "id": "loops-q-x9tcj8",
+            "type": "mcq",
+            "prompt": "Why do compilers like the check at the end?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It is easier to read"
+              },
+              {
+                "id": "b",
+                "label": "It saves a jump in each round"
+              },
+              {
+                "id": "c",
+                "label": "It uses less memory for the data"
+              },
+              {
+                "id": "d",
+                "label": "Registers last longer"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "With many rounds, this adds up."
+          },
+          {
+            "id": "loops-q-1r6jxk3",
+            "type": "mcq",
+            "prompt": "Your loop counts in `a0` and prints a character inside. What goes wrong?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`ecall` ends the loop"
+              },
+              {
+                "id": "b",
+                "label": "The character destroys the counter"
+              },
+              {
+                "id": "c",
+                "label": "It prints too slowly"
+              },
+              {
+                "id": "d",
+                "label": "Nothing"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Count in another register."
+          },
+          {
+            "id": "loops-q-y0cd1z",
+            "type": "mcq",
+            "prompt": "Where does the step `i++` of a `for` loop go?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Into the branch"
+              },
+              {
+                "id": "b",
+                "label": "To the end of the block, before the jump back"
+              },
+              {
+                "id": "c",
+                "label": "In front of the loop"
+              },
+              {
+                "id": "d",
+                "label": "Behind the loop"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It is done after each round."
+          },
+          {
+            "id": "loops-q-a0au6t",
+            "type": "mcq",
+            "prompt": "Why do many loops in assembly count down?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`addi` can only make numbers smaller"
+              },
+              {
+                "id": "b",
+                "label": "It looks better"
+              },
+              {
+                "id": "c",
+                "label": "Counting up isn't possible"
+              },
+              {
+                "id": "d",
+                "label": "Comparing with 0 needs no second register"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "`bnez` is all you need."
+          },
+          {
+            "id": "loops-q-1vpwjse",
+            "type": "mcq",
+            "prompt": "What does the simulator do with an endless loop?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It repairs it"
+              },
+              {
+                "id": "b",
+                "label": "It runs until you close the page"
+              },
+              {
+                "id": "c",
+                "label": "It skips the loop"
+              },
+              {
+                "id": "d",
+                "label": "It stops after a million steps"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "And it tells you."
+          },
+          {
+            "id": "loops-q-trrpoo",
+            "type": "shortText",
+            "prompt": "How often is the block done: `li t0, 3`, then a loop that takes 1 away and jumps back with `bnez t0, loop`?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "3"
+            },
+            "explanation": "With 3, 2 and 1. Then `t0` is 0."
+          }
+        ]
+      }
+    },
+    {
+      "id": "list_loops",
+      "title": "Walking through lists",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "search",
+          "label": "Search",
+          "code": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli t3, 7           # what we look for\nli a0, -1\nli t2, 0\n\nloop:\nbge t2, t0, done\nlw t1, 0(a1)\nbeq t1, t3, found\naddi a1, a1, 4\naddi t2, t2, 1\nj loop\n\nfound:\nmv a0, t2\ndone:"
+        },
+        {
+          "id": "one_round_too_many",
+          "label": "One round too many",
+          "code": "# This program has a mistake: the list has only five numbers.\n.data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 6\n\nloop:\nlw t1, 0(a1)\naddi a1, a1, 4\naddi t0, t0, -1\nbnez t0, loop"
+        }
+      ],
+      "intro": {
+        "title": "Walking through lists",
+        "bodyMarkdown": "Now both come together: a loop, and a list in memory. There are two usual ways.\n\n**With a pointer that walks on.** After each round, the address moves to the next word, and the counter goes down:\n\n```\n.data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli a0, 0\n\nloop:\nblez t0, done\nlw t1, 0(a1)\nadd a0, a0, t1\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\n\ndone:\n```\n\n**With an index.** Each round calculates the address from the index. That is more work, but you know where you are:\n\n```\n.data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli t2, 0           # the index\n\nloop:\nbge t2, t0, done\nslli t3, t2, 2\nadd t3, a1, t3\nlw t1, 0(t3)\n\naddi t2, t2, 1\nj loop\n\ndone:\n```\n\nIn C, you write `list[i]`, and a good compiler turns it into the first form.\n\n**Three patterns** solve most tasks:\n\n- **Collect:** begin with 0, and add something in each round\n- **Keep the best:** begin with the first number, and replace it when a better one comes\n- **Search:** leave the loop as soon as you have found it\n\nFor \"keep the best\", never begin with 0: in a list with only negative numbers, 0 would win, and it isn't even in the list.",
+        "sandboxCode": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli a0, 0\n\nloop:\nblez t0, done\nlw t1, 0(a1)\nadd a0, a0, t1\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\n\ndone:",
+        "readMore": {
+          "label": "Searching a list",
+          "url": "https://en.wikipedia.org/wiki/Linear_search",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "list_loops-multiply-all",
+          "title": "Easy: Multiply all",
+          "promptMarkdown": "Multiply all numbers of the list, and put the result into `a0`.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "Like the sum, but it begins with 1, and `mul` is in the loop.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli a0, 1\nloop:\nblez t0, done\nlw t1, 0(a1)\nmul a0, a0, t1\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "4 * 9 * 2 * 7 * 5",
+                "assertion": "{\"register\":[\"a0\",2520]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,4,5]}},\"register\":[\"a0\",120]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-all-of-them-doubled",
+          "title": "Easy: All of them doubled",
+          "promptMarkdown": "Double every number of the list, in memory.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "In each round: `lw`, `add`, and `sw` at the same address.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nloop:\nblez t0, done\nlw t1, 0(a1)\nadd t1, t1, t1\nsw t1, 0(a1)\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The new list",
+                "assertion": "{\"words\":[\"list\",[8,18,4,14,10]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[0,-1,1,50,3]}},\"words\":[\"list\",[0,-2,2,100,6]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-print-the-list",
+          "title": "Easy: Print the list",
+          "promptMarkdown": "Print all numbers of the list, each on a line of its own.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "Load the number right into `a0`, print it, and then the new line.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nloop:\nblez t0, done\nlw a0, 0(a1)\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "All five",
+                "assertion": "{\"prints\":\"4\\n9\\n2\\n7\\n5\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,0,3,-4,5]}},\"prints\":\"1\\n0\\n3\\n-4\\n5\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-the-largest",
+          "title": "Medium: The largest",
+          "promptMarkdown": "Put the largest number of the list into `a0`.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "Begin with the first number of the list, not with 0. In the loop, `ble t1, a0, next` jumps over the change.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nlw a0, 0(a1)\nloop:\nblez t0, done\nlw t1, 0(a1)\nble t1, a0, next\nmv a0, t1\nnext:\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "9",
+                "assertion": "{\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t2",
+                "label": "The last one",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,4,50]}},\"register\":[\"a0\",50]}"
+              },
+              {
+                "id": "t3",
+                "label": "Only negative ones",
+                "assertion": "{\"with\":{\"data\":{\"list\":[-7,-3,-9,-4,-8]}},\"register\":[\"a0\",-3]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-how-many-are-large",
+          "title": "Medium: How many are large?",
+          "promptMarkdown": "Count in `a0` how many numbers of the list are larger than the number in `t5`.",
+          "starterCode": "# t5 is 4\n.data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "In the loop, an `if` without `else`: only sometimes, `addi a0, a0, 1` is done.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli a0, 0\nloop:\nblez t0, done\nlw t1, 0(a1)\nble t1, t5, next\naddi a0, a0, 1\nnext:\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t5, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Larger than 4",
+                "assertion": "{\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "Larger than 100",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":100}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Larger than 1",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":1}},\"register\":[\"a0\",5]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-copy-the-list",
+          "title": "Medium: Copy the list",
+          "promptMarkdown": "Copy all numbers from `list` to `copy`.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 7, 5\ncopy: .space 20\n\n.text\nla a1, list\nla a2, copy\nli t0, 5\n",
+          "hint": "Two pointers, and both walk on in each round.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\ncopy: .space 20\n\n.text\nla a1, list\nla a2, copy\nli t0, 5\nloop:\nblez t0, done\nlw t1, 0(a1)\nsw t1, 0(a2)\naddi a1, a1, 4\naddi a2, a2, 4\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The copy",
+                "assertion": "{\"words\":[\"copy\",[4,9,2,7,5]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,1,2,3,5]}},\"words\":[\"copy\",[1,1,2,3,5]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-where-is-it",
+          "title": "Hard: Where is it?",
+          "promptMarkdown": "Put the index of the first number that is equal to `t5` into `a0`. If it isn't in the list, put -1 there.",
+          "starterCode": "# t5 is 2\n.data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "Count the index in `t2`. If you have found it, jump to a place that copies `t2` to `a0`. If the loop ends without that, it is -1.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli a0, -1\nli t2, 0\nloop:\nbge t2, t0, done\nlw t1, 0(a1)\nbeq t1, t5, found\naddi a1, a1, 4\naddi t2, t2, 1\nj loop\nfound:\nmv a0, t2\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t5, 2",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2 is at index 2",
+                "assertion": "{\"register\":[\"a0\",2]}"
+              },
+              {
+                "id": "t2",
+                "label": "The first one",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":4}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "It isn't there",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":100}},\"register\":[\"a0\",-1]}"
+              },
+              {
+                "id": "t4",
+                "label": "Twice there",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":8},\"data\":{\"list\":[1,8,8,2,3]}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-turn-it-around",
+          "title": "Hard: Turn it around",
+          "promptMarkdown": "Turn the list around in memory: the last number becomes the first, and so on.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "One pointer at the beginning, and one at the last number (4 * 4 = 16 bytes further). Swap, and move them towards each other, as long as the left one is less than the right one.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\naddi a2, a1, 16\nloop:\nbgeu a1, a2, done\nlw t1, 0(a1)\nlw t2, 0(a2)\nsw t2, 0(a1)\nsw t1, 0(a2)\naddi a1, a1, 4\naddi a2, a2, -4\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The new list",
+                "assertion": "{\"words\":[\"list\",[5,7,2,9,4]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,4,5]}},\"words\":[\"list\",[5,4,3,2,1]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-is-it-sorted",
+          "title": "Expert: Is it sorted?",
+          "promptMarkdown": "Put 1 into `a0` if every number of the list is at least as large as the one before it, otherwise 0.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "Compare each number with the next one: `0(a1)` and `4(a1)`. There are only four such pairs. The first wrong one decides.",
+          "solution": ".data\nlist: .word 4, 9, 2, 7, 5\n\n.text\nla a1, list\nli t0, 5           # how many\nli a0, 1\naddi t0, t0, -1\nloop:\nblez t0, done\nlw t1, 0(a1)\nlw t2, 4(a1)\nbgt t1, t2, wrong\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\nwrong:\nli a0, 0\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Not sorted",
+                "assertion": "{\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t2",
+                "label": "Sorted",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,2,5,9]}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "Only the last is wrong",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,4,0]}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "All the same",
+                "assertion": "{\"with\":{\"data\":{\"list\":[3,3,3,3,3]}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "list_loops-take-the-zeros-out",
+          "title": "Expert: Take the zeros out",
+          "promptMarkdown": "Move all numbers that aren't 0 to the beginning of the list, in the same order. Put into `a0` how many there are. What stands behind them doesn't matter.",
+          "starterCode": ".data\nlist: .word 4, 0, 0, 7, 5\n\n.text\nla a1, list\nli t0, 5\n",
+          "hint": "Two pointers into the same list: one reads each number, the other one only moves on after it has written one.",
+          "solution": ".data\nlist: .word 4, 0, 0, 7, 5\n\n.text\nla a1, list\nli t0, 5\nmv a2, a1\nli a0, 0\nloop:\nblez t0, done\nlw t1, 0(a1)\nbeqz t1, next\nsw t1, 0(a2)\naddi a2, a2, 4\naddi a0, a0, 1\nnext:\naddi a1, a1, 4\naddi t0, t0, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "4, 7, 5",
+                "assertion": "{\"words\":[\"list\",[4,7,5]]}"
+              },
+              {
+                "id": "t2",
+                "label": "3 numbers",
+                "assertion": "{\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "Zeros at the beginning",
+                "assertion": "{\"with\":{\"data\":{\"list\":[0,0,1,0,2]}},\"words\":[\"list\",[1,2]]}"
+              },
+              {
+                "id": "t4",
+                "label": "Only zeros",
+                "assertion": "{\"with\":{\"data\":{\"list\":[0,0,0,0,0]}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "No zeros",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,4,5]}},\"words\":[\"list\",[1,2,3,4,5]]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "list_loops-q-1iouk9",
+            "type": "mcq",
+            "prompt": "What does `addi a1, a1, 4` do in such a loop?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It adds 4 to each number"
+              },
+              {
+                "id": "b",
+                "label": "It loads the fourth number"
+              },
+              {
+                "id": "c",
+                "label": "It moves on to the next word"
+              },
+              {
+                "id": "d",
+                "label": "It counts four rounds"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The pointer walks through the list."
+          },
+          {
+            "id": "list_loops-q-3m2yyx",
+            "type": "mcq",
+            "prompt": "With which number does \"the largest of the list\" begin?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "With the first number of the list"
+              },
+              {
+                "id": "b",
+                "label": "With the length"
+              },
+              {
+                "id": "c",
+                "label": "With 0"
+              },
+              {
+                "id": "d",
+                "label": "With 1"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "With 0, a list of negative numbers would give a wrong result."
+          },
+          {
+            "id": "list_loops-q-1oo02gq",
+            "type": "mcq",
+            "prompt": "What does a search do when it has found the number?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It deletes the number"
+              },
+              {
+                "id": "b",
+                "label": "It begins again"
+              },
+              {
+                "id": "c",
+                "label": "It always walks to the end"
+              },
+              {
+                "id": "d",
+                "label": "It leaves the loop at once"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The rest doesn't matter any more."
+          },
+          {
+            "id": "list_loops-q-1ixlng",
+            "type": "mcq",
+            "prompt": "The loop makes one round too many. What happens?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It begins again at the first number"
+              },
+              {
+                "id": "b",
+                "label": "It reads what stands behind the list"
+              },
+              {
+                "id": "c",
+                "label": "Nothing at all"
+              },
+              {
+                "id": "d",
+                "label": "The last number comes twice"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Here, the simulator stops it if nothing is there."
+          },
+          {
+            "id": "list_loops-q-1af2izc",
+            "type": "mcq",
+            "prompt": "What is good about an index instead of a pointer?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It is always faster"
+              },
+              {
+                "id": "b",
+                "label": "You know at which place you are"
+              },
+              {
+                "id": "c",
+                "label": "It works without `lw`"
+              },
+              {
+                "id": "d",
+                "label": "It needs no register"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Useful if the answer is a place."
+          },
+          {
+            "id": "list_loops-q-h3prgo",
+            "type": "mcq",
+            "prompt": "What does a product begin with?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "10"
+              },
+              {
+                "id": "b",
+                "label": "The length"
+              },
+              {
+                "id": "c",
+                "label": "1"
+              },
+              {
+                "id": "d",
+                "label": "0"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "0 times anything is 0."
+          },
+          {
+            "id": "list_loops-q-o2ptcc",
+            "type": "mcq",
+            "prompt": "A loop has to compare each of 10 numbers with its neighbor. How many rounds?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "9"
+              },
+              {
+                "id": "b",
+                "label": "5"
+              },
+              {
+                "id": "c",
+                "label": "10"
+              },
+              {
+                "id": "d",
+                "label": "11"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The last one has no neighbor behind it."
+          },
+          {
+            "id": "list_loops-q-1ijshv0",
+            "type": "mcq",
+            "prompt": "How do you turn a list around without a second one?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Sort it"
+              },
+              {
+                "id": "b",
+                "label": "Swap from both ends towards the middle"
+              },
+              {
+                "id": "c",
+                "label": "Walk through it twice"
+              },
+              {
+                "id": "d",
+                "label": "It isn't possible"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Until the two pointers meet."
+          },
+          {
+            "id": "list_loops-q-157y3yg",
+            "type": "shortText",
+            "prompt": "A list has 6 words, and the pointer begins at its first one. How many bytes further is it after the loop?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "24"
+            },
+            "explanation": "6 times 4."
+          }
+        ]
+      }
+    },
+    {
+      "id": "text_loops",
+      "title": "Working with texts",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "from_text_to_number",
+          "label": "From text to number",
+          "code": ".data\ntext: .asciz \"207\"\n\n.text\nla a1, text\nli a0, 0\nli t1, 10\n\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\nmul a0, a0, t1\naddi t0, t0, -48\nadd a0, a0, t0\naddi a1, a1, 1\nj loop\n\ndone:"
+        },
+        {
+          "id": "the_0_is_missing",
+          "label": "The 0 is missing",
+          "code": "# This program has a mistake: .ascii doesn't put a 0 at the end.\n.data\ntext: .ascii \"Hi\"\n\n.text\nla a1, text\n\nloop:\nlbu t0, 0(a1)\naddi a1, a1, 1\nbnez t0, loop"
+        }
+      ],
+      "intro": {
+        "title": "Working with texts",
+        "bodyMarkdown": "With texts, you don't have to know how long they are: you walk until you come to the 0. This is what `strlen` does in C:\n\n```\n.data\ntext: .asciz \"Hello\"\n\n.text\nla a1, text\nli a0, 0\n\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\naddi a0, a0, 1\naddi a1, a1, 1\nj loop\n\ndone:\n```\n\nThe pointer moves on by 1, because each character is one byte. If the 0 is missing, the loop runs on through the memory until something stops it.\n\n**Numbers in texts.** The text `\"207\"` isn't the number 207, but the characters 50, 48 and 55. To get the number, take one digit after the other: what you have so far times 10, plus the new digit.\n\n```text\n\"207\":   0 * 10 + 2 = 2\n         2 * 10 + 0 = 20\n        20 * 10 + 7 = 207\n```\n\n**The other way**, `rem` by 10 gives you the **last** digit first. So a number is written into the text from right to left.\n\n**Building a text:** write it character by character, and don't forget the 0 at the end. The place for it has to be large enough, with one byte more than the characters need.\n\nC calls such a place a **buffer**. Many of the famous mistakes with memory are buffers that were too small.",
+        "sandboxCode": ".data\ntext: .asciz \"Hello\"\n\n.text\nla a1, text\nli a0, 0\n\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\naddi a0, a0, 1\naddi a1, a1, 1\nj loop\n\ndone:",
+        "readMore": {
+          "label": "Texts that end with a 0",
+          "url": "https://en.wikipedia.org/wiki/Null-terminated_string",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "text_loops-how-many-times",
+          "title": "Easy: How many times?",
+          "promptMarkdown": "Count in `a0` how many times the character from `t5` is in the text.",
+          "starterCode": "# t5 is 'a'\n.data\ntext: .asciz \"banana\"\n\n.text\nla a1, text\n",
+          "hint": "Like `strlen`, but the counter only goes up if the characters are equal.",
+          "solution": ".data\ntext: .asciz \"banana\"\n\n.text\nla a1, text\nli a0, 0\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\nbne t0, t5, next\naddi a0, a0, 1\nnext:\naddi a1, a1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t5, 'a'",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 times",
+                "assertion": "{\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "Another character",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":110}},\"register\":[\"a0\",2]}"
+              },
+              {
+                "id": "t3",
+                "label": "Not at all",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":120}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "An empty text",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"\"}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-everything-in-capitals",
+          "title": "Easy: Everything in capitals",
+          "promptMarkdown": "The text has only small letters. Turn all of them into capital letters, in memory.",
+          "starterCode": ".data\ntext: .asciz \"ship\"\n\n.text\nla a1, text\n",
+          "hint": "Take 32 away from each one, and put it back with `sb`.",
+          "solution": ".data\ntext: .asciz \"ship\"\n\n.text\nla a1, text\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\naddi t0, t0, -32\nsb t0, 0(a1)\naddi a1, a1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "SHIP",
+                "assertion": "{\"text\":[\"text\",\"SHIP\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other texts",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"zoo\"}},\"text\":[\"text\",\"ZOO\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-with-spaces",
+          "title": "Easy: With spaces",
+          "promptMarkdown": "Print the text with a space behind each character: `Hi!` becomes `H i !`. A space at the very end is fine.",
+          "starterCode": ".data\ntext: .asciz \"Hi!\"\n\n.text\nla a1, text\n",
+          "hint": "Two times `ecall` in each round, with 11 in `a7`. The space has the number 32.",
+          "solution": ".data\ntext: .asciz \"Hi!\"\n\n.text\nla a1, text\nli a7, 11\nloop:\nlbu a0, 0(a1)\nbeqz a0, done\necall\nli a0, 32\necall\naddi a1, a1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "H i !",
+                "assertion": "{\"prints\":\"H i !\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other texts",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"abc\"}},\"prints\":\"a b c\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-from-text-to-number",
+          "title": "Medium: From text to number",
+          "promptMarkdown": "The text consists of digits. Put the number into `a0`.",
+          "starterCode": ".data\ntext: .asciz \"207\"\n\n.text\nla a1, text\n",
+          "hint": "In each round: `a0` times 10, plus the digit. The digit is the character minus 48.",
+          "solution": ".data\ntext: .asciz \"207\"\n\n.text\nla a1, text\nli a0, 0\nli t1, 10\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\nmul a0, a0, t1\naddi t0, t0, -48\nadd a0, a0, t0\naddi a1, a1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "207",
+                "assertion": "{\"register\":[\"a0\",207]}"
+              },
+              {
+                "id": "t2",
+                "label": "5",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"5\"}},\"register\":[\"a0\",5]}"
+              },
+              {
+                "id": "t3",
+                "label": "090",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"090\"}},\"register\":[\"a0\",90]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-copy-a-text",
+          "title": "Medium: Copy a text",
+          "promptMarkdown": "Copy the text to `copy`, with the 0 at the end.",
+          "starterCode": ".data\ntext: .asciz \"Hello\"\ncopy: .space 8\n\n.text\nla a1, text\nla a2, copy\n",
+          "hint": "If you store the character first and look for the 0 afterwards, the 0 is copied as well.",
+          "solution": ".data\ntext: .asciz \"Hello\"\ncopy: .space 8\n\n.text\nla a1, text\nla a2, copy\nloop:\nlbu t0, 0(a1)\nsb t0, 0(a2)\naddi a1, a1, 1\naddi a2, a2, 1\nbnez t0, loop",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Hello",
+                "assertion": "{\"text\":[\"copy\",\"Hello\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The 0 is there",
+                "assertion": "{\"with\":{\"data\":{\"copy\":\"xxxxxxx\"}},\"text\":[\"copy\",\"Hello\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other texts",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"Oh\"}},\"text\":[\"copy\",\"Oh\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-only-the-small-ones",
+          "title": "Medium: Only the small ones",
+          "promptMarkdown": "Turn all small letters into capital letters, in memory. Everything else stays as it is: `Room 12b` becomes `ROOM 12B`.",
+          "starterCode": ".data\ntext: .asciz \"Room 12b\"\n\n.text\nla a1, text\n",
+          "hint": "Only characters from 97 (`a`) to 122 (`z`) are changed. With `addi` and `sltiu`, that is one comparison.",
+          "solution": ".data\ntext: .asciz \"Room 12b\"\n\n.text\nla a1, text\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\naddi t1, t0, -97\nsltiu t1, t1, 26\nbeqz t1, next\naddi t0, t0, -32\nsb t0, 0(a1)\nnext:\naddi a1, a1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "ROOM 12B",
+                "assertion": "{\"text\":[\"text\",\"ROOM 12B\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "The edges",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"az`{\"}},\"text\":[\"text\",\"AZ`{\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-the-same-text",
+          "title": "Hard: The same text?",
+          "promptMarkdown": "Put 1 into `a0` if `one` and `two` are the same text, otherwise 0.",
+          "starterCode": ".data\none: .asciz \"carpet\"\ntwo: .asciz \"carpet\"\n\n.text\nla a1, one\nla a2, two\n",
+          "hint": "Compare character by character. The first difference decides. If both are 0 at the same time, the texts are the same.",
+          "solution": ".data\none: .asciz \"carpet\"\ntwo: .asciz \"carpet\"\n\n.text\nla a1, one\nla a2, two\nli a0, 0\nloop:\nlbu t0, 0(a1)\nlbu t1, 0(a2)\nbne t0, t1, done\nbeqz t0, same\naddi a1, a1, 1\naddi a2, a2, 1\nj loop\nsame:\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The same",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "One is shorter",
+                "assertion": "{\"with\":{\"data\":{\"two\":\"car\"}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "The other is shorter",
+                "assertion": "{\"with\":{\"data\":{\"one\":\"car\"}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "The last character",
+                "assertion": "{\"with\":{\"data\":{\"two\":\"carpel\"}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-turn-the-text-around",
+          "title": "Hard: Turn the text around",
+          "promptMarkdown": "Turn the text around in memory: `stop` becomes `pots`.",
+          "starterCode": ".data\ntext: .asciz \"stop\"\n\n.text\nla a1, text\n",
+          "hint": "First find the end: walk to the 0, and one back. Then swap from both ends towards the middle.",
+          "solution": ".data\ntext: .asciz \"stop\"\n\n.text\nla a1, text\nmv a2, a1\nend:\nlbu t0, 0(a2)\nbeqz t0, found\naddi a2, a2, 1\nj end\nfound:\naddi a2, a2, -1\nloop:\nbge a1, a2, done\nlbu t0, 0(a1)\nlbu t1, 0(a2)\nsb t1, 0(a1)\nsb t0, 0(a2)\naddi a1, a1, 1\naddi a2, a2, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "pots",
+                "assertion": "{\"text\":[\"text\",\"pots\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "An odd number",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"abc\"}},\"text\":[\"text\",\"cba\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "One character",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"x\"}},\"text\":[\"text\",\"x\"]}"
+              },
+              {
+                "id": "t4",
+                "label": "An empty text",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"\"}},\"text\":[\"text\",\"\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-from-number-to-text",
+          "title": "Expert: From number to text",
+          "promptMarkdown": "Write the number from `t0` into the memory as a text. It isn't negative, and it has at most 7 digits. The place `room` has 8 bytes. Put the address where your text **begins** into `a0`: that doesn't have to be the beginning of `room`. Then print it with 4 in `a7`.",
+          "starterCode": "# t0 is 4207\n.data\nroom: .space 8\n\n.text\nla a0, room\n",
+          "hint": "Begin at the end: go to the last byte, and put a 0 there. Then go one back, and write the last digit, until the number is 0. The number 0 also needs a digit, so check at the end of the loop.",
+          "solution": ".data\nroom: .space 8\n\n.text\nla a0, room\naddi a0, a0, 7\nsb zero, 0(a0)\nli t1, 10\nloop:\nrem t2, t0, t1\naddi t2, t2, 48\naddi a0, a0, -1\nsb t2, 0(a0)\ndiv t0, t0, t1\nbnez t0, loop\nli a7, 4\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 4207",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "4207",
+                "assertion": "{\"prints\":\"4207\"}"
+              },
+              {
+                "id": "t2",
+                "label": "0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"0\"}"
+              },
+              {
+                "id": "t3",
+                "label": "7 digits",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9876543}},\"prints\":\"9876543\"}"
+              },
+              {
+                "id": "t4",
+                "label": "As a text",
+                "assertion": "{\"matches\":\"li\\\\s+a7\\\\s*,\\\\s*(4|0x4)\\\\b\"}"
+              },
+              {
+                "id": "t5",
+                "label": "Not as a number",
+                "assertion": "{\"avoids\":\"li\\\\s+a7\\\\s*,\\\\s*(1|0x1)\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "text_loops-count-the-words",
+          "title": "Expert: Count the words",
+          "promptMarkdown": "Count the words of the text in `a0`. Between them, there can be more than one space, and also at the beginning and at the end.",
+          "starterCode": ".data\ntext: .asciz \"  a red   car \"\n\n.text\nla a1, text\n",
+          "hint": "A word begins where a character isn't a space, but the one before it was. Keep in a register whether the last one was a space, and begin with \"yes\".",
+          "solution": ".data\ntext: .asciz \"  a red   car \"\n\n.text\nla a1, text\nli a0, 0\nli t1, 1\nli t2, 32\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\naddi a1, a1, 1\nbeq t0, t2, space\nadd a0, a0, t1\nli t1, 0\nj loop\nspace:\nli t1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 words",
+                "assertion": "{\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "One word",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"car\"}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "Only spaces",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"   \"}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "An empty text",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"\"}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "text_loops-q-1e7v1vw",
+            "type": "mcq",
+            "prompt": "When does a loop through a text end?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "When it comes to the 0"
+              },
+              {
+                "id": "b",
+                "label": "After 80 characters"
+              },
+              {
+                "id": "c",
+                "label": "When `a0` is full"
+              },
+              {
+                "id": "d",
+                "label": "At the first space"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "So nobody has to know the length."
+          },
+          {
+            "id": "text_loops-q-8lxs13",
+            "type": "mcq",
+            "prompt": "What happens if the 0 is missing?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The loop never begins"
+              },
+              {
+                "id": "b",
+                "label": "The text is empty"
+              },
+              {
+                "id": "c",
+                "label": "The loop runs on through the memory"
+              },
+              {
+                "id": "d",
+                "label": "The assembler adds one"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Until it finds a 0 somewhere, or is stopped."
+          },
+          {
+            "id": "text_loops-q-ruy0kq",
+            "type": "mcq",
+            "prompt": "How much room does a text with 10 characters need?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "11 bytes"
+              },
+              {
+                "id": "b",
+                "label": "40 bytes"
+              },
+              {
+                "id": "c",
+                "label": "10 bytes"
+              },
+              {
+                "id": "d",
+                "label": "44 bytes"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "One more for the 0."
+          },
+          {
+            "id": "text_loops-q-bs3i2m",
+            "type": "mcq",
+            "prompt": "What do you get for the character `7` minus 48?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "55"
+              },
+              {
+                "id": "b",
+                "label": "-41"
+              },
+              {
+                "id": "c",
+                "label": "The number 7"
+              },
+              {
+                "id": "d",
+                "label": "The character `0`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The character has the number 55."
+          },
+          {
+            "id": "text_loops-q-1a0otf7",
+            "type": "mcq",
+            "prompt": "Why is a number written into a text from right to left?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The 0 is at the left"
+              },
+              {
+                "id": "b",
+                "label": "`sb` only works that way"
+              },
+              {
+                "id": "c",
+                "label": "Texts are always read backwards"
+              },
+              {
+                "id": "d",
+                "label": "`rem` gives the last digit first"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The first digit comes out last."
+          },
+          {
+            "id": "text_loops-q-aff0ex",
+            "type": "mcq",
+            "prompt": "You have read \"20\", and now comes a 7. What do you calculate?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "20 * 10 + 7"
+              },
+              {
+                "id": "b",
+                "label": "7 * 10 + 20"
+              },
+              {
+                "id": "c",
+                "label": "20 + 7"
+              },
+              {
+                "id": "d",
+                "label": "20 * 7"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Every digit so far moves one place to the left."
+          },
+          {
+            "id": "text_loops-q-kqbdr6",
+            "type": "mcq",
+            "prompt": "Why does `strlen` take longer for a long text?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It doesn't take longer"
+              },
+              {
+                "id": "b",
+                "label": "It has to walk to the 0 each time"
+              },
+              {
+                "id": "c",
+                "label": "It sorts the characters"
+              },
+              {
+                "id": "d",
+                "label": "It copies the text"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "The length isn't stored anywhere. Rust and Python keep it next to the text."
+          },
+          {
+            "id": "text_loops-q-po3ex9",
+            "type": "mcq",
+            "prompt": "What is a buffer?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The end of a text"
+              },
+              {
+                "id": "b",
+                "label": "A place in memory that you fill with something"
+              },
+              {
+                "id": "c",
+                "label": "A register for texts"
+              },
+              {
+                "id": "d",
+                "label": "A kind of loop"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It has to be large enough."
+          },
+          {
+            "id": "text_loops-q-mejjqo",
+            "type": "shortText",
+            "prompt": "By how many bytes does the pointer move on for the next character?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "1"
+            },
+            "explanation": "Not 4, as for words."
+          }
+        ]
+      }
+    },
+    {
+      "id": "nested",
+      "title": "Loops in loops",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "a_triangle",
+          "label": "A triangle",
+          "code": "li s0, 1\n\nrow:\nli t0, 4\nbgt s0, t0, done\nmv s1, s0\n\nstar:\nli a0, '*'\nli a7, 11\necall\naddi s1, s1, -1\nbnez s1, star\n\nli a0, 10\nli a7, 11\necall\naddi s0, s0, 1\nj row\n\ndone:"
+        }
+      ],
+      "intro": {
+        "title": "Loops in loops",
+        "bodyMarkdown": "A loop can stand inside another one. In assembly, nothing shows you where one ends: there are no brackets, only labels. So good names help a lot.\n\n```\nli s0, 1            # the row\n\nrow:\nli t0, 3\nbgt s0, t0, done\nli s1, 1            # the column\n\ncolumn:\nli t0, 4\nbgt s1, t0, end\nmul a0, s0, s1\nli a7, 1\necall\nli a0, 32\nli a7, 11\necall\naddi s1, s1, 1\nj column\n\nend:\nli a0, 10\nli a7, 11\necall\naddi s0, s0, 1\nj row\n\ndone:\n```\n\nThe inner counter (`s1`) has to be set **again** for each row. If this line stands in front of the outer loop, only the first row is printed.\n\n**Break** is a jump to the place behind the loop. **Continue** is a jump to its step. C has these words because it has no names for the places. Here, you simply jump where you want, even out of two loops at once:\n\n```text\nC:                         Assembly:\nbreak;                     j end_of_loop\ncontinue;                  j next\n(out of both loops)        j done\n```\n\n**How much work is it?** Two loops with 1000 rounds each are a million rounds inside. Every instruction in there counts. Move out what is the same in each round: a `li` in front of the loop is done once.\n\n**Running out of registers?** You have `t0` to `t6` and `s0` to `s11`. Write down in a comment what is where. With real programs, compilers spend a lot of thought on this.",
+        "sandboxCode": "li s0, 1            # the row\n\nrow:\nli t0, 3\nbgt s0, t0, done\nli s1, 1            # the column\n\ncolumn:\nli t0, 4\nbgt s1, t0, end\nmul a0, s0, s1\nli a7, 1\necall\nli a0, 32\nli a7, 11\necall\naddi s1, s1, 1\nj column\n\nend:\nli a0, 10\nli a7, 11\necall\naddi s0, s0, 1\nj row\n\ndone:",
+        "readMore": {
+          "label": "Inner loops",
+          "url": "https://en.wikipedia.org/wiki/Inner_loop",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "nested-a-rectangle",
+          "title": "Easy: A rectangle",
+          "promptMarkdown": "Print a rectangle of `#`, with `t0` rows and `t1` columns. Both are at least 1.",
+          "starterCode": "# t0 is 2, and t1 is 4\n",
+          "hint": "The inner loop needs its own counter, set again for each row: `mv t2, t1`.",
+          "solution": "row:\nblez t0, done\nmv t2, t1\ncolumn:\nli a0, '#'\nli a7, 11\necall\naddi t2, t2, -1\nbnez t2, column\nli a0, 10\nli a7, 11\necall\naddi t0, t0, -1\nj row\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2\nli t1, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2 rows with 4",
+                "assertion": "{\"prints\":\"####\\n####\"}"
+              },
+              {
+                "id": "t2",
+                "label": "3 rows with 1",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3,\"t1\":1}},\"prints\":\"#\\n#\\n#\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-what-is-wrong",
+          "typedOk": true,
+          "title": "Easy: What is wrong?",
+          "promptMarkdown": "This program should print three rows with `**`, but only the first one is there. Repair it.",
+          "starterCode": "li s0, 3\nli s1, 2\n\nrow:\nblez s0, done\n\nstar:\nblez s1, end\nli a0, '*'\nli a7, 11\necall\naddi s1, s1, -1\nj star\n\nend:\nli a0, 10\nli a7, 11\necall\naddi s0, s0, -1\nj row\n\ndone:",
+          "hint": "After the first row, `s1` is 0. When should it become 2 again?",
+          "solution": "li s0, 3\n\nrow:\nblez s0, done\nli s1, 2\n\nstar:\nblez s1, end\nli a0, '*'\nli a7, 11\necall\naddi s1, s1, -1\nj star\n\nend:\nli a0, 10\nli a7, 11\necall\naddi s0, s0, -1\nj row\n\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Three rows",
+                "assertion": "{\"prints\":\"**\\n**\\n**\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-a-staircase",
+          "title": "Easy: A staircase",
+          "promptMarkdown": "Print a staircase with `t0` steps: one `#` in the first row, two in the second, and so on.",
+          "starterCode": "# t0 is 3\n",
+          "hint": "The number of the row is also the number of characters in it.",
+          "solution": "li s0, 1\nrow:\nbgt s0, t0, done\nmv s1, s0\nstar:\nli a0, '#'\nli a7, 11\necall\naddi s1, s1, -1\nbnez s1, star\nli a0, 10\nli a7, 11\necall\naddi s0, s0, 1\nj row\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 steps",
+                "assertion": "{\"prints\":\"#\\n##\\n###\"}"
+              },
+              {
+                "id": "t2",
+                "label": "1 step",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"prints\":\"#\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-prime-or-not",
+          "title": "Medium: Prime or not?",
+          "promptMarkdown": "Put 1 into `a0` if the number in `t0` is prime, otherwise 0. A prime number is at least 2, and only 1 and itself divide it.",
+          "starterCode": "# t0 is 29\n",
+          "hint": "One loop: try all numbers from 2 on. If one divides it, leave the loop with 0. If you get to the number itself, it is prime.",
+          "solution": "li a0, 0\nli t1, 2\nblt t0, t1, done\nloop:\nbeq t1, t0, prime\nrem t2, t0, t1\nbeqz t2, done\naddi t1, t1, 1\nj loop\nprime:\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 29",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "29",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "2",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "9",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "1",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "91 is 7 * 13",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":91}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-the-sum-of-the-board",
+          "title": "Medium: The sum of the board",
+          "promptMarkdown": "`board` has `t0` rows and `t1` columns, one row after the other. Put the sum of the row with the index `t2` into `a0`.",
+          "starterCode": "# t0 is 3, t1 is 4, and t2 is 1\n.data\nboard: .word 1, 2, 3, 4\n       .word 5, 6, 7, 8\n       .word 9, 10, 11, 12\n\n.text\n",
+          "hint": "The row begins at the index row * columns. From there, walk over as many words as there are columns.",
+          "solution": ".data\nboard: .word 1, 2, 3, 4\n       .word 5, 6, 7, 8\n       .word 9, 10, 11, 12\n\n.text\nla a1, board\nmul t3, t2, t1\nslli t3, t3, 2\nadd a1, a1, t3\nli a0, 0\nloop:\nblez t1, done\nlw t4, 0(a1)\nadd a0, a0, t4\naddi a1, a1, 4\naddi t1, t1, -1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3\nli t1, 4\nli t2, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Row 1",
+                "assertion": "{\"register\":[\"a0\",26]}"
+              },
+              {
+                "id": "t2",
+                "label": "Row 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3,\"t1\":4,\"t2\":0}},\"register\":[\"a0\",10]}"
+              },
+              {
+                "id": "t3",
+                "label": "Another shape",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":6,\"t1\":2,\"t2\":5}},\"register\":[\"a0\",23]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-all-but-the-multiples-of-three",
+          "title": "Medium: All but the multiples of three",
+          "promptMarkdown": "Add up the numbers from 1 to `t0` in `a0`, but leave out all that can be divided by 3.",
+          "starterCode": "# t0 is 7\n",
+          "hint": "This is `continue`: jump to the place where the counter goes up.",
+          "solution": "li a0, 0\nli t1, 1\nli t2, 3\nloop:\nbgt t1, t0, done\nrem t3, t1, t2\nbeqz t3, next\nadd a0, a0, t1\nnext:\naddi t1, t1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "1 + 2 + 4 + 5 + 7",
+                "assertion": "{\"register\":[\"a0\",19]}"
+              },
+              {
+                "id": "t2",
+                "label": "Up to 3",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3}},\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "Up to 10",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":10}},\"register\":[\"a0\",37]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-all-prime-numbers",
+          "title": "Hard: All prime numbers",
+          "promptMarkdown": "Print all prime numbers up to the number in `t0`, each on a line of its own.",
+          "starterCode": "# t0 is 12\n",
+          "hint": "The outer loop takes each number from 2 on. The inner one looks for something that divides it, and if there is something, it jumps to the next number.",
+          "solution": "li s0, 2\nouter:\nbgt s0, t0, done\nli s1, 2\ninner:\nbeq s1, s0, prime\nrem t1, s0, s1\nbeqz t1, next\naddi s1, s1, 1\nj inner\nprime:\nmv a0, s0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\nnext:\naddi s0, s0, 1\nj outer\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 12",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Up to 12",
+                "assertion": "{\"prints\":\"2\\n3\\n5\\n7\\n11\"}"
+              },
+              {
+                "id": "t2",
+                "label": "13 belongs to it",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":13}},\"prints\":\"2\\n3\\n5\\n7\\n11\\n13\"}"
+              },
+              {
+                "id": "t3",
+                "label": "None",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"prints\":\"\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-something-twice",
+          "title": "Hard: Something twice?",
+          "promptMarkdown": "Put 1 into `a0` if any number is in the list more than once, otherwise 0.",
+          "starterCode": ".data\nlist: .word 4, 9, 2, 9, 5\n\n.text\nla a1, list\nli t0, 5\n",
+          "hint": "Take each number, and compare it with all that stand behind it. One hit is enough to leave both loops.",
+          "solution": ".data\nlist: .word 4, 9, 2, 9, 5\n\n.text\nla a1, list\nli t0, 5\nli a0, 0\nslli t1, t0, 2\nadd a3, a1, t1\nouter:\nbgeu a1, a3, done\nlw t2, 0(a1)\naddi a2, a1, 4\ninner:\nbgeu a2, a3, next\nlw t3, 0(a2)\nbeq t2, t3, twice\naddi a2, a2, 4\nj inner\nnext:\naddi a1, a1, 4\nj outer\ntwice:\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "9 is there twice",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "All are different",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,4,5]}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "The first and the last",
+                "assertion": "{\"with\":{\"data\":{\"list\":[7,2,3,4,7]}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t4",
+                "label": "The last two",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,6,6]}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-two-that-fit",
+          "title": "Expert: Two that fit",
+          "promptMarkdown": "Find two numbers of the list that give the number in `t5` together. Put the index of the first into `a0`, and that of the second into `a1`. The first index is the smaller one. If there are none, both are -1. There is never more than one such pair.",
+          "starterCode": "# t5 is 11\n.data\nlist: .word 4, 9, 2, 6, 15\n\n.text\nla a2, list\nli t0, 5\n",
+          "hint": "Two loops with indexes: `i` from 0, and `j` from `i + 1`. When it fits, jump out of both, and copy the indexes.",
+          "solution": ".data\nlist: .word 4, 9, 2, 6, 15\n\n.text\nla a2, list\nli t0, 5\nli a0, -1\nli a1, -1\nli t1, 0\nouter:\nbge t1, t0, done\nslli t3, t1, 2\nadd t3, a2, t3\nlw t3, 0(t3)\naddi t2, t1, 1\ninner:\nbge t2, t0, next\nslli t4, t2, 2\nadd t4, a2, t4\nlw t4, 0(t4)\nadd t4, t4, t3\nbeq t4, t5, found\naddi t2, t2, 1\nj inner\nnext:\naddi t1, t1, 1\nj outer\nfound:\nmv a0, t1\nmv a1, t2\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t5, 11",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "9 is at index 1",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "2 is at index 2",
+                "assertion": "{\"register\":[\"a1\",2]}"
+              },
+              {
+                "id": "t3",
+                "label": "The first and the last",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":19}},\"register\":[\"a1\",4]}"
+              },
+              {
+                "id": "t4",
+                "label": "No such pair",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":100}},\"register\":[\"a0\",-1]}"
+              },
+              {
+                "id": "t5",
+                "label": "Not the same number twice",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":4}},\"register\":[\"a0\",-1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nested-is-it-in-there",
+          "title": "Expert: Is it in there?",
+          "promptMarkdown": "Look for `part` in `text`. Put the index where it begins for the first time into `a0`, or -1 if it isn't there. `part` is never empty.",
+          "starterCode": ".data\ntext: .asciz \"the red car\"\npart: .asciz \"red\"\n\n.text\nla a1, text\nla a2, part\n",
+          "hint": "The outer loop tries each place of the text. The inner one compares from there, character by character. If it comes to the 0 of `part`, everything was the same.",
+          "solution": ".data\ntext: .asciz \"the red car\"\npart: .asciz \"red\"\n\n.text\nla a1, text\nla a2, part\nli a0, 0\nouter:\nadd t0, a1, a0\nlbu t3, 0(t0)\nbeqz t3, none\nmv t1, a2\ninner:\nlbu t2, 0(t1)\nbeqz t2, done\nlbu t3, 0(t0)\nbne t2, t3, next\naddi t0, t0, 1\naddi t1, t1, 1\nj inner\nnext:\naddi a0, a0, 1\nj outer\nnone:\nli a0, -1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It begins at 4",
+                "assertion": "{\"register\":[\"a0\",4]}"
+              },
+              {
+                "id": "t2",
+                "label": "At the beginning",
+                "assertion": "{\"with\":{\"data\":{\"part\":\"the\"}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "At the end",
+                "assertion": "{\"with\":{\"data\":{\"part\":\"car\"}},\"register\":[\"a0\",8]}"
+              },
+              {
+                "id": "t4",
+                "label": "Not there",
+                "assertion": "{\"with\":{\"data\":{\"part\":\"cat\"}},\"register\":[\"a0\",-1]}"
+              },
+              {
+                "id": "t5",
+                "label": "A false start",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"aab\",\"part\":\"ab\"}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "nested-q-b5s200",
+            "type": "mcq",
+            "prompt": "Where does the inner counter get its first number?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Inside the outer loop, for each round"
+              },
+              {
+                "id": "b",
+                "label": "Only once, at the beginning of the program"
+              },
+              {
+                "id": "c",
+                "label": "It needs none"
+              },
+              {
+                "id": "d",
+                "label": "At the very end"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Otherwise, the inner loop only runs the first time."
+          },
+          {
+            "id": "nested-q-1oxioam",
+            "type": "mcq",
+            "prompt": "What is `break` in assembly?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "An `ecall`"
+              },
+              {
+                "id": "b",
+                "label": "A jump to the place behind the loop"
+              },
+              {
+                "id": "c",
+                "label": "A jump to the top of the loop"
+              },
+              {
+                "id": "d",
+                "label": "The instruction `break`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "You only need a label there."
+          },
+          {
+            "id": "nested-q-1qb3nom",
+            "type": "mcq",
+            "prompt": "And `continue`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A jump to the step of the loop"
+              },
+              {
+                "id": "b",
+                "label": "A jump behind the loop"
+              },
+              {
+                "id": "c",
+                "label": "The next line"
+              },
+              {
+                "id": "d",
+                "label": "A second loop"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The rest of this round is left out."
+          },
+          {
+            "id": "nested-q-16sb3zs",
+            "type": "mcq",
+            "prompt": "An outer loop has 20 rounds, and the inner one 50 each time. How often is the inner block done?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "1000 times"
+              },
+              {
+                "id": "b",
+                "label": "20 times"
+              },
+              {
+                "id": "c",
+                "label": "70 times"
+              },
+              {
+                "id": "d",
+                "label": "50 times"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "20 times 50."
+          },
+          {
+            "id": "nested-q-1j35mp",
+            "type": "mcq",
+            "prompt": "How do you leave two loops at once in assembly?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "With one jump behind both"
+              },
+              {
+                "id": "b",
+                "label": "It isn't possible"
+              },
+              {
+                "id": "c",
+                "label": "By setting all registers to 0"
+              },
+              {
+                "id": "d",
+                "label": "With two `ret`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "In C, that needs `goto`, a function or a variable."
+          },
+          {
+            "id": "nested-q-j47p62",
+            "type": "mcq",
+            "prompt": "Why should `li t0, 100` stand in front of a loop, if `t0` doesn't change?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Then it is done only once"
+              },
+              {
+                "id": "b",
+                "label": "It is shorter"
+              },
+              {
+                "id": "c",
+                "label": "Inside a loop, `li` isn't allowed"
+              },
+              {
+                "id": "d",
+                "label": "Labels need it"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Compilers do this by themselves."
+          },
+          {
+            "id": "nested-q-12f9wc3",
+            "type": "mcq",
+            "prompt": "Why are the names of labels important?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "They change the speed"
+              },
+              {
+                "id": "b",
+                "label": "Nothing else shows where a loop begins and ends"
+              },
+              {
+                "id": "c",
+                "label": "The processor reads them"
+              },
+              {
+                "id": "d",
+                "label": "They have to be in alphabetical order"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "There are no brackets."
+          },
+          {
+            "id": "nested-q-1expw3h",
+            "type": "mcq",
+            "prompt": "How many comparisons are needed, at most, to compare each of 5 numbers with all behind it?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "25"
+              },
+              {
+                "id": "b",
+                "label": "5"
+              },
+              {
+                "id": "c",
+                "label": "20"
+              },
+              {
+                "id": "d",
+                "label": "10"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "4 + 3 + 2 + 1."
+          },
+          {
+            "id": "nested-q-19kxzcz",
+            "type": "shortText",
+            "prompt": "A list has 1000 numbers, and each is compared with each. About how many million comparisons are that?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "1"
+            },
+            "explanation": "1000 times 1000."
+          }
+        ]
+      }
+    },
+    {
+      "id": "proj_message",
+      "title": "Medium side quest: The secret message",
+      "kind": "project",
+      "projectDifficulty": "medium",
+      "sandboxSnippets": [
+        {
+          "id": "one_letter",
+          "label": "One letter",
+          "code": "li t0, 'y'\nli t5, 3\naddi t0, t0, -97\nadd t0, t0, t5\nli t1, 26\nrem t0, t0, t1\naddi t0, t0, 97\nmv a0, t0\nli a7, 11\necall"
+        }
+      ],
+      "intro": {
+        "title": "Medium side quest: The secret message",
+        "bodyMarkdown": "Julius Caesar wrote his letters with a trick: he moved each letter three places on in the alphabet, so `a` became `d`. After `z`, it goes on with `a`.\n\nYou build this for small letters: first one letter, then a whole text, and then the way back. At the end, you break the code without knowing the key.\n\n**After z comes a.** Take away `a` first, so that the letters are 0 to 25. Then add, and `rem` by 26 brings everything back into the range:\n\n```\nli t0, 'y'\nli t5, 3\naddi t0, t0, -97   # 24\nadd t0, t0, t5     # 27\nli t1, 26\nrem t0, t0, t1     # 1\naddi t0, t0, 97    # 'b'\n```\n\nThis isn't safe, by the way: there are only 25 keys, and a computer tries them all in no time.",
+        "sandboxCode": ".data\ntext: .asciz \"meet me at nine\"\n\n.text\nli t5, 3\nla a1, text\nli t4, 26\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\nli t1, 'a'\nblt t0, t1, next\nli t2, 'z'\nbgt t0, t2, next\nsub t0, t0, t1\nadd t0, t0, t5\nrem t0, t0, t4\nadd t0, t0, t1\nsb t0, 0(a1)\nnext:\naddi a1, a1, 1\nj loop\ndone:",
+        "readMore": {
+          "label": "The Caesar cipher",
+          "url": "https://en.wikipedia.org/wiki/Caesar_cipher",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "proj_message-one-letter",
+          "title": "Easy: One letter",
+          "promptMarkdown": "Move the small letter in `t0` on by `t5` places (0 to 25), and print it. After `z` comes `a`.",
+          "starterCode": "# t0 is 'b', and t5 is 3\n",
+          "hint": "Minus 97, plus the key, `rem` 26, plus 97.",
+          "solution": "addi t0, t0, -97\nadd t0, t0, t5\nli t1, 26\nrem t0, t0, t1\naddi a0, t0, 97\nli a7, 11\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 'b'\nli t5, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "e",
+                "assertion": "{\"prints\":\"e\"}"
+              },
+              {
+                "id": "t2",
+                "label": "After z",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":121,\"t5\":3}},\"prints\":\"b\"}"
+              },
+              {
+                "id": "t3",
+                "label": "Not at all",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":113,\"t5\":0}},\"prints\":\"q\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_message-a-whole-text",
+          "title": "Medium: A whole text",
+          "promptMarkdown": "Move all small letters of the text on by `t5` places, in memory. Spaces and all other characters stay.",
+          "starterCode": "# t5 is 3\n.data\ntext: .asciz \"meet me\"\n\n.text\nla a1, text\n",
+          "hint": "A loop until the 0. Inside, jump over the change if the character is less than `a` or greater than `z`.",
+          "solution": ".data\ntext: .asciz \"meet me\"\n\n.text\nla a1, text\nli t4, 26\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\nli t1, 'a'\nblt t0, t1, next\nli t2, 'z'\nbgt t0, t2, next\nsub t0, t0, t1\nadd t0, t0, t5\nrem t0, t0, t4\nadd t0, t0, t1\nsb t0, 0(a1)\nnext:\naddi a1, a1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t5, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "phhw ph",
+                "assertion": "{\"text\":[\"text\",\"phhw ph\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Another key",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":1}},\"text\":[\"text\",\"nffu nf\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Other characters",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":2},\"data\":{\"text\":\"xyz, A!\"}},\"text\":[\"text\",\"zab, A!\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_message-and-back-again",
+          "title": "Hard: And back again",
+          "promptMarkdown": "The text was moved on by `t5` places (0 to 25). Bring it back, in memory. If you take away the key, the number can be less than 0, and `rem` would keep the minus. So go on by 26 minus the key instead.",
+          "starterCode": "# t5 is 3\n.data\ntext: .asciz \"phhw ph\"\n\n.text\nla a1, text\n",
+          "hint": "One more `sub` in front of the loop, and the rest is the same as before.",
+          "solution": ".data\ntext: .asciz \"phhw ph\"\n\n.text\nla a1, text\nli t4, 26\nsub t5, t4, t5\nloop:\nlbu t0, 0(a1)\nbeqz t0, done\nli t1, 'a'\nblt t0, t1, next\nli t2, 'z'\nbgt t0, t2, next\nsub t0, t0, t1\nadd t0, t0, t5\nrem t0, t0, t4\nadd t0, t0, t1\nsb t0, 0(a1)\nnext:\naddi a1, a1, 1\nj loop\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t5, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "meet me",
+                "assertion": "{\"text\":[\"text\",\"meet me\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Another key",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":25},\"data\":{\"text\":\"a z\"}},\"text\":[\"text\",\"b a\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Not moved at all",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":0},\"data\":{\"text\":\"hi\"}},\"text\":[\"text\",\"hi\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_message-break-the-code",
+          "title": "Expert: Break the code",
+          "promptMarkdown": "You don't know the key, but in most English texts, `e` is the most common letter. Count how often each letter is in the text, find the most common one, and put the key into `a0`: how many places it is behind `e`, from 0 to 25. There is always exactly one most common letter. `counts` has room for 26 numbers.",
+          "starterCode": ".data\ntext: .asciz \"wkh wuhh lv juhhq\"\ncounts: .space 104\n\n.text\nla a1, text\nla a2, counts\n",
+          "hint": "First loop: for each small letter, add 1 at its place in `counts`. Second loop: the index of the largest number. Then: (index - 4 + 26) `rem` 26, because `e` has the index 4.",
+          "solution": ".data\ntext: .asciz \"wkh wuhh lv juhhq\"\ncounts: .space 104\n\n.text\nla a1, text\nla a2, counts\nli t6, 26\nloop:\nlbu t0, 0(a1)\nbeqz t0, counted\naddi a1, a1, 1\naddi t0, t0, -97\nbgeu t0, t6, loop\nslli t0, t0, 2\nadd t0, a2, t0\nlw t1, 0(t0)\naddi t1, t1, 1\nsw t1, 0(t0)\nj loop\ncounted:\nli t0, 0\nli t1, -1\nli t2, 0\nfind:\nbge t0, t6, found\nlw t3, 0(a2)\nble t3, t1, next\nmv t1, t3\nmv t2, t0\nnext:\naddi a2, a2, 4\naddi t0, t0, 1\nj find\nfound:\naddi a0, t2, 22\nrem a0, a0, t6",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The key is 3",
+                "assertion": "{\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "Not moved",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"here we see\"}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Around the end",
+                "assertion": "{\"with\":{\"data\":{\"text\":\"gdqd vd rdd\"}},\"register\":[\"a0\",25]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "proj_message-q-1glnxje",
+            "type": "mcq",
+            "prompt": "Why do you take away 97 before `rem`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "So that the text gets shorter"
+              },
+              {
+                "id": "b",
+                "label": "So that the letters are 0 to 25"
+              },
+              {
+                "id": "c",
+                "label": "To make capital letters"
+              },
+              {
+                "id": "d",
+                "label": "Because 97 is a prime number"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Only then does the rest of dividing by 26 make sense."
+          },
+          {
+            "id": "proj_message-q-1c6rrae",
+            "type": "mcq",
+            "prompt": "What is `(25 + 3) rem 26`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "2"
+              },
+              {
+                "id": "b",
+                "label": "28"
+              },
+              {
+                "id": "c",
+                "label": "3"
+              },
+              {
+                "id": "d",
+                "label": "0"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "From `z`, three places on: `a`, `b`, `c`."
+          },
+          {
+            "id": "proj_message-q-1i07vsh",
+            "type": "mcq",
+            "prompt": "A text was moved on by 5. By how much do you move it on to get it back?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "21"
+              },
+              {
+                "id": "b",
+                "label": "31"
+              },
+              {
+                "id": "c",
+                "label": "26"
+              },
+              {
+                "id": "d",
+                "label": "5"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Together, that is 26: once around."
+          },
+          {
+            "id": "proj_message-q-1ga34cx",
+            "type": "mcq",
+            "prompt": "Why isn't this cipher safe?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The Romans know it"
+              },
+              {
+                "id": "b",
+                "label": "The spaces are missing"
+              },
+              {
+                "id": "c",
+                "label": "It only works for short texts"
+              },
+              {
+                "id": "d",
+                "label": "There are only 25 keys to try"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "And the common letters give it away, too."
+          },
+          {
+            "id": "proj_message-q-1890pc5",
+            "type": "shortText",
+            "prompt": "Which letter does `x` become if you move it on by 4?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "b"
+            },
+            "explanation": "y, z, a, b."
+          }
+        ]
+      }
+    },
+    {
+      "id": "proj_sorting",
+      "title": "Hard side quest: Sorting",
+      "kind": "project",
+      "projectDifficulty": "hard",
+      "sandboxSnippets": [
+        {
+          "id": "two_neighbors",
+          "label": "Two neighbors",
+          "code": ".data\npair: .word 9, 3\n\n.text\nla a1, pair\nlw t0, 0(a1)\nlw t1, 4(a1)\nble t0, t1, done\nsw t1, 0(a1)\nsw t0, 4(a1)\ndone:"
+        }
+      ],
+      "intro": {
+        "title": "Hard side quest: Sorting",
+        "bodyMarkdown": "Sorting is one of the oldest tasks for computers. The simplest way: walk through the list, and compare each number with its neighbor. If they are in the wrong order, swap them.\n\nAfter one walk, the largest number is at the end, because it was carried along all the way. After the next walk, the second largest is in front of it. After four walks, a list of five is sorted. This is called **bubble sort**, because large numbers rise like bubbles.\n\n```text\n5 2 8 1 4\n2 5 1 4 8    after the first walk\n2 1 4 5 8    after the second\n1 2 4 5 8    after the third\n```\n\nYou build it from the inside out: two neighbors, one walk, all walks. At the end, you use the sorted list to search very fast.\n\nFor large lists, there are better ways: 10,000 numbers would need about 50 million comparisons here.",
+        "sandboxCode": ".data\nlist: .word 5, 2, 8, 1, 4\n\n.text\nla a1, list\nli t0, 5           # how many\nmv t1, t0\nround:\naddi t1, t1, -1\nblez t1, done\nmv a2, a1\nmv t2, t1\npair:\nlw t3, 0(a2)\nlw t4, 4(a2)\nble t3, t4, next\nsw t4, 0(a2)\nsw t3, 4(a2)\nnext:\naddi a2, a2, 4\naddi t2, t2, -1\nbnez t2, pair\nj round\ndone:",
+        "readMore": {
+          "label": "Bubble sort",
+          "url": "https://en.wikipedia.org/wiki/Bubble_sort",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "proj_sorting-two-neighbors",
+          "title": "Easy: Two neighbors",
+          "promptMarkdown": "Swap the two numbers of `pair` in memory if the first is larger than the second. Otherwise, they stay.",
+          "starterCode": ".data\npair: .word 9, 3\n\n.text\nla a1, pair\n",
+          "hint": "Load both. `ble` jumps over the two `sw`.",
+          "solution": ".data\npair: .word 9, 3\n\n.text\nla a1, pair\nlw t0, 0(a1)\nlw t1, 4(a1)\nble t0, t1, done\nsw t1, 0(a1)\nsw t0, 4(a1)\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3, 9",
+                "assertion": "{\"words\":[\"pair\",[3,9]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Already right",
+                "assertion": "{\"with\":{\"data\":{\"pair\":[1,2]}},\"words\":[\"pair\",[1,2]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Less than zero",
+                "assertion": "{\"with\":{\"data\":{\"pair\":[4,-4]}},\"words\":[\"pair\",[-4,4]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_sorting-one-walk",
+          "title": "Medium: One walk",
+          "promptMarkdown": "Walk through the list **once**, and swap each pair of neighbors that is in the wrong order. After this, the largest number is at the end.",
+          "starterCode": ".data\nlist: .word 5, 2, 8, 1, 4\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "Five numbers have four pairs. After each pair, move on by one word.",
+          "solution": ".data\nlist: .word 5, 2, 8, 1, 4\n\n.text\nla a1, list\nli t0, 5           # how many\naddi t0, t0, -1\npair:\nlw t3, 0(a1)\nlw t4, 4(a1)\nble t3, t4, next\nsw t4, 0(a1)\nsw t3, 4(a1)\nnext:\naddi a1, a1, 4\naddi t0, t0, -1\nbnez t0, pair",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The list after it",
+                "assertion": "{\"words\":[\"list\",[2,5,1,4,8]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Another list",
+                "assertion": "{\"with\":{\"data\":{\"list\":[9,1,2,3,4]}},\"words\":[\"list\",[1,2,3,4,9]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Turned around",
+                "assertion": "{\"with\":{\"data\":{\"list\":[5,4,3,2,1]}},\"words\":[\"list\",[4,3,2,1,5]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_sorting-sort-the-list",
+          "title": "Hard: Sort the list",
+          "promptMarkdown": "Sort the whole list in memory, from the smallest to the largest number.",
+          "starterCode": ".data\nlist: .word 5, 2, 8, 1, 4\n\n.text\nla a1, list\nli t0, 5           # how many\n",
+          "hint": "Put your walk into an outer loop that does it four times. Set the pointer and the counter of the pairs again each time.",
+          "solution": ".data\nlist: .word 5, 2, 8, 1, 4\n\n.text\nla a1, list\nli t0, 5           # how many\nmv t1, t0\nround:\naddi t1, t1, -1\nblez t1, done\nmv a2, a1\nmv t2, t1\npair:\nlw t3, 0(a2)\nlw t4, 4(a2)\nble t3, t4, next\nsw t4, 0(a2)\nsw t3, 4(a2)\nnext:\naddi a2, a2, 4\naddi t2, t2, -1\nbnez t2, pair\nj round\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Sorted",
+                "assertion": "{\"words\":[\"list\",[1,2,4,5,8]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Turned around",
+                "assertion": "{\"with\":{\"data\":{\"list\":[5,4,3,2,1]}},\"words\":[\"list\",[1,2,3,4,5]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Some twice",
+                "assertion": "{\"with\":{\"data\":{\"list\":[3,1,3,1,2]}},\"words\":[\"list\",[1,1,2,3,3]]}"
+              },
+              {
+                "id": "t4",
+                "label": "Less than zero",
+                "assertion": "{\"with\":{\"data\":{\"list\":[0,-5,7,-9,1]}},\"words\":[\"list\",[-9,-5,0,1,7]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_sorting-always-the-middle",
+          "title": "Expert: Always the middle",
+          "promptMarkdown": "`list` is sorted. Find the index of the number in `t5`, or -1 if it isn't there. Look at the middle first: if the number there is too small, go on in the right half, otherwise in the left one. Put the index into `a0`, and count in `a1` how many numbers you have looked at. That may never be more than 4.",
+          "starterCode": "# t5 is 31\n.data\nlist: .word 2, 5, 8, 12, 16, 23, 31, 38, 45, 56, 72, 91\n\n.text\nla a2, list\nli t0, 0           # the left end\nli t1, 11          # the right end\n",
+          "hint": "The middle is (left + right) shifted right by 1. If its number is less than `t5`, the left end becomes middle + 1. If it is greater, the right end becomes middle - 1. If left is greater than right, it isn't there.",
+          "solution": ".data\nlist: .word 2, 5, 8, 12, 16, 23, 31, 38, 45, 56, 72, 91\n\n.text\nla a2, list\nli t0, 0\nli t1, 11\nli a0, -1\nli a1, 0\nloop:\nbgt t0, t1, done\nadd t2, t0, t1\nsrli t2, t2, 1\nslli t3, t2, 2\nadd t3, a2, t3\nlw t3, 0(t3)\naddi a1, a1, 1\nbeq t3, t5, found\nblt t3, t5, right\naddi t1, t2, -1\nj loop\nright:\naddi t0, t2, 1\nj loop\nfound:\nmv a0, t2\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t5, 31",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "31 is at index 6",
+                "assertion": "{\"register\":[\"a0\",6]}"
+              },
+              {
+                "id": "t2",
+                "label": "After 3 looks",
+                "assertion": "{\"register\":[\"a1\",3]}"
+              },
+              {
+                "id": "t3",
+                "label": "38 needs 4",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":38}},\"register\":[\"a1\",4]}"
+              },
+              {
+                "id": "t4",
+                "label": "The first one",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":2}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "The last one",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":91}},\"register\":[\"a0\",11]}"
+              },
+              {
+                "id": "t6",
+                "label": "The middle at once",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":23}},\"register\":[\"a1\",1]}"
+              },
+              {
+                "id": "t7",
+                "label": "It isn't there",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":24}},\"register\":[\"a0\",-1]}"
+              },
+              {
+                "id": "t8",
+                "label": "Too large",
+                "assertion": "{\"with\":{\"registers\":{\"t5\":100}},\"register\":[\"a0\",-1]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "proj_sorting-q-1jzn4va",
+            "type": "mcq",
+            "prompt": "What is sure after the first walk of bubble sort?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The smallest number is at the beginning"
+              },
+              {
+                "id": "b",
+                "label": "Nothing has changed"
+              },
+              {
+                "id": "c",
+                "label": "The largest number is at the end"
+              },
+              {
+                "id": "d",
+                "label": "The whole list is sorted"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "It is carried along all the way."
+          },
+          {
+            "id": "proj_sorting-q-k9ra6w",
+            "type": "mcq",
+            "prompt": "How many pairs of neighbors does a list with 8 numbers have?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "8"
+              },
+              {
+                "id": "b",
+                "label": "7"
+              },
+              {
+                "id": "c",
+                "label": "16"
+              },
+              {
+                "id": "d",
+                "label": "4"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "The last one has none behind it."
+          },
+          {
+            "id": "proj_sorting-q-vxd131",
+            "type": "mcq",
+            "prompt": "How often do you have to look at most, to find a number among 1000 sorted ones, if you always take the middle?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "1000 times"
+              },
+              {
+                "id": "b",
+                "label": "10 times"
+              },
+              {
+                "id": "c",
+                "label": "100 times"
+              },
+              {
+                "id": "d",
+                "label": "500 times"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Each look halves the rest: 1000, 500, 250 …"
+          },
+          {
+            "id": "proj_sorting-q-lyay0m",
+            "type": "mcq",
+            "prompt": "What does the list have to be, so that you can always take the middle?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Without negative numbers"
+              },
+              {
+                "id": "b",
+                "label": "Sorted"
+              },
+              {
+                "id": "c",
+                "label": "Even in length"
+              },
+              {
+                "id": "d",
+                "label": "Short"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Otherwise, you don't know in which half to go on."
+          },
+          {
+            "id": "proj_sorting-q-wt3bka",
+            "type": "shortText",
+            "prompt": "How many walks does bubble sort need at most for 5 numbers?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "4"
+            },
+            "explanation": "If four are at their place, the fifth is, too."
+          }
+        ]
+      }
+    }
+  ]
+}

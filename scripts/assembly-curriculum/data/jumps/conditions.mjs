@@ -1,0 +1,50 @@
+// Jumps: Longer conditions. And, or, ranges, and conditions without a jump.
+import { avoids, bytes, calling, code, holding, makeProject, makeTopic, matches, mc, output, prints, qShort, register, returns, snippet, starting, task, textAt, words } from '../_builders.mjs'
+import { LINE, PRINT, RISCV, WIKI } from '../_asm.mjs'
+export default makeTopic({
+  id: 'conditions',
+  title: 'Longer conditions',
+  paragraphs: [
+    'A branch compares only two registers. For `&&` and `||`, you need several of them.',
+    '**And:** if one part is wrong, the whole is wrong. So each part can jump over the block:',
+    output('C:         if (a > 0 && b > 0) x = 1;\n\nAssembly:  blez t0, done\n           blez t1, done\n           li t2, 1\n           done:'),
+    '**Or:** if one part is right, that is enough. The first branch jumps **into** the block, and only the last one over it:',
+    output('C:         if (a == 0 || b == 0) x = 1;\n\nAssembly:  beqz t0, yes\n           bnez t1, done\n           yes:\n           li t2, 1\n           done:'),
+    'If the first part already decides, the second is never looked at. That is why `if (p != NULL && *p == 5)` is safe in C: it isn\'t a special rule, but simply what these jumps do.',
+    '**A yes or no without a jump.** `slt` ("set if less than") puts 1 into a register if the first number is less than the second, otherwise 0. There is `slti` for a fixed number, and `sltu` without a sign:',
+    code('li t0, 15\nslti t1, t0, 18    # 1: less than 18'),
+    'You can put such answers together with `and` and `or`. `xori` with 1 turns 0 into 1, and 1 into 0. `seqz` ("set if equal to zero") does the same.',
+    '**A range with one comparison.** Is `t0` between 10 and 20? Take away 10, and compare without a sign. Everything below 10 becomes very large that way:',
+    code('li t0, 15\naddi t1, t0, -10\nsltiu t2, t1, 11   # 1 for 10 to 20'),
+    'Compilers love this trick. You have already seen it for the index of a list.',
+  ],
+  sandboxCode: 'li t0, 15\naddi t1, t0, -10\nsltiu t2, t1, 11',
+  sandboxSnippets: [
+    snippet('And', 'li t0, 3\nli t1, -1\nli t2, 0\nblez t0, done\nblez t1, done\nli t2, 1\ndone:'),
+    snippet('Or', 'li t0, 3\nli t1, 0\nli t2, 0\nbeqz t0, yes\nbnez t1, done\nyes:\nli t2, 1\ndone:'),
+  ],
+  readMore: WIKI('Short-circuit_evaluation', 'Short-circuit evaluation'),
+  challenges: [
+    task('easy', 'Under 18', { prompt: 'Put 1 into `a0` if the number in `t0` is less than 18, otherwise 0. Without a jump.', setup: 'li t0, 15', starter: '# t0 is 15\n', hint: 'One instruction: `slti`.', solution: 'slti a0, t0, 18', tests: [['15', register('a0', 1)], ['18', starting({ t0: 18 }, register('a0', 0))], ['Without a jump', avoids('^(b[a-z]+|j)\\s')]] }),
+    task('easy', 'Both above zero', { prompt: 'Put 1 into `a0` if `t0` **and** `t1` are larger than 0, otherwise 0.', setup: 'li t0, 3\nli t1, 8', starter: '# t0 is 3, and t1 is 8\nli a0, 0\n', hint: 'Two times `blez … done`, and then `li a0, 1`.', solution: 'li a0, 0\nblez t0, done\nblez t1, done\nli a0, 1\ndone:', tests: [['3 and 8', register('a0', 1)], ['Only the first', starting({ t0: 3, t1: 0 }, register('a0', 0))], ['Only the second', starting({ t0: -1, t1: 5 }, register('a0', 0))]] }),
+    task('easy', 'Not', { prompt: '`t0` is 0 or 1. Turn it around: 0 becomes 1, and 1 becomes 0.', setup: 'li t0, 1', starter: '# t0 is 1\n', hint: '`xori` with 1, or `seqz`.', solution: 'xori t0, t0, 1', tests: [['1 becomes 0', register('t0', 0)], ['0 becomes 1', starting({ t0: 0 }, register('t0', 1))]] }),
+    task('medium', 'Weekend', { prompt: '`t0` is a day: 1 is Monday, and 7 is Sunday. Put 1 into `a0` if it is Saturday **or** Sunday, otherwise 0.', setup: 'li t0, 6', starter: '# t0 is 6\n', hint: 'All days after Friday. That is "not less than 6".', solution: 'slti a0, t0, 6\nxori a0, a0, 1', tests: [['Saturday', register('a0', 1)], ['Sunday', starting({ t0: 7 }, register('a0', 1))], ['Friday', starting({ t0: 5 }, register('a0', 0))], ['Monday', starting({ t0: 1 }, register('a0', 0))]] }),
+    task('medium', 'A digit?', { prompt: '`t0` holds a character. Put 1 into `a0` if it is a digit (`0` to `9`), otherwise 0.', setup: 'li t0, \'7\'', starter: '# t0 is \'7\'\n', hint: 'Take 48 away. Then compare without a sign: less than 10?', solution: 'addi t1, t0, -48\nsltiu a0, t1, 10', tests: [['7', register('a0', 1)], ['0', starting({ t0: 48 }, register('a0', 1))], ['The one before', starting({ t0: 47 }, register('a0', 0))], ['The one behind 9', starting({ t0: 58 }, register('a0', 0))]] }),
+    task('medium', 'Free entry', { prompt: 'Children under 6 and people of 65 or more don\'t pay. The age is in `t0`. Put the price into `a0`: 0 or 9.', setup: 'li t0, 40', starter: '# t0 is 40\n', hint: 'This is an "or". Begin with 0, and jump to `done` for each of the two cases.', solution: 'li a0, 0\nli t1, 6\nblt t0, t1, done\nli t1, 65\nbge t0, t1, done\nli a0, 9\ndone:', tests: [['40', register('a0', 9)], ['5', starting({ t0: 5 }, register('a0', 0))], ['6', starting({ t0: 6 }, register('a0', 9))], ['65', starting({ t0: 65 }, register('a0', 0))], ['64', starting({ t0: 64 }, register('a0', 9))]] }),
+    task('hard', 'A letter?', { prompt: '`t0` holds a character. Put 1 into `a0` if it is a letter, small or capital, otherwise 0.', setup: 'li t0, \'g\'', starter: '# t0 is \'g\'\n', hint: 'With `ori t1, t0, 32`, a capital letter becomes a small one. Then only one range is left: 26 characters from 97 on.', solution: 'ori t1, t0, 32\naddi t1, t1, -97\nsltiu a0, t1, 26', tests: [['g', register('a0', 1)], ['Q', starting({ t0: 81 }, register('a0', 1))], ['Z', starting({ t0: 90 }, register('a0', 1))], ['The digit 5', starting({ t0: 53 }, register('a0', 0))], ['[', starting({ t0: 91 }, register('a0', 0))], ['@', starting({ t0: 64 }, register('a0', 0))]] }),
+    task('hard', 'A triangle', { prompt: '`t0`, `t1` and `t2` are three lengths. They can only make a triangle if each of them is less than the other two together. Put 1 into `a0` if it works, otherwise 0.', setup: 'li t0, 3\nli t1, 4\nli t2, 5', starter: '# t0 is 3, t1 is 4, and t2 is 5\n', hint: 'Three parts with "and": add two of them, compare with the third, and jump to `done` if it is too long.', solution: 'li a0, 0\nadd t3, t1, t2\nbge t0, t3, done\nadd t3, t0, t2\nbge t1, t3, done\nadd t3, t0, t1\nbge t2, t3, done\nli a0, 1\ndone:', tests: [['3, 4, 5', register('a0', 1)], ['1, 2, 3 is flat', starting({ t0: 1, t1: 2, t2: 3 }, register('a0', 0))], ['The first is too long', starting({ t0: 9, t1: 2, t2: 3 }, register('a0', 0))], ['The second is too long', starting({ t0: 2, t1: 9, t2: 3 }, register('a0', 0))]] }),
+    task('expert', 'Look only if you may', { prompt: 'In C: `a0 = (i < 4 && list[i] == 0);` The index `i` is in `t0`, and it is never negative. `list` has 4 numbers. If the index is too large, the list may not be touched.', setup: 'li t0, 2', starter: '# t0 is 2\n.data\nlist: .word 7, 5, 0, 1\n\n.text\n', hint: 'First the check of the index, with a jump. Only behind it, load the number. `seqz` makes the answer.', solution: '.data\nlist: .word 7, 5, 0, 1\n\n.text\nli a0, 0\nli t1, 4\nbge t0, t1, done\nla a1, list\nslli t2, t0, 2\nadd t2, a1, t2\nlw t3, 0(t2)\nseqz a0, t3\ndone:', tests: [['There is a 0', register('a0', 1)], ['There is a 7', starting({ t0: 0 }, register('a0', 0))], ['Too far', starting({ t0: 4 }, register('a0', 0))], ['Much too far', starting({ t0: 9000 }, register('a0', 0))]] }),
+    task('expert', 'Without a branch', { prompt: 'Put the larger of `t0` and `t1` into `a0`, **without** any jump. This is fast, because the processor has nothing to guess.', setup: 'li t0, 15\nli t1, 40', starter: '# t0 is 15, and t1 is 40\n', hint: '`slt t2, t0, t1` gives 1 if the second is larger. `neg` makes -1 of it: that is a mask with only ones. `and` it with the difference `t1 - t0`, and add this to `t0`.', solution: 'slt t2, t0, t1\nneg t2, t2\nsub t3, t1, t0\nand t3, t3, t2\nadd a0, t0, t3', tests: [['The second one', register('a0', 40)], ['The first one', starting({ t0: 9, t1: 2 }, register('a0', 9))], ['Less than zero', starting({ t0: -3, t1: -8 }, register('a0', -3))], ['Without a jump', avoids('^(b[a-z]+|j)\\s')]] }),
+  ],
+  questions: [
+    mc('How does an "and" with two parts look in assembly?', ['Both parts can jump over the block', 'One branch with four registers', 'The instruction `and` is enough for every comparison', 'It needs a loop'], 0, 'One wrong part is enough to skip it.'),
+    mc('In `if (p != NULL && *p == 5)`, what happens if `p` is `NULL`?', ['`*p` is never looked at', 'The program stops', '`*p` is 0', 'Both parts are done'], 0, 'The first jump is already over the block.'),
+    mc('What does `slt a0, t0, t1` give for 3 and 8?', ['1', '0', '3', '5'], 0, '3 is less than 8.', { code: 'li t0, 3\nli t1, 8\nslt a0, t0, t1\nli a7, 1\necall', output: '1' }),
+    mc('What does `seqz a0, t0` give if `t0` is 0?', ['1', '0', '-1', 'Nothing'], 0, '"Set if equal to zero".', { code: 'li t0, 0\nseqz a0, t0\nli a7, 1\necall', output: '1' }),
+    mc('You take 10 away from 4, and read the result without a sign. What do you get?', ['A very large number', '-6', '6', '0'], 0, 'So "less than 11" is false, as it should be.', { code: 'li t0, 4\naddi t0, t0, -10\nsltiu a0, t0, 11\nli a7, 1\necall', output: '0' }),
+    mc('How do you turn "less than" into "greater or equal", after `slt`?', ['`xori` with 1', '`neg`', '`addi` with 1', '`not`'], 0, '0 becomes 1, and 1 becomes 0. `not` would turn over all 32 bits.', { code: 'li t0, 9\nslti a0, t0, 5\nxori a0, a0, 1\nli a7, 1\necall', output: '1' }),
+    mc('Why can code without a branch be faster?', ['The processor has nothing to guess', 'It is always shorter', 'Branches are forbidden in fast programs', 'Registers are faster than labels'], 0, 'A wrong guess costs time.'),
+    mc('For an "or", where does the first branch jump to?', ['Into the block', 'Over the block', 'To the second part', 'To the end of the program'], 0, 'One right part is enough.'),
+    qShort('Which instruction is `slt` for a fixed number? Only its name.', 'slti', 'As with `add` and `addi`.'),
+  ],
+})

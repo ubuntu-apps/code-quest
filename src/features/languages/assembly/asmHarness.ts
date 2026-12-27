@@ -70,6 +70,7 @@ const KEPT = [8, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].map((register, i) =>
 function enter(program: Program, machine: Machine, [name, ...values]: NonNullable<Start['call']>) {
   const place = program.code.get(name)
   if (place === undefined) throw new AssemblyMistake({ title: 'The function is missing', detail: `There is no place with the name \`${name}\`.`, errorType: 'Assembly' })
+  if (place >= program.operations.length) throw new AssemblyMistake({ title: 'The function is empty', detail: `Behind \`${name}:\`, there is no instruction yet.`, errorType: 'Assembly' })
   machine.next = place
   for (const [i, value] of values.entries()) machine.registers[10 + i] = typeof value === 'number' ? value : (program.data.get(value)?.address ?? 0)
   for (const [register, value] of KEPT) machine.registers[register] = value
@@ -78,6 +79,7 @@ function enter(program: Program, machine: Machine, [name, ...values]: NonNullabl
 /** What a function has left behind in a register that belongs to its caller. */
 function findDamage(machine: Machine, start: Start | undefined): string | null {
   if (!start?.call) return null
+  if (!machine.returned) return 'the function doesn\'t come back. It has to end with `ret`.'
   if (machine.registers[2] !== STACK_TOP) return '`sp` isn\'t where it was before. Give back exactly as much of the stack as you took.'
   const changed = KEPT.find(([register, value]) => machine.registers[register] !== value)
   return changed ? `\`${REGISTERS[changed[0]]}\` has another number than before. A function has to save the \`s\` registers it uses, and bring them back.` : null
@@ -101,10 +103,19 @@ function listRegisters(program: Program, machine: Machine): string {
     .join('\n')
 }
 
+/**
+ * How a challenge starts when the learner tries it: usually with the setup alone, so nothing. If
+ * all it wants is a function, there may be no main part, so then as the first test calls it.
+ */
+function exampleOf(tests: RuntimeAssertionTest[]): Start | undefined {
+  const starts = tests.map(({ assertion }) => JSON.parse(assertion) as AsmTest).flatMap((test) => ('matches' in test || 'avoids' in test ? [] : [test.with]))
+  return starts.every((start) => start?.call) ? starts[0] : undefined
+}
+
 /** What the program prints, or its registers at the end if it prints nothing. */
-export function runAssembly(code: string, setup?: string): CodeRunResult {
+export function runAssembly(code: string, setup?: string, tests: RuntimeAssertionTest[] = []): CodeRunResult {
   const result = guarded(() => {
-    const { program, machine } = prepare(code, setup)
+    const { program, machine } = prepare(code, setup, exampleOf(tests))
     machine.run()
     return { output: machine.output || listRegisters(program, machine), error: problemOf(machine) }
   })
@@ -161,7 +172,7 @@ function lookAt(test: AsmTest, code: string, setup?: string): string | null {
 }
 
 export function checkAssembly(code: string, setup: string | undefined, tests: RuntimeAssertionTest[]): ChallengeCheckResult {
-  const run = runAssembly(code, setup)
+  const run = runAssembly(code, setup, tests)
   if (run.error) return { ...run, passed: false, tests: [] }
   const results = tests.map(({ id, label, assertion }): ChallengeTestResult => {
     const looked = guarded(() => ({ problem: lookAt(JSON.parse(assertion) as AsmTest, code, setup) }))
@@ -176,6 +187,8 @@ export interface Moment {
   steps: number
   /** The line that comes next. `null`: the program is over. */
   line: number | null
+  /** What was called to start it, such as `Calling add(2, 3)`, if there is no main part. */
+  start: string
   /** The line that was just done. */
   done: number | null
   registers: { name: string; value: string; number: number; isNew: boolean }[]
@@ -188,9 +201,11 @@ export interface Moment {
 const MOST_CELLS = 24
 
 /** The computer after a number of steps (`Infinity`: at the end). Throws nothing: a mistake in the code is the `error`. */
-export function momentAfter(code: string, setup: string | undefined, steps: number): Moment {
+export function momentAfter(code: string, setup: string | undefined, steps: number, tests: RuntimeAssertionTest[] = []): Moment {
+  const example = exampleOf(tests)
+  const start = example ? startsWith(example) : ''
   const result = guarded((): Moment => {
-    const { program, machine } = prepare(code, setup)
+    const { program, machine } = prepare(code, setup, example)
     const last = Math.min(steps, MOST_STEPS)
     machine.run(last - 1)
     if (steps > 0) machine.run(1)
@@ -214,6 +229,7 @@ export function momentAfter(code: string, setup: string | undefined, steps: numb
     })
     const stack = machine.stackWords().map(([address, value]) => ({ value: value >= DATA_START || (value >= 0x3ffffc && value < 0x500000) ? showValue(1, value) : String(value), isNew: isWritten(address, 4) }))
     return {
+      start,
       steps: machine.steps,
       line: machine.line,
       done: machine.done,
@@ -224,5 +240,5 @@ export function momentAfter(code: string, setup: string | undefined, steps: numb
       ended: machine.ended || machine.isEndless,
     }
   })
-  return 'mistake' in result ? { steps: 0, line: null, done: null, registers: [], memory: [], output: '', error: result.mistake, ended: true } : result
+  return 'mistake' in result ? { start, steps: 0, line: null, done: null, registers: [], memory: [], output: '', error: result.mistake, ended: true } : result
 }

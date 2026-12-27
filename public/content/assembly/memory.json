@@ -1,0 +1,3407 @@
+{
+  "sectionId": "memory",
+  "title": "Memory",
+  "levels": [
+    {
+      "id": "load_store",
+      "title": "Load and store",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "forgotten_to_store",
+          "label": "Forgotten to store",
+          "code": ".data\ncoins: .word 40\n\n.text\nla a0, coins\nlw t0, 0(a0)\naddi t0, t0, 5\n# In memory, there are still 40 coins."
+        },
+        {
+          "id": "copy",
+          "label": "Copy",
+          "code": ".data\nfrom: .word 77\nto: .word 0\n\n.text\nla a0, from\nla a1, to\nlw t0, 0(a0)\nsw t0, 0(a1)"
+        }
+      ],
+      "intro": {
+        "title": "Load and store",
+        "bodyMarkdown": "There are only 32 registers, but a computer has billions of bytes of memory. Everything that is large, or has to stay for longer, is there. A program gets it into a register, works with it, and puts it back.\n\n**Making room.** The part `.data` describes what is in memory at the start. `.word` stands for a number with 4 bytes, and the name in front of it is a **label**: it stands for the address.\n\n```\n.data\ncoins: .word 40\nlives: .word 3\n\n.text\nla a0, coins      # the address\nlw t0, 0(a0)      # the number there: 40\n```\n\n**Loading.** `lw t0, 0(a0)` (\"load word\") reads the number at the address in `a0`. The brackets mean \"the memory at this place\", like `*p` in C.\n\n**Storing.** `sw t0, 0(a0)` (\"store word\") writes the number from `t0` there. Careful: this is one of the few instructions where the target is at the **end**.\n\n```\n.data\ncoins: .word 40\n\n.text\nla a0, coins\nlw t0, 0(a0)\naddi t0, t0, 5\nsw t0, 0(a0)      # now 45 is in memory\n```\n\nThese are three steps for what C writes as `coins += 5;`: load, calculate, store. RISC-V can't calculate in memory directly. That's why it is called a **load/store** architecture.\n\n**A register is only a copy.** After `lw`, you can change `t0` as much as you like: the memory stays the same until you store something. Forgetting `sw` is a common mistake.\n\n**Room for later.** `.space 8` makes room for 8 bytes, which are 0 at the start.\n\nBelow the code, you see the memory next to the registers. What has just changed is marked.",
+        "sandboxCode": ".data\ncoins: .word 40\n\n.text\nla a0, coins\nlw t0, 0(a0)\naddi t0, t0, 5\nsw t0, 0(a0)",
+        "readMore": {
+          "label": "Load and store",
+          "url": "https://en.wikipedia.org/wiki/Load%E2%80%93store_architecture",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "load_store-get-it",
+          "title": "Easy: Get it",
+          "promptMarkdown": "Load the number `age` from memory into `t0`.",
+          "starterCode": ".data\nage: .word 12\n\n.text\n",
+          "hint": "First its address with `la`, then the number with `lw`.",
+          "solution": ".data\nage: .word 12\n\n.text\nla a0, age\nlw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "t0 is 12",
+                "assertion": "{\"register\":[\"t0\",12]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"age\":[70]}},\"register\":[\"t0\",70]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-put-it-there",
+          "title": "Easy: Put it there",
+          "promptMarkdown": "Store the number in `t0` at `score`.",
+          "starterCode": "# t0 is 250\n.data\nscore: .word 0\n\n.text\n",
+          "hint": "`sw t0, 0(…)`, with the register that holds the address.",
+          "solution": ".data\nscore: .word 0\n\n.text\nla a0, score\nsw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 250",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "250 is in memory",
+                "assertion": "{\"words\":[\"score\",[250]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-8}},\"words\":[\"score\",[-8]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-one-life-less",
+          "title": "Easy: One life less",
+          "promptMarkdown": "Take 1 away from `lives`, in memory.",
+          "starterCode": ".data\nlives: .word 3\n\n.text\n",
+          "hint": "Load, calculate, store.",
+          "solution": ".data\nlives: .word 3\n\n.text\nla a0, lives\nlw t0, 0(a0)\naddi t0, t0, -1\nsw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2 lives",
+                "assertion": "{\"words\":[\"lives\",[2]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"lives\":[9]}},\"words\":[\"lives\",[8]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-what-is-missing",
+          "title": "Medium: What is missing?",
+          "promptMarkdown": "This program should double the number at `price`, but in memory, nothing changes. Repair it.",
+          "starterCode": ".data\nprice: .word 15\n\n.text\nla a0, price\nlw t0, 0(a0)\nadd t0, t0, t0\n",
+          "hint": "The register is only a copy.",
+          "solution": ".data\nprice: .word 15\n\n.text\nla a0, price\nlw t0, 0(a0)\nadd t0, t0, t0\nsw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "30",
+                "assertion": "{\"words\":[\"price\",[30]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"price\":[4]}},\"words\":[\"price\",[8]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-copy",
+          "title": "Medium: Copy",
+          "promptMarkdown": "Copy the number at `from` to `to`. `from` stays as it is.",
+          "starterCode": ".data\nfrom: .word 77\nto: .word 0\n\n.text\n",
+          "hint": "There is no instruction from memory to memory. The number has to go through a register.",
+          "solution": ".data\nfrom: .word 77\nto: .word 0\n\n.text\nla a0, from\nla a1, to\nlw t0, 0(a0)\nsw t0, 0(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "to is 77",
+                "assertion": "{\"words\":[\"to\",[77]]}"
+              },
+              {
+                "id": "t2",
+                "label": "from is still there",
+                "assertion": "{\"words\":[\"from\",[77]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"from\":[5]}},\"words\":[\"to\",[5]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-from-c-with-memory",
+          "title": "Medium: From C, with memory",
+          "promptMarkdown": "Translate: `total = price * count;` All three are in memory.",
+          "starterCode": ".data\nprice: .word 250\ncount: .word 4\ntotal: .word 0\n\n.text\n",
+          "hint": "Load two numbers into two registers, `mul`, and store the result at `total`.",
+          "solution": ".data\nprice: .word 250\ncount: .word 4\ntotal: .word 0\n\n.text\nla a0, price\nlw t0, 0(a0)\nla a0, count\nlw t1, 0(a0)\nmul t0, t0, t1\nla a0, total\nsw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "1000",
+                "assertion": "{\"words\":[\"total\",[1000]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"price\":[3],\"count\":[7]}},\"words\":[\"total\",[21]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-swap-in-memory",
+          "title": "Hard: Swap in memory",
+          "promptMarkdown": "Swap the numbers at `left` and `right`.",
+          "starterCode": ".data\nleft: .word 1\nright: .word 2\n\n.text\n",
+          "hint": "Load both of them first, into two registers. Then you don't need a third one.",
+          "solution": ".data\nleft: .word 1\nright: .word 2\n\n.text\nla a0, left\nla a1, right\nlw t0, 0(a0)\nlw t1, 0(a1)\nsw t1, 0(a0)\nsw t0, 0(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "left",
+                "assertion": "{\"words\":[\"left\",[2]]}"
+              },
+              {
+                "id": "t2",
+                "label": "right",
+                "assertion": "{\"words\":[\"right\",[1]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"left\":[-6],\"right\":[40]}},\"words\":[\"right\",[-6]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-pay",
+          "title": "Hard: Pay",
+          "promptMarkdown": "Move the amount in `t0` from the account `ada` to the account `tim`. Then print the new balance of `tim`.",
+          "starterCode": "# t0 is 30\n.data\nada: .word 100\ntim: .word 5\n\n.text\n",
+          "hint": "Load, calculate and store, twice. After that, the number for `ecall` has to be in `a0`.",
+          "solution": ".data\nada: .word 100\ntim: .word 5\n\n.text\nla a1, ada\nlw t1, 0(a1)\nsub t1, t1, t0\nsw t1, 0(a1)\nla a1, tim\nlw t1, 0(a1)\nadd t1, t1, t0\nsw t1, 0(a1)\nmv a0, t1\nli a7, 1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 30",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Ada has 70",
+                "assertion": "{\"words\":[\"ada\",[70]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Tim has 35",
+                "assertion": "{\"words\":[\"tim\",[35]]}"
+              },
+              {
+                "id": "t3",
+                "label": "It is printed",
+                "assertion": "{\"prints\":\"35\"}"
+              },
+              {
+                "id": "t4",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":99}},\"words\":[\"ada\",[1]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-move-them-around",
+          "title": "Expert: Move them around",
+          "promptMarkdown": "Three numbers move one place on: what is at `a` goes to `b`, what is at `b` goes to `c`, and what is at `c` goes to `a`.",
+          "starterCode": ".data\na: .word 1\nb: .word 2\nc: .word 3\n\n.text\n",
+          "hint": "If you load all three before you store anything, nothing can get lost.",
+          "solution": ".data\na: .word 1\nb: .word 2\nc: .word 3\n\n.text\nla a0, a\nla a1, b\nla a2, c\nlw t0, 0(a0)\nlw t1, 0(a1)\nlw t2, 0(a2)\nsw t2, 0(a0)\nsw t0, 0(a1)\nsw t1, 0(a2)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "a",
+                "assertion": "{\"words\":[\"a\",[3]]}"
+              },
+              {
+                "id": "t2",
+                "label": "b",
+                "assertion": "{\"words\":[\"b\",[1]]}"
+              },
+              {
+                "id": "t3",
+                "label": "c",
+                "assertion": "{\"words\":[\"c\",[2]]}"
+              },
+              {
+                "id": "t4",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"a\":[10],\"b\":[20],\"c\":[30]}},\"words\":[\"a\",[30]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "load_store-the-next-ticket",
+          "title": "Expert: The next ticket",
+          "promptMarkdown": "A machine gives out numbers. `next` holds the number of the next ticket. Put this number into `a0`, and count `next` up. After ticket 99, it starts again with 0. Try it with `rem`, and without a jump.",
+          "starterCode": ".data\nnext: .word 41\n\n.text\n",
+          "hint": "The new number is (old + 1) `rem` 100.",
+          "solution": ".data\nnext: .word 41\n\n.text\nla a1, next\nlw a0, 0(a1)\naddi t0, a0, 1\nli t1, 100\nrem t0, t0, t1\nsw t0, 0(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The ticket is 41",
+                "assertion": "{\"register\":[\"a0\",41]}"
+              },
+              {
+                "id": "t2",
+                "label": "The next one is 42",
+                "assertion": "{\"words\":[\"next\",[42]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Ticket 99",
+                "assertion": "{\"with\":{\"data\":{\"next\":[99]}},\"register\":[\"a0\",99]}"
+              },
+              {
+                "id": "t4",
+                "label": "Then 0 again",
+                "assertion": "{\"with\":{\"data\":{\"next\":[99]}},\"words\":[\"next\",[0]]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "load_store-q-1k4vab7",
+            "type": "mcq",
+            "prompt": "What does `la a0, coins` put into `a0`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Always 0"
+              },
+              {
+                "id": "b",
+                "label": "The name of `coins`"
+              },
+              {
+                "id": "c",
+                "label": "The address of `coins`"
+              },
+              {
+                "id": "d",
+                "label": "The number at `coins`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "For the number, you need `lw` as well."
+          },
+          {
+            "id": "load_store-q-7q3i2j",
+            "type": "mcq",
+            "prompt": "Which instruction writes to memory?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`la`"
+              },
+              {
+                "id": "b",
+                "label": "`sw`"
+              },
+              {
+                "id": "c",
+                "label": "`mv`"
+              },
+              {
+                "id": "d",
+                "label": "`lw`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "\"Store word\"."
+          },
+          {
+            "id": "load_store-q-141i8uf",
+            "type": "mcq",
+            "prompt": "In `sw t0, 0(a0)`, where does the number go?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "To the screen"
+              },
+              {
+                "id": "b",
+                "label": "Into `t0`"
+              },
+              {
+                "id": "c",
+                "label": "Into `a0`"
+              },
+              {
+                "id": "d",
+                "label": "To the address in `a0`"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The target is at the end here."
+          },
+          {
+            "id": "load_store-q-pxgi8c",
+            "type": "mcq",
+            "prompt": "Why does `coins += 5;` need three steps?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "5 is a large number"
+              },
+              {
+                "id": "b",
+                "label": "RISC-V only calculates in registers"
+              },
+              {
+                "id": "c",
+                "label": "C is old"
+              },
+              {
+                "id": "d",
+                "label": "The memory is full"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Load, calculate, store."
+          },
+          {
+            "id": "load_store-q-hfxwh7",
+            "type": "mcq",
+            "prompt": "You load a number into `t0`, and add 1 to `t0`. What is in memory?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Both numbers"
+              },
+              {
+                "id": "b",
+                "label": "0"
+              },
+              {
+                "id": "c",
+                "label": "Still the old number"
+              },
+              {
+                "id": "d",
+                "label": "The new number"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The register is a copy."
+          },
+          {
+            "id": "load_store-q-1997to1",
+            "type": "mcq",
+            "prompt": "How many bytes does a `.word` take?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "4"
+              },
+              {
+                "id": "b",
+                "label": "2"
+              },
+              {
+                "id": "c",
+                "label": "1"
+              },
+              {
+                "id": "d",
+                "label": "32"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "4 times 8 bits are 32 bits, as much as a register."
+          },
+          {
+            "id": "load_store-q-ou65jh",
+            "type": "mcq",
+            "prompt": "What is in the memory made by `.space 8`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The number 8"
+              },
+              {
+                "id": "b",
+                "label": "Nothing can be read there"
+              },
+              {
+                "id": "c",
+                "label": "Eight spaces"
+              },
+              {
+                "id": "d",
+                "label": "Only zeros"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Eight bytes that you can fill later."
+          },
+          {
+            "id": "load_store-q-47btsk",
+            "type": "mcq",
+            "prompt": "What is like `lw t0, 0(a0)` in C?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`t0 = a0;`"
+              },
+              {
+                "id": "b",
+                "label": "`t0 = *a0;`"
+              },
+              {
+                "id": "c",
+                "label": "`t0 = &a0;`"
+              },
+              {
+                "id": "d",
+                "label": "`*t0 = a0;`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It follows the address."
+          },
+          {
+            "id": "load_store-q-30yplj",
+            "type": "shortText",
+            "prompt": "Which instruction loads a word from memory? Only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "lw"
+            },
+            "explanation": "\"Load word\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lists",
+      "title": "Lists",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "change_one",
+          "label": "Change one",
+          "code": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a0, temps\nli t0, 100\nsw t0, 4(a0)"
+        },
+        {
+          "id": "the_first_two",
+          "label": "The first two",
+          "code": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a0, temps\nlw t0, 0(a0)\nlw t1, 4(a0)\nadd t2, t0, t1"
+        }
+      ],
+      "intro": {
+        "title": "Lists",
+        "bodyMarkdown": "A list is nothing but numbers that stand one after the other in memory. The label is the address of the first one:\n\n```\n.data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a0, temps\nlw t0, 0(a0)     # 12\nlw t1, 4(a0)     # 15\nlw t2, 8(a0)     # 9\n```\n\nAddresses count bytes, and each word takes 4 of them. So the numbers are 4 apart. The number in front of the brackets is called the **offset**: it is added to the address.\n\n**When the place is in a register.** The offset has to be a fixed number. If the place (the **index**) is only known while the program runs, you have to calculate the address yourself: `address + index * 4`.\n\n```\n.data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a0, temps\nli t0, 2          # the index\nslli t1, t0, 2    # times 4\nadd t1, a0, t1    # the address\nlw t2, 0(t1)      # 9\n```\n\nThat is exactly what `temps[i]` means in C. Now you see why the first index is 0: it is how far away from the beginning you are.\n\n**The length isn't there.** Nothing in memory says where a list ends. A program has to know it, or keep it in a variable of its own.\n\n**No one stops you** on a real computer: `temps[4]` is simply whatever comes behind the list. Here, the simulator watches, and it stops at the first wrong step. One lesson of this quest is about that.",
+        "sandboxCode": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a0, temps\nli t0, 2\nslli t1, t0, 2\nadd t1, a0, t1\nlw t2, 0(t1)",
+        "readMore": {
+          "label": "Lists in memory",
+          "url": "https://en.wikipedia.org/wiki/Array_(data_structure)",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "lists-the-third-number",
+          "title": "Easy: The third number",
+          "promptMarkdown": "Load the third number of `temps` into `t0`.",
+          "starterCode": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\n",
+          "hint": "The first is at offset 0, the second at 4.",
+          "solution": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a0, temps\nlw t0, 8(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It is 9",
+                "assertion": "{\"register\":[\"t0\",9]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"temps\":[1,2,3,4]}},\"register\":[\"t0\",3]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-change-the-first",
+          "typedOk": true,
+          "title": "Easy: Change the first",
+          "promptMarkdown": "Store `99` as the first number of `temps`. The others stay.",
+          "starterCode": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\n",
+          "hint": "`li`, `la`, `sw`.",
+          "solution": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a0, temps\nli t0, 99\nsw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The new list",
+                "assertion": "{\"words\":[\"temps\",[99,15,9,21]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-first-and-last",
+          "title": "Easy: First and last",
+          "promptMarkdown": "Put the sum of the first and the last number of `temps` into `a0`.",
+          "starterCode": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\n",
+          "hint": "The last of four numbers is at offset 12.",
+          "solution": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a1, temps\nlw t0, 0(a1)\nlw t1, 12(a1)\nadd a0, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "12 + 21",
+                "assertion": "{\"register\":[\"a0\",33]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"temps\":[5,0,0,6]}},\"register\":[\"a0\",11]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-any-place",
+          "title": "Medium: Any place",
+          "promptMarkdown": "`t0` holds an index from 0 to 3. Load this number of `temps` into `a0`.",
+          "starterCode": "# t0 is 2\n.data\ntemps: .word 12, 15, 9, 21\n\n.text\n",
+          "hint": "The index times 4 (`slli` by 2), plus the address of the list.",
+          "solution": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a1, temps\nslli t1, t0, 2\nadd t1, a1, t1\nlw a0, 0(t1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Index 2",
+                "assertion": "{\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t2",
+                "label": "Index 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",12]}"
+              },
+              {
+                "id": "t3",
+                "label": "Index 3",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3}},\"register\":[\"a0\",21]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-one-warmer",
+          "title": "Medium: One warmer",
+          "promptMarkdown": "Add 1 to the number with the index `t0`, in memory.",
+          "starterCode": "# t0 is 1\n.data\ntemps: .word 12, 15, 9, 21\n\n.text\n",
+          "hint": "Calculate the address once, and use it for `lw` and for `sw`.",
+          "solution": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a1, temps\nslli t1, t0, 2\nadd t1, a1, t1\nlw t2, 0(t1)\naddi t2, t2, 1\nsw t2, 0(t1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Index 1",
+                "assertion": "{\"words\":[\"temps\",[12,16,9,21]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Index 3",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3}},\"words\":[\"temps\",[12,15,9,22]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-the-average",
+          "title": "Medium: The average",
+          "promptMarkdown": "Put the average of the four numbers in `temps` into `a0`, cut off to a whole number. You don't need a loop.",
+          "starterCode": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\n",
+          "hint": "Load one after the other, add each to `a0`, and divide by 4 at the end.",
+          "solution": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a1, temps\nlw a0, 0(a1)\nlw t0, 4(a1)\nadd a0, a0, t0\nlw t0, 8(a1)\nadd a0, a0, t0\nlw t0, 12(a1)\nadd a0, a0, t0\nli t0, 4\ndiv a0, a0, t0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "14",
+                "assertion": "{\"register\":[\"a0\",14]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"temps\":[10,20,30,40]}},\"register\":[\"a0\",25]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-swap-two-places",
+          "title": "Hard: Swap two places",
+          "promptMarkdown": "Swap the numbers with the indexes `t0` and `t1`.",
+          "starterCode": "# t0 is 0, and t1 is 3\n.data\ntemps: .word 12, 15, 9, 21\n\n.text\n",
+          "hint": "First calculate both addresses. Then load both numbers, and store each at the other address.",
+          "solution": ".data\ntemps: .word 12, 15, 9, 21\n\n.text\nla a1, temps\nslli t0, t0, 2\nadd t0, a1, t0\nslli t1, t1, 2\nadd t1, a1, t1\nlw t2, 0(t0)\nlw t3, 0(t1)\nsw t3, 0(t0)\nsw t2, 0(t1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0\nli t1, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "0 and 3",
+                "assertion": "{\"words\":[\"temps\",[21,15,9,12]]}"
+              },
+              {
+                "id": "t2",
+                "label": "1 and 2",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":2}},\"words\":[\"temps\",[12,9,15,21]]}"
+              },
+              {
+                "id": "t3",
+                "label": "The same place twice",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2,\"t1\":2}},\"words\":[\"temps\",[12,15,9,21]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-rows-and-columns",
+          "title": "Hard: Rows and columns",
+          "promptMarkdown": "`board` has 3 rows with 4 numbers each, one row after the other. Load the number in row `t0` and column `t1` into `a0`. Both begin with 0.",
+          "starterCode": "# t0 is 1, and t1 is 2\n.data\nboard: .word 1, 2, 3, 4\n       .word 5, 6, 7, 8\n       .word 9, 10, 11, 12\n\n.text\n",
+          "hint": "The index is row * 4 + column. Then, as always, times 4 for the bytes.",
+          "solution": ".data\nboard: .word 1, 2, 3, 4\n       .word 5, 6, 7, 8\n       .word 9, 10, 11, 12\n\n.text\nla a1, board\nslli t2, t0, 2\nadd t2, t2, t1\nslli t2, t2, 2\nadd t2, a1, t2\nlw a0, 0(t2)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1\nli t1, 2",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Row 1, column 2",
+                "assertion": "{\"register\":[\"a0\",7]}"
+              },
+              {
+                "id": "t2",
+                "label": "The very first",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0,\"t1\":0}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "The very last",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2,\"t1\":3}},\"register\":[\"a0\",12]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-a-list-of-indexes",
+          "title": "Expert: A list of indexes",
+          "promptMarkdown": "`order` says which word to take. `t0` is a place in `order`: get the index there, and then load the number with this index from `values` into `a0`. In C: `a0 = values[order[t0]];`",
+          "starterCode": "# t0 is 0\n.data\nvalues: .word 100, 200, 300\norder: .word 2, 0, 1\n\n.text\n",
+          "hint": "The same three steps twice: times 4, add the address, load. The result of the first is the index for the second.",
+          "solution": ".data\nvalues: .word 100, 200, 300\norder: .word 2, 0, 1\n\n.text\nla a1, order\nslli t1, t0, 2\nadd t1, a1, t1\nlw t1, 0(t1)\nla a1, values\nslli t1, t1, 2\nadd t1, a1, t1\nlw a0, 0(t1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "order[0] is 2",
+                "assertion": "{\"register\":[\"a0\",300]}"
+              },
+              {
+                "id": "t2",
+                "label": "order[1] is 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"register\":[\"a0\",100]}"
+              },
+              {
+                "id": "t3",
+                "label": "order[2] is 1",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"register\":[\"a0\",200]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lists-the-last-four-values",
+          "title": "Expert: The last four values",
+          "promptMarkdown": "A sensor keeps its last four values in `ring`. `next` is the index where the new value goes. Store the value from `t0` there, and move `next` on: after 3 comes 0 again.",
+          "starterCode": "# t0 is 50\n.data\nring: .word 1, 2, 3, 4\nnext: .word 3\n\n.text\n",
+          "hint": "The new `next` is (old + 1) with `andi` and 3: this keeps only the last two bits, so 4 becomes 0.",
+          "solution": ".data\nring: .word 1, 2, 3, 4\nnext: .word 3\n\n.text\nla a1, next\nlw t1, 0(a1)\nla a2, ring\nslli t2, t1, 2\nadd t2, a2, t2\nsw t0, 0(t2)\naddi t1, t1, 1\nandi t1, t1, 3\nsw t1, 0(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 50",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The value",
+                "assertion": "{\"words\":[\"ring\",[1,2,3,50]]}"
+              },
+              {
+                "id": "t2",
+                "label": "next is 0 again",
+                "assertion": "{\"words\":[\"next\",[0]]}"
+              },
+              {
+                "id": "t3",
+                "label": "In the middle",
+                "assertion": "{\"with\":{\"data\":{\"next\":[1]}},\"words\":[\"ring\",[1,50,3,4]]}"
+              },
+              {
+                "id": "t4",
+                "label": "next is 2 then",
+                "assertion": "{\"with\":{\"data\":{\"next\":[1]}},\"words\":[\"next\",[2]]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "lists-q-19tam2f",
+            "type": "mcq",
+            "prompt": "Where is the fifth word of a list whose address is in `a0`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`4(a0)`"
+              },
+              {
+                "id": "b",
+                "label": "`20(a0)`"
+              },
+              {
+                "id": "c",
+                "label": "`5(a0)`"
+              },
+              {
+                "id": "d",
+                "label": "`16(a0)`"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Four words stand in front of it, 4 bytes each."
+          },
+          {
+            "id": "lists-q-z5164v",
+            "type": "mcq",
+            "prompt": "Why is the first index 0?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It says how far away from the beginning you are"
+              },
+              {
+                "id": "b",
+                "label": "Computers can't count"
+              },
+              {
+                "id": "c",
+                "label": "The number 1 is reserved"
+              },
+              {
+                "id": "d",
+                "label": "It saves memory"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The first number is 0 bytes away."
+          },
+          {
+            "id": "lists-q-wywvx6",
+            "type": "mcq",
+            "prompt": "Which instruction turns an index in `t0` into bytes, for words?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`addi t1, t0, 4`"
+              },
+              {
+                "id": "b",
+                "label": "`srli t1, t0, 2`"
+              },
+              {
+                "id": "c",
+                "label": "`slli t1, t0, 2`"
+              },
+              {
+                "id": "d",
+                "label": "`slli t1, t0, 4`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Two steps to the left are times 4."
+          },
+          {
+            "id": "lists-q-r53d4q",
+            "type": "mcq",
+            "prompt": "Can you write `lw t0, t1(a0)`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Only if `t1` is small"
+              },
+              {
+                "id": "b",
+                "label": "Yes"
+              },
+              {
+                "id": "c",
+                "label": "No, the offset has to be a fixed number"
+              },
+              {
+                "id": "d",
+                "label": "Only for lists of bytes"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Add `t1` to the address before."
+          },
+          {
+            "id": "lists-q-c249c",
+            "type": "mcq",
+            "prompt": "How does a program know how long a list is?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "There is always a 0 at the end"
+              },
+              {
+                "id": "b",
+                "label": "Somebody has to tell it"
+              },
+              {
+                "id": "c",
+                "label": "It asks `la`"
+              },
+              {
+                "id": "d",
+                "label": "The first word is the length"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Memory is only a row of bytes."
+          },
+          {
+            "id": "lists-q-1hsawtx",
+            "type": "mcq",
+            "prompt": "What is at offset 4 in `.word 7, 8, 9`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "8"
+              },
+              {
+                "id": "b",
+                "label": "9"
+              },
+              {
+                "id": "c",
+                "label": "7"
+              },
+              {
+                "id": "d",
+                "label": "4"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The second word."
+          },
+          {
+            "id": "lists-q-1lqthk4",
+            "type": "mcq",
+            "prompt": "Which steps does `x = list[i];` need?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Only one `lw`"
+              },
+              {
+                "id": "b",
+                "label": "Index times 4, add the address, load"
+              },
+              {
+                "id": "c",
+                "label": "Load the whole list, and search"
+              },
+              {
+                "id": "d",
+                "label": "Store, then load"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "If the list has words."
+          },
+          {
+            "id": "lists-q-ewafqu",
+            "type": "mcq",
+            "prompt": "A board has rows with 8 numbers. Which index has row 2, column 3?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "5"
+              },
+              {
+                "id": "b",
+                "label": "19"
+              },
+              {
+                "id": "c",
+                "label": "26"
+              },
+              {
+                "id": "d",
+                "label": "6"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "2 * 8 + 3."
+          },
+          {
+            "id": "lists-q-13nwvkj",
+            "type": "shortText",
+            "prompt": "How many bytes does `.word 1, 2, 3, 4, 5` take?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "20"
+            },
+            "explanation": "5 words with 4 bytes each."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bytes",
+      "title": "Bytes and characters",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "with_a_sign_or_without",
+          "label": "With a sign or without",
+          "code": ".data\nvalue: .byte 200\n\n.text\nla a0, value\nlbu t0, 0(a0)\nlb t1, 0(a0)"
+        },
+        {
+          "id": "little_endian",
+          "label": "Little endian",
+          "code": ".data\nnumber: .word 0x11223344\n\n.text\nla a0, number\nlbu t0, 0(a0)\nlbu t1, 1(a0)\nlbu t2, 2(a0)\nlbu t3, 3(a0)"
+        }
+      ],
+      "intro": {
+        "title": "Bytes and characters",
+        "bodyMarkdown": "The smallest piece of memory with an address of its own is the **byte**: 8 bits. A character of a text takes one byte. For single bytes, there are `lbu` and `sb`:\n\n```\n.data\nname: .asciz \"ada\"\n\n.text\nla a0, name\nlbu t0, 0(a0)       # 97, an a\nlbu t1, 1(a0)       # 100, a d\nli t2, 'A'\nsb t2, 0(a0)        # now the text is Ada\n```\n\nThe characters are only 1 byte apart, so no index has to be multiplied by 4. Behind the last one, there is a 0.\n\n**With a sign or without?** A register has 32 bits, and a byte only fills the last 8. The others have to be something. `lbu` (\"unsigned\") fills them with zeros, so you get 0 to 255. `lb` repeats the first bit of the byte, so you get -128 to 127:\n\n```\n.data\nvalue: .byte 200\n\n.text\nla a0, value\nlbu t0, 0(a0)       # 200\nlb t1, 0(a0)        # -56\n```\n\nFor characters and colors, take `lbu`. For small numbers that can be negative, `lb`.\n\n**Between them**, there are half words with 2 bytes: `.half`, `lh`, `lhu` and `sh`.\n\n**The order of the bytes.** A word has four bytes with four addresses. RISC-V puts the **last** part of the number first. This is called **little endian**, and most computers do it like that:\n\n```\n.data\nnumber: .word 0x11223344\n\n.text\nla a0, number\nlbu t0, 0(a0)       # 0x44\nlbu t1, 3(a0)       # 0x11\n```\n\nUsually, you don't notice. You do when you look at single bytes, or when data comes from the network, which uses the other order.",
+        "sandboxCode": ".data\nname: .asciz \"ada\"\n\n.text\nla a0, name\nlbu t0, 0(a0)\nli t2, 'A'\nsb t2, 0(a0)\nli a7, 4\necall",
+        "readMore": {
+          "label": "Little and big endian",
+          "url": "https://en.wikipedia.org/wiki/Endianness",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "bytes-the-first-character",
+          "title": "Easy: The first character",
+          "promptMarkdown": "Load the first character of `name` into `t0`.",
+          "starterCode": ".data\nname: .asciz \"ada\"\n\n.text\n",
+          "hint": "`lbu`, not `lw`.",
+          "solution": ".data\nname: .asciz \"ada\"\n\n.text\nla a0, name\nlbu t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It is an a",
+                "assertion": "{\"register\":[\"t0\",97]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other names",
+                "assertion": "{\"with\":{\"data\":{\"name\":\"Tim\"}},\"register\":[\"t0\",84]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-a-dot-in-the-middle",
+          "title": "Easy: A dot in the middle",
+          "promptMarkdown": "Replace the third character of `time` with a dot, so that it is `12.30`.",
+          "starterCode": ".data\ntime: .asciz \"12:30\"\n\n.text\n",
+          "hint": "The third character is at offset 2. Use `sb`.",
+          "solution": ".data\ntime: .asciz \"12:30\"\n\n.text\nla a0, time\nli t0, '.'\nsb t0, 2(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "12.30",
+                "assertion": "{\"text\":[\"time\",\"12.30\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other times",
+                "assertion": "{\"with\":{\"data\":{\"time\":\"08:15\"}},\"text\":[\"time\",\"08.15\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-without-a-sign",
+          "title": "Easy: Without a sign",
+          "promptMarkdown": "Load the byte `red` into `t0`, as a number from 0 to 255.",
+          "starterCode": ".data\nred: .byte 200\n\n.text\n",
+          "hint": "The one with the `u` at the end.",
+          "solution": ".data\nred: .byte 200\n\n.text\nla a0, red\nlbu t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "200",
+                "assertion": "{\"register\":[\"t0\",200]}"
+              },
+              {
+                "id": "t2",
+                "label": "255",
+                "assertion": "{\"with\":{\"data\":{\"red\":[255]}},\"register\":[\"t0\",255]}"
+              },
+              {
+                "id": "t3",
+                "label": "A small one",
+                "assertion": "{\"with\":{\"data\":{\"red\":[3]}},\"register\":[\"t0\",3]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-a-capital-at-the-beginning",
+          "title": "Medium: A capital at the beginning",
+          "promptMarkdown": "Turn the first character of `name` into a capital letter, and print the whole name. It always begins with a small letter.",
+          "starterCode": ".data\nname: .asciz \"ada\"\n\n.text\n",
+          "hint": "Take 32 away. Then 4 in `a7` prints a text.",
+          "solution": ".data\nname: .asciz \"ada\"\n\n.text\nla a0, name\nlbu t0, 0(a0)\naddi t0, t0, -32\nsb t0, 0(a0)\nli a7, 4\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Ada",
+                "assertion": "{\"prints\":\"Ada\"}"
+              },
+              {
+                "id": "t2",
+                "label": "In memory, too",
+                "assertion": "{\"text\":[\"name\",\"Ada\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other names",
+                "assertion": "{\"with\":{\"data\":{\"name\":\"zoe\"}},\"prints\":\"Zoe\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-character-number-n",
+          "title": "Medium: Character number n",
+          "promptMarkdown": "`t0` holds an index. Put this character of `word` into `a0`.",
+          "starterCode": "# t0 is 3\n.data\nword: .asciz \"register\"\n\n.text\n",
+          "hint": "No multiplication is needed: each character is one byte.",
+          "solution": ".data\nword: .asciz \"register\"\n\n.text\nla a1, word\nadd a1, a1, t0\nlbu a0, 0(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "An i",
+                "assertion": "{\"register\":[\"a0\",105]}"
+              },
+              {
+                "id": "t2",
+                "label": "The first one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",114]}"
+              },
+              {
+                "id": "t3",
+                "label": "The 0 at the end",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-cut-it-off",
+          "title": "Medium: Cut it off",
+          "promptMarkdown": "Make `text` end after `t0` characters. The rest may stay in memory, but it is no longer part of the text.",
+          "starterCode": "# t0 is 5\n.data\ntext: .asciz \"Hello world\"\n\n.text\n",
+          "hint": "A text ends where the 0 is. You can store `zero`.",
+          "solution": ".data\ntext: .asciz \"Hello world\"\n\n.text\nla a1, text\nadd a1, a1, t0\nsb zero, 0(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 5",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Hello",
+                "assertion": "{\"text\":[\"text\",\"Hello\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Only two",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"text\":[\"text\",\"He\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "Nothing is left",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"text\":[\"text\",\"\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-two-digits",
+          "title": "Hard: Two digits",
+          "promptMarkdown": "`digits` is a text with exactly two digits, such as `\"42\"`. Put the number into `a0`.",
+          "starterCode": ".data\ndigits: .asciz \"42\"\n\n.text\n",
+          "hint": "Take 48 (`'0'`) away from each character. Then: first times 10, plus second.",
+          "solution": ".data\ndigits: .asciz \"42\"\n\n.text\nla a1, digits\nlbu t0, 0(a1)\nlbu t1, 1(a1)\naddi t0, t0, -48\naddi t1, t1, -48\nli t2, 10\nmul a0, t0, t2\nadd a0, a0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "42",
+                "assertion": "{\"register\":[\"a0\",42]}"
+              },
+              {
+                "id": "t2",
+                "label": "07",
+                "assertion": "{\"with\":{\"data\":{\"digits\":\"07\"}},\"register\":[\"a0\",7]}"
+              },
+              {
+                "id": "t3",
+                "label": "99",
+                "assertion": "{\"with\":{\"data\":{\"digits\":\"99\"}},\"register\":[\"a0\",99]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-write-a-number",
+          "title": "Hard: Write a number",
+          "promptMarkdown": "`t0` holds a number from 0 to 99. Write it as two digits into `box`, so that the text becomes `[42]`.",
+          "starterCode": "# t0 is 42\n.data\nbox: .asciz \"[..]\"\n\n.text\n",
+          "hint": "`div` and `rem` with 10. Add 48 to each, and store them at the offsets 1 and 2.",
+          "solution": ".data\nbox: .asciz \"[..]\"\n\n.text\nla a1, box\nli t1, 10\ndiv t2, t0, t1\naddi t2, t2, 48\nsb t2, 1(a1)\nrem t2, t0, t1\naddi t2, t2, 48\nsb t2, 2(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 42",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "[42]",
+                "assertion": "{\"text\":[\"box\",\"[42]\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "[07]",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":7}},\"text\":[\"box\",\"[07]\"]}"
+              },
+              {
+                "id": "t3",
+                "label": "[90]",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":90}},\"text\":[\"box\",\"[90]\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-from-the-network",
+          "title": "Expert: From the network",
+          "promptMarkdown": "Four bytes came over the network, with the **first** part of the number first (big endian). Put the number into `a0`: the bytes 0, 0, 1, 44 are 300.",
+          "starterCode": ".data\npacket: .byte 0, 0, 1, 44\n\n.text\n",
+          "hint": "Load the bytes one by one. The first goes 24 bits to the left, the second 16, the third 8. Put them together with `or`.",
+          "solution": ".data\npacket: .byte 0, 0, 1, 44\n\n.text\nla a1, packet\nlbu a0, 0(a1)\nslli a0, a0, 8\nlbu t0, 1(a1)\nor a0, a0, t0\nslli a0, a0, 8\nlbu t0, 2(a1)\nor a0, a0, t0\nslli a0, a0, 8\nlbu t0, 3(a1)\nor a0, a0, t0",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "300",
+                "assertion": "{\"register\":[\"a0\",300]}"
+              },
+              {
+                "id": "t2",
+                "label": "A large one",
+                "assertion": "{\"with\":{\"data\":{\"packet\":[1,2,3,4]}},\"register\":[\"a0\",16909060]}"
+              },
+              {
+                "id": "t3",
+                "label": "With bytes above 127",
+                "assertion": "{\"with\":{\"data\":{\"packet\":[0,200,255,128]}},\"register\":[\"a0\",13172608]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bytes-mirror",
+          "title": "Expert: Mirror",
+          "promptMarkdown": "`word` always has exactly four characters. Turn it around in memory: `drop` becomes `pord`.",
+          "starterCode": ".data\nword: .asciz \"drop\"\n\n.text\n",
+          "hint": "Swap the bytes 0 and 3, and then the bytes 1 and 2.",
+          "solution": ".data\nword: .asciz \"drop\"\n\n.text\nla a0, word\nlbu t0, 0(a0)\nlbu t1, 3(a0)\nsb t1, 0(a0)\nsb t0, 3(a0)\nlbu t0, 1(a0)\nlbu t1, 2(a0)\nsb t1, 1(a0)\nsb t0, 2(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "pord",
+                "assertion": "{\"text\":[\"word\",\"pord\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other words",
+                "assertion": "{\"with\":{\"data\":{\"word\":\"star\"}},\"text\":[\"word\",\"rats\"]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "bytes-q-wko880",
+            "type": "mcq",
+            "prompt": "How many bytes does the text made by `.asciz \"cat\"` take?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "12"
+              },
+              {
+                "id": "b",
+                "label": "3"
+              },
+              {
+                "id": "c",
+                "label": "4"
+              },
+              {
+                "id": "d",
+                "label": "5"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Three characters, and the 0 at the end."
+          },
+          {
+            "id": "bytes-q-1ngptvp",
+            "type": "mcq",
+            "prompt": "What does `lbu` give for a byte with the value 255?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "255"
+              },
+              {
+                "id": "b",
+                "label": "0"
+              },
+              {
+                "id": "c",
+                "label": "-1"
+              },
+              {
+                "id": "d",
+                "label": "127"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The `u` stands for \"unsigned\"."
+          },
+          {
+            "id": "bytes-q-lnfbul",
+            "type": "mcq",
+            "prompt": "And `lb` for the same byte?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "-1"
+              },
+              {
+                "id": "b",
+                "label": "1"
+              },
+              {
+                "id": "c",
+                "label": "-255"
+              },
+              {
+                "id": "d",
+                "label": "255"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Only ones: that is -1 if there is a sign."
+          },
+          {
+            "id": "bytes-q-17l6msi",
+            "type": "mcq",
+            "prompt": "The word `0x11223344` is in memory. Which byte is at the first address?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`0x44`"
+              },
+              {
+                "id": "b",
+                "label": "`0x11`"
+              },
+              {
+                "id": "c",
+                "label": "`0x22`"
+              },
+              {
+                "id": "d",
+                "label": "`0x33`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Little endian: the last part comes first."
+          },
+          {
+            "id": "bytes-q-1sq16vu",
+            "type": "mcq",
+            "prompt": "What happens to the text if you store a 0 in its middle?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The program stops"
+              },
+              {
+                "id": "b",
+                "label": "It gets a space there"
+              },
+              {
+                "id": "c",
+                "label": "The digit 0 appears"
+              },
+              {
+                "id": "d",
+                "label": "It ends there"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The 0 says where a text ends."
+          },
+          {
+            "id": "bytes-q-9o3w1e",
+            "type": "mcq",
+            "prompt": "Why don't you multiply the index by 4 for characters?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Texts are always short"
+              },
+              {
+                "id": "b",
+                "label": "Characters have no index"
+              },
+              {
+                "id": "c",
+                "label": "The assembler does it"
+              },
+              {
+                "id": "d",
+                "label": "Each character takes only one byte"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "The address counts bytes."
+          },
+          {
+            "id": "bytes-q-g0nhqx",
+            "type": "mcq",
+            "prompt": "What does `sb t0, 0(a0)` store if `t0` is 300?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Nothing"
+              },
+              {
+                "id": "b",
+                "label": "Only the last 8 bits: 44"
+              },
+              {
+                "id": "c",
+                "label": "255"
+              },
+              {
+                "id": "d",
+                "label": "300"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "300 is 256 + 44, and 256 doesn't fit into a byte."
+          },
+          {
+            "id": "bytes-q-10j94h6",
+            "type": "mcq",
+            "prompt": "Which data has the first part of a number first?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Every `.word`"
+              },
+              {
+                "id": "b",
+                "label": "Data in registers"
+              },
+              {
+                "id": "c",
+                "label": "Data from the network"
+              },
+              {
+                "id": "d",
+                "label": "All texts"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Big endian is the rule there."
+          },
+          {
+            "id": "bytes-q-jl01oy",
+            "type": "shortText",
+            "prompt": "Which instruction stores one byte? Only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "sb"
+            },
+            "explanation": "\"Store byte\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pointers",
+      "title": "Pointers",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "walk_on",
+          "label": "Walk on",
+          "code": ".data\nlist: .word 3, 6, 9\n\n.text\nla a0, list\nlw t0, 0(a0)\naddi a0, a0, 4\nlw t1, 0(a0)\naddi a0, a0, 4\nlw t2, 0(a0)"
+        },
+        {
+          "id": "nowhere",
+          "label": "Nowhere",
+          "code": "# This program has a mistake: 0 isn't the address of anything.\nli a0, 0\nlw t0, 0(a0)"
+        }
+      ],
+      "intro": {
+        "title": "Pointers",
+        "bodyMarkdown": "In C, pointers are often the hardest part. In assembly, there is nothing special about them: **an address is a number**, and a register that holds one is a pointer.\n\n```\n.data\nred: .word 10\nblue: .word 20\n\n.text\nla a0, red        # p = &red;\nlw t0, 0(a0)      # x = *p;\nla a0, blue       # p = &blue;\nlw t1, 0(a0)      # y = *p;\n```\n\nThe instruction `lw t0, 0(a0)` is the same both times. What it reads depends on what is in `a0`.\n\n**Calculating with it.** `addi a0, a0, 4` moves the pointer to the next word. In C, `p++` does the same, and the compiler knows that it has to be 4. Here, you have to know it.\n\n**Pointers in memory.** An address has 32 bits here, so it fits into a word. You can store it, and load it again later. Then it takes two steps to get to the number:\n\n```\n.data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\nla t0, blue\nla a0, chosen\nsw t0, 0(a0)      # chosen = &blue;\n\nlw t1, 0(a0)      # the address\nlw t2, 0(t1)      # the number there: 20\n```\n\n**Nowhere.** If a pointer points to nothing, you put a 0 in it. C calls this `NULL`. Nothing of yours is ever at address 0, so a mistake shows up at once.\n\n**Nobody knows what it is.** The processor can't tell an address from any other number. If you confuse them, it calculates with nonsense, or reads some other place. Languages with types are there to prevent this, and Rust even checks how long an address stays valid.",
+        "sandboxCode": ".data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\nla t0, blue\nla a0, chosen\nsw t0, 0(a0)\n\nlw t1, 0(a0)\nlw t2, 0(t1)",
+        "readMore": {
+          "label": "Pointers",
+          "url": "https://en.wikipedia.org/wiki/Pointer_(computer_programming)",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "pointers-follow-it",
+          "title": "Easy: Follow it",
+          "promptMarkdown": "`chosen` is a pointer: it holds the address of a number. Its first line is already there. Load the number that it points to into `t0`.",
+          "starterCode": ".data\nblue: .word 20\nchosen: .word 0\n\n.text\nla a0, chosen\nla t1, blue\nsw t1, 0(a0)      # chosen points to blue now\n\n# Go on here: use only a0\n",
+          "hint": "Two times `lw`: first the address, and then what is there.",
+          "solution": ".data\nblue: .word 20\nchosen: .word 0\n\n.text\nla a0, chosen\nla t1, blue\nsw t1, 0(a0)\n\nlw t2, 0(a0)\nlw t0, 0(t2)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "20",
+                "assertion": "{\"register\":[\"t0\",20]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"blue\":[77]}},\"register\":[\"t0\",77]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-the-next-one",
+          "title": "Easy: The next one",
+          "promptMarkdown": "`a0` points to the first number of `list`. Move it to the second one, and load that into `t0`. At the end, `a0` has to point there.",
+          "starterCode": ".data\nlist: .word 3, 6, 9\n\n.text\nla a0, list\n",
+          "hint": "A word has 4 bytes.",
+          "solution": ".data\nlist: .word 3, 6, 9\n\n.text\nla a0, list\naddi a0, a0, 4\nlw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The number",
+                "assertion": "{\"register\":[\"t0\",6]}"
+              },
+              {
+                "id": "t2",
+                "label": "The pointer",
+                "assertion": "{\"register\":[\"a0\",268500996]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3]}},\"register\":[\"t0\",2]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-point-to-it",
+          "typedOk": true,
+          "title": "Easy: Point to it",
+          "promptMarkdown": "Make `chosen` point to `red`: store the address of `red` there.",
+          "starterCode": ".data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\n",
+          "hint": "Two addresses with `la`, one `sw`.",
+          "solution": ".data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\nla t0, red\nla a0, chosen\nsw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "chosen holds the address of red",
+                "assertion": "{\"words\":[\"chosen\",[268500992]]}"
+              },
+              {
+                "id": "t2",
+                "label": "red stays as it is",
+                "assertion": "{\"words\":[\"red\",[10]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-how-far-apart",
+          "typedOk": true,
+          "title": "Medium: How far apart?",
+          "promptMarkdown": "`first` and `last` are in the same list of words. Put into `a0` how many **words** there are from one to the other. In C: `last - first`.",
+          "starterCode": ".data\nfirst: .word 1, 2, 3, 4, 5\nlast: .word 6\n\n.text\nla t0, first\nla t1, last\n",
+          "hint": "`sub` gives the bytes. Shift by 2 to divide by 4.",
+          "solution": ".data\nfirst: .word 1, 2, 3, 4, 5\nlast: .word 6\n\n.text\nla t0, first\nla t1, last\nsub a0, t1, t0\nsrli a0, a0, 2",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "5 words",
+                "assertion": "{\"register\":[\"a0\",5]}"
+              },
+              {
+                "id": "t2",
+                "label": "It is calculated",
+                "assertion": "{\"matches\":\"\\\\bsub\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-change-it-from-afar",
+          "title": "Medium: Change it from afar",
+          "promptMarkdown": "Add 5 to the number that `chosen` points to. The first lines are already there. Use only `a0`, not the name `blue`.",
+          "starterCode": ".data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\nla a0, chosen\nla t1, blue\nsw t1, 0(a0)\n\n# Go on here\n",
+          "hint": "Load the address first. Then load, calculate and store there.",
+          "solution": ".data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\nla a0, chosen\nla t1, blue\nsw t1, 0(a0)\n\nlw t2, 0(a0)\nlw t3, 0(t2)\naddi t3, t3, 5\nsw t3, 0(t2)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "blue is 25",
+                "assertion": "{\"words\":[\"blue\",[25]]}"
+              },
+              {
+                "id": "t2",
+                "label": "red stays",
+                "assertion": "{\"words\":[\"red\",[10]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"blue\":[-5]}},\"words\":[\"blue\",[0]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-swap-the-pointers",
+          "title": "Medium: Swap the pointers",
+          "promptMarkdown": "`t0` points to `red`, and `t1` to `blue`. Swap the two **pointers**. The numbers in memory stay where they are. Then load what `t0` points to into `a0`.",
+          "starterCode": ".data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\nla t0, red\nla t1, blue\n",
+          "hint": "Only registers change: three times `mv`, with `t2` in between.",
+          "solution": ".data\nred: .word 10\nblue: .word 20\nchosen: .word 0\n\n.text\nla t0, red\nla t1, blue\nmv t2, t0\nmv t0, t1\nmv t1, t2\nlw a0, 0(t0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "a0",
+                "assertion": "{\"register\":[\"a0\",20]}"
+              },
+              {
+                "id": "t2",
+                "label": "red stays",
+                "assertion": "{\"words\":[\"red\",[10]]}"
+              },
+              {
+                "id": "t3",
+                "label": "blue stays",
+                "assertion": "{\"words\":[\"blue\",[20]]}"
+              },
+              {
+                "id": "t4",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"blue\":[8]}},\"register\":[\"a0\",8]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-two-steps-of-a-chain",
+          "title": "Hard: Two steps of a chain",
+          "promptMarkdown": "In a chain, each piece has a number, and behind it the address of the next piece. `a0` points to the first piece. Load the number of the **third** piece into `t0`, using only `a0`.",
+          "starterCode": ".data\none: .word 11, 0\ntwo: .word 22, 0\nthree: .word 33, 0\n\n.text\n# This connects them: one, two, three\nla a0, one\nla t1, two\nsw t1, 4(a0)\nla t2, three\nsw t2, 4(t1)\n\n# Go on here\n",
+          "hint": "The address of the next piece is at offset 4. Follow it twice, and then load the number at offset 0.",
+          "solution": ".data\none: .word 11, 0\ntwo: .word 22, 0\nthree: .word 33, 0\n\n.text\nla a0, one\nla t1, two\nsw t1, 4(a0)\nla t2, three\nsw t2, 4(t1)\n\nlw a1, 4(a0)\nlw a1, 4(a1)\nlw t0, 0(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "33",
+                "assertion": "{\"register\":[\"t0\",33]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"three\":[99]}},\"register\":[\"t0\",99]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-take-one-out",
+          "typedOk": true,
+          "title": "Hard: Take one out",
+          "promptMarkdown": "The chain is the same: one, two, three. Take the second piece out, so that the first one points to the third. Use only `a0`, and only the addresses in memory.",
+          "starterCode": ".data\none: .word 11, 0\ntwo: .word 22, 0\nthree: .word 33, 0\n\n.text\nla a0, one\nla t1, two\nsw t1, 4(a0)\nla t2, three\nsw t2, 4(t1)\n\n# Go on here\n",
+          "hint": "Load the address of the second piece. Load the address that is stored in it. Store that in the first piece.",
+          "solution": ".data\none: .word 11, 0\ntwo: .word 22, 0\nthree: .word 33, 0\n\n.text\nla a0, one\nla t1, two\nsw t1, 4(a0)\nla t2, three\nsw t2, 4(t1)\n\nlw t3, 4(a0)\nlw t3, 4(t3)\nsw t3, 4(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The first points to the third",
+                "assertion": "{\"words\":[\"one\",[11,268501008]]}"
+              },
+              {
+                "id": "t2",
+                "label": "The third stays",
+                "assertion": "{\"words\":[\"three\",[33,0]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-a-pointer-to-a-pointer",
+          "typedOk": true,
+          "title": "Expert: A pointer to a pointer",
+          "promptMarkdown": "`p` points to `q`, and `q` points to `value`. The first lines set this up. Now set `value` to 0, and begin with nothing but `a0`, the address of `p`.",
+          "starterCode": ".data\nvalue: .word 5\nq: .word 0\np: .word 0\n\n.text\nla t0, value\nla t1, q\nsw t0, 0(t1)\nla a0, p\nsw t1, 0(a0)\n\n# Go on here\n",
+          "hint": "Follow the addresses with `lw`, twice. The second gives you the address of `value`.",
+          "solution": ".data\nvalue: .word 5\nq: .word 0\np: .word 0\n\n.text\nla t0, value\nla t1, q\nsw t0, 0(t1)\nla a0, p\nsw t1, 0(a0)\n\nlw t2, 0(a0)\nlw t2, 0(t2)\nsw zero, 0(t2)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "value is 0",
+                "assertion": "{\"words\":[\"value\",[0]]}"
+              },
+              {
+                "id": "t2",
+                "label": "q still points there",
+                "assertion": "{\"words\":[\"q\",[268500992]]}"
+              },
+              {
+                "id": "t3",
+                "label": "p still points to q",
+                "assertion": "{\"words\":[\"p\",[268500996]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pointers-put-one-in",
+          "typedOk": true,
+          "title": "Expert: Put one in",
+          "promptMarkdown": "The chain is: one, three. Put the piece `two` between them. `a0` points to `one`, and `a1` to `two`. Don't use the name `three`.",
+          "starterCode": ".data\none: .word 11, 0\ntwo: .word 22, 0\nthree: .word 33, 0\n\n.text\nla a0, one\nla t1, three\nsw t1, 4(a0)\nla a1, two\nli t1, 0\n\n# Go on here\n",
+          "hint": "The order matters: first, `two` gets the address that is stored in `one`. Only then may `one` point to `two`.",
+          "solution": ".data\none: .word 11, 0\ntwo: .word 22, 0\nthree: .word 33, 0\n\n.text\nla a0, one\nla t1, three\nsw t1, 4(a0)\nla a1, two\nli t1, 0\n\nlw t2, 4(a0)\nsw t2, 4(a1)\nsw a1, 4(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "one points to two",
+                "assertion": "{\"words\":[\"one\",[11,268501000]]}"
+              },
+              {
+                "id": "t2",
+                "label": "two points to three",
+                "assertion": "{\"words\":[\"two\",[22,268501008]]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "pointers-q-9vjnsw",
+            "type": "mcq",
+            "prompt": "What is a pointer?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "An arrow on the screen"
+              },
+              {
+                "id": "b",
+                "label": "A place that can't be changed"
+              },
+              {
+                "id": "c",
+                "label": "A special kind of register"
+              },
+              {
+                "id": "d",
+                "label": "A number that is used as an address"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Every register can hold one."
+          },
+          {
+            "id": "pointers-q-bz74d6",
+            "type": "mcq",
+            "prompt": "What does `*p` in C become?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`mv`"
+              },
+              {
+                "id": "b",
+                "label": "`lw` with the address in brackets"
+              },
+              {
+                "id": "c",
+                "label": "`la`"
+              },
+              {
+                "id": "d",
+                "label": "`mul`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It follows the address."
+          },
+          {
+            "id": "pointers-q-1i83s2n",
+            "type": "mcq",
+            "prompt": "A pointer to words has to move on to the next one. What do you add?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "4"
+              },
+              {
+                "id": "b",
+                "label": "1"
+              },
+              {
+                "id": "c",
+                "label": "32"
+              },
+              {
+                "id": "d",
+                "label": "8"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Four bytes for each word."
+          },
+          {
+            "id": "pointers-q-o783a4",
+            "type": "mcq",
+            "prompt": "A pointer is in memory. How many times do you need `lw` to get the number it points to?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Once"
+              },
+              {
+                "id": "b",
+                "label": "Four times"
+              },
+              {
+                "id": "c",
+                "label": "Never"
+              },
+              {
+                "id": "d",
+                "label": "Twice"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "First the address, then the number."
+          },
+          {
+            "id": "pointers-q-5b2pjd",
+            "type": "mcq",
+            "prompt": "What does `NULL` mean?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The memory is full"
+              },
+              {
+                "id": "b",
+                "label": "The pointer points to nothing"
+              },
+              {
+                "id": "c",
+                "label": "The number there is 0"
+              },
+              {
+                "id": "d",
+                "label": "The program is over"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "It is the address 0."
+          },
+          {
+            "id": "pointers-q-1ubv6m1",
+            "type": "mcq",
+            "prompt": "How does the processor know that a register holds an address?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It is larger than 1000"
+              },
+              {
+                "id": "b",
+                "label": "It was filled with `la`"
+              },
+              {
+                "id": "c",
+                "label": "It begins with `a`"
+              },
+              {
+                "id": "d",
+                "label": "It doesn't know"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Only your program knows it."
+          },
+          {
+            "id": "pointers-q-12runh8",
+            "type": "mcq",
+            "prompt": "What happens with `lw t0, 0(a0)` if `a0` is 5 by mistake?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The program is stopped"
+              },
+              {
+                "id": "b",
+                "label": "`t0` becomes 5"
+              },
+              {
+                "id": "c",
+                "label": "The number is printed"
+              },
+              {
+                "id": "d",
+                "label": "`t0` becomes 0"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "No word can begin at address 5, and nothing of yours is there."
+          },
+          {
+            "id": "pointers-q-1h4be66",
+            "type": "mcq",
+            "prompt": "Two pointers have the addresses 0x10010000 and 0x10010008. How many words are between them?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "8"
+              },
+              {
+                "id": "b",
+                "label": "4"
+              },
+              {
+                "id": "c",
+                "label": "1"
+              },
+              {
+                "id": "d",
+                "label": "2"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "8 bytes are two words."
+          },
+          {
+            "id": "pointers-q-s5y2f0",
+            "type": "shortText",
+            "prompt": "Which instruction gives you the address of a label? Only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "la"
+            },
+            "explanation": "\"Load address\"."
+          }
+        ]
+      }
+    },
+    {
+      "id": "records",
+      "title": "Records",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "a_list_of_records",
+          "label": "A list of records",
+          "code": ".data\nteam: .word 12, 100       # age, points\n      .word 15, 250\n      .word 9, 80\n\n.text\nla a0, team\nli t0, 1          # the second player\nslli t1, t0, 3    # 8 bytes each\nadd t1, a0, t1\nlw t2, 0(t1)      # age\nlw t3, 4(t1)      # points"
+        },
+        {
+          "id": "not_aligned",
+          "label": "Not aligned",
+          "code": "# This program has a mistake: 2 can't be divided by 4.\n.data\nada: .word 12, 100\n\n.text\nla a0, ada\nlw t0, 2(a0)"
+        }
+      ],
+      "intro": {
+        "title": "Records",
+        "bodyMarkdown": "In C and Rust, a `struct` puts several values together. In memory, they simply stand one after the other, and each has a fixed distance from the beginning:\n\n```text\nC:         struct Player { int age; int points; int level; };\n\nMemory:    offset 0   age\n           offset 4   points\n           offset 8   level\n```\n\nThe names don't exist in the finished program. `ada.points` becomes \"4 bytes behind the beginning\":\n\n```\n.data\nada: .word 12, 100, 3      # age, points, level\n\n.text\nla a0, ada\nlw t0, 4(a0)      # ada.points\naddi t0, t0, 10\nsw t0, 4(a0)\n```\n\nThat is what the offset in front of the brackets was made for: one address is enough for the whole record.\n\n**A list of records.** Each one takes 12 bytes here, so the one with the index `i` begins at `i * 12`. There is no shift for 12, so you need `mul`:\n\n```\nli t1, 12\nmul t1, t0, t1    # t0 is the index\nadd t1, a0, t1    # the address of the record\n```\n\n**Alignment.** A word may only be at an address that can be divided by 4. The processor gets it from memory in one piece, and the simulator stops if you don't keep to it. If a record has a byte in front of a word, there is an unused gap between them:\n\n```text\nstruct Item { char kind; int price; };\n\noffset 0   kind\noffset 1   three unused bytes\noffset 4   price\n```\n\nSo the order of the parts can change the size of a record. C keeps the order that you write. Rust sorts them itself to save room.",
+        "sandboxCode": ".data\nada: .word 12, 100, 3      # age, points, level\n\n.text\nla a0, ada\nlw t0, 4(a0)\naddi t0, t0, 10\nsw t0, 4(a0)",
+        "readMore": {
+          "label": "Alignment",
+          "url": "https://en.wikipedia.org/wiki/Data_structure_alignment",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "records-the-level",
+          "title": "Easy: The level",
+          "promptMarkdown": "Load the level of `ada` into `t0`.",
+          "starterCode": ".data\nada: .word 12, 100, 3      # age, points, level\n\n.text\n",
+          "hint": "It is the third word.",
+          "solution": ".data\nada: .word 12, 100, 3      # age, points, level\n\n.text\nla a0, ada\nlw t0, 8(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3",
+                "assertion": "{\"register\":[\"t0\",3]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with others",
+                "assertion": "{\"with\":{\"data\":{\"ada\":[1,2,9]}},\"register\":[\"t0\",9]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-happy-birthday",
+          "title": "Easy: Happy birthday",
+          "promptMarkdown": "Make `ada` one year older. Everything else stays.",
+          "starterCode": ".data\nada: .word 12, 100, 3      # age, points, level\n\n.text\n",
+          "hint": "The age is at offset 0.",
+          "solution": ".data\nada: .word 12, 100, 3      # age, points, level\n\n.text\nla a0, ada\nlw t0, 0(a0)\naddi t0, t0, 1\nsw t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "13",
+                "assertion": "{\"words\":[\"ada\",[13,100,3]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with others",
+                "assertion": "{\"with\":{\"data\":{\"ada\":[40,5,6]}},\"words\":[\"ada\",[41,5,6]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-a-new-level",
+          "title": "Easy: A new level",
+          "promptMarkdown": "Ada reaches the next level: add 1 to the level, and set the points to 0.",
+          "starterCode": ".data\nada: .word 12, 100, 3      # age, points, level\n\n.text\n",
+          "hint": "One address with `la`, and the offsets 4 and 8. For the 0, you can store `zero`.",
+          "solution": ".data\nada: .word 12, 100, 3      # age, points, level\n\n.text\nla a0, ada\nlw t0, 8(a0)\naddi t0, t0, 1\nsw t0, 8(a0)\nsw zero, 4(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Level 4, 0 points",
+                "assertion": "{\"words\":[\"ada\",[12,0,4]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with others",
+                "assertion": "{\"with\":{\"data\":{\"ada\":[7,7,7]}},\"words\":[\"ada\",[7,0,8]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-the-points-of-player-n",
+          "title": "Medium: The points of player n",
+          "promptMarkdown": "Each player in `team` has two words: age and points. Put the points of the player with the index `t0` into `a0`.",
+          "starterCode": "# t0 is 1\n.data\nteam: .word 12, 100       # age, points\n      .word 15, 250\n      .word 9, 80\n\n.text\n",
+          "hint": "Each takes 8 bytes, so shift the index by 3. The points are at offset 4 there.",
+          "solution": ".data\nteam: .word 12, 100       # age, points\n      .word 15, 250\n      .word 9, 80\n\n.text\nla a1, team\nslli t1, t0, 3\nadd t1, a1, t1\nlw a0, 4(t1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Player 1",
+                "assertion": "{\"register\":[\"a0\",250]}"
+              },
+              {
+                "id": "t2",
+                "label": "Player 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",100]}"
+              },
+              {
+                "id": "t3",
+                "label": "Player 2",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"register\":[\"a0\",80]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-a-record-with-a-gap",
+          "title": "Medium: A record with a gap",
+          "promptMarkdown": "An item has a kind (a byte) and a price (a word): `struct Item { char kind; int price; };` Load the kind into `t0`, and the price into `t1`.",
+          "starterCode": ".data\nitem: .word 7, 250        # with the gap: 7 is in the first byte\n\n.text\nla a0, item\n",
+          "hint": "`lbu` for the byte. After it, there are three unused bytes.",
+          "solution": ".data\nitem: .word 7, 250\n\n.text\nla a0, item\nlbu t0, 0(a0)\nlw t1, 4(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The kind",
+                "assertion": "{\"register\":[\"t0\",7]}"
+              },
+              {
+                "id": "t2",
+                "label": "The price",
+                "assertion": "{\"register\":[\"t1\",250]}"
+              },
+              {
+                "id": "t3",
+                "label": "A byte for the kind",
+                "assertion": "{\"matches\":\"\\\\blbu?\\\\b\"}"
+              },
+              {
+                "id": "t4",
+                "label": "Works with others",
+                "assertion": "{\"with\":{\"data\":{\"item\":[2,999]}},\"register\":[\"t1\",999]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-copy-a-record",
+          "title": "Medium: Copy a record",
+          "promptMarkdown": "Copy the whole record `ada` to `backup`. In C, that is `backup = ada;`",
+          "starterCode": ".data\nada: .word 12, 100, 3\nbackup: .word 0, 0, 0\n\n.text\n",
+          "hint": "Three times `lw` and `sw`, with the offsets 0, 4 and 8.",
+          "solution": ".data\nada: .word 12, 100, 3\nbackup: .word 0, 0, 0\n\n.text\nla a0, ada\nla a1, backup\nlw t0, 0(a0)\nsw t0, 0(a1)\nlw t0, 4(a0)\nsw t0, 4(a1)\nlw t0, 8(a0)\nsw t0, 8(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The copy",
+                "assertion": "{\"words\":[\"backup\",[12,100,3]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with others",
+                "assertion": "{\"with\":{\"data\":{\"ada\":[4,5,6]}},\"words\":[\"backup\",[4,5,6]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-twelve-bytes-each",
+          "title": "Hard: Twelve bytes each",
+          "promptMarkdown": "Each player in `players` has three words: age, points and level. Add 50 points for the player with the index `t0`.",
+          "starterCode": "# t0 is 2\n.data\nplayers: .word 12, 100, 3\n         .word 15, 250, 6\n         .word 9, 80, 2\n\n.text\n",
+          "hint": "The index times 12 with `mul`. The points are at offset 4.",
+          "solution": ".data\nplayers: .word 12, 100, 3\n         .word 15, 250, 6\n         .word 9, 80, 2\n\n.text\nla a0, players\nli t1, 12\nmul t1, t0, t1\nadd t1, a0, t1\nlw t2, 4(t1)\naddi t2, t2, 50\nsw t2, 4(t1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Player 2",
+                "assertion": "{\"words\":[\"players\",[12,100,3,15,250,6,9,130,2]]}"
+              },
+              {
+                "id": "t2",
+                "label": "Player 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"words\":[\"players\",[12,150,3,15,250,6,9,80,2]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-a-name-in-the-record",
+          "title": "Hard: A name in the record",
+          "promptMarkdown": "Each pet has 12 bytes: 8 for its name, and then its age as a word. Print the name of the pet with the index `t0`, a space, and its age: `Mia 9`.",
+          "starterCode": "# t0 is 1\n.data\npets: .asciz \"Rex\"\n      .byte 0, 0, 0, 0\n      .word 4\n      .asciz \"Mia\"\n      .byte 0, 0, 0, 0\n      .word 9\n\n.text\n",
+          "hint": "The address of the record is also the address of the name. The age is at offset 8. Keep the address outside `a0`.",
+          "solution": ".data\npets: .asciz \"Rex\"\n      .byte 0, 0, 0, 0\n      .word 4\n      .asciz \"Mia\"\n      .byte 0, 0, 0, 0\n      .word 9\n\n.text\nla s0, pets\nli t1, 12\nmul t1, t0, t1\nadd s0, s0, t1\nmv a0, s0\nli a7, 4\necall\nli a0, 32\nli a7, 11\necall\nlw a0, 8(s0)\nli a7, 1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Mia 9",
+                "assertion": "{\"prints\":\"Mia 9\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Rex 4",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"prints\":\"Rex 4\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-who-has-more",
+          "title": "Expert: Who has more?",
+          "promptMarkdown": "Compare the players with the indexes `t0` and `t1` in `team` (age, points). Put 1 into `a0` if the first one has **more** points, otherwise 0. `slt a0, t2, t3` puts 1 into `a0` if `t2` is less than `t3`.",
+          "starterCode": "# t0 is 1, and t1 is 0\n.data\nteam: .word 12, 100       # age, points\n      .word 15, 250\n      .word 9, 80\n\n.text\n",
+          "hint": "\"The first has more\" is the same as \"the second has less\".",
+          "solution": ".data\nteam: .word 12, 100       # age, points\n      .word 15, 250\n      .word 9, 80\n\n.text\nla a1, team\nslli t0, t0, 3\nadd t0, a1, t0\nlw t2, 4(t0)\nslli t1, t1, 3\nadd t1, a1, t1\nlw t3, 4(t1)\nslt a0, t3, t2",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1\nli t1, 0",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "250 against 100",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "80 against 250",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2,\"t1\":1}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "The same player",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":1}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "records-swap-two-records",
+          "title": "Expert: Swap two records",
+          "promptMarkdown": "Swap the players with the indexes `t0` and `t1` in `team`: age and points.",
+          "starterCode": "# t0 is 0, and t1 is 2\n.data\nteam: .word 12, 100       # age, points\n      .word 15, 250\n      .word 9, 80\n\n.text\n",
+          "hint": "Calculate both addresses. Then swap the words at offset 0, and those at offset 4.",
+          "solution": ".data\nteam: .word 12, 100       # age, points\n      .word 15, 250\n      .word 9, 80\n\n.text\nla a1, team\nslli t0, t0, 3\nadd t0, a1, t0\nslli t1, t1, 3\nadd t1, a1, t1\nlw t2, 0(t0)\nlw t3, 0(t1)\nsw t3, 0(t0)\nsw t2, 0(t1)\nlw t2, 4(t0)\nlw t3, 4(t1)\nsw t3, 4(t0)\nsw t2, 4(t1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0\nli t1, 2",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "0 and 2",
+                "assertion": "{\"words\":[\"team\",[9,80,15,250,12,100]]}"
+              },
+              {
+                "id": "t2",
+                "label": "0 and 1",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0,\"t1\":1}},\"words\":[\"team\",[15,250,12,100,9,80]]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "records-q-11zo3s1",
+            "type": "mcq",
+            "prompt": "What is left of the names in a `struct` when the program runs?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Only the first one"
+              },
+              {
+                "id": "b",
+                "label": "All of them, as texts"
+              },
+              {
+                "id": "c",
+                "label": "Nothing, only offsets"
+              },
+              {
+                "id": "d",
+                "label": "They are in a register"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "`ada.points` becomes \"4 bytes further\"."
+          },
+          {
+            "id": "records-q-jm7bsl",
+            "type": "mcq",
+            "prompt": "A record has four words. Where does the last one begin?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "At offset 4"
+              },
+              {
+                "id": "b",
+                "label": "At offset 12"
+              },
+              {
+                "id": "c",
+                "label": "At offset 3"
+              },
+              {
+                "id": "d",
+                "label": "At offset 16"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Three words stand in front of it."
+          },
+          {
+            "id": "records-q-1d4s156",
+            "type": "mcq",
+            "prompt": "A record takes 12 bytes. Where does the one with the index 3 begin?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "36 bytes behind the beginning"
+              },
+              {
+                "id": "b",
+                "label": "3 bytes behind it"
+              },
+              {
+                "id": "c",
+                "label": "48 bytes behind it"
+              },
+              {
+                "id": "d",
+                "label": "12 bytes behind it"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "3 times 12."
+          },
+          {
+            "id": "records-q-k7r7if",
+            "type": "mcq",
+            "prompt": "At which address may a word be?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "At any address"
+              },
+              {
+                "id": "b",
+                "label": "Only at the beginning of `.data`"
+              },
+              {
+                "id": "c",
+                "label": "At one that can be divided by 4"
+              },
+              {
+                "id": "d",
+                "label": "Only at even ones"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "This is called alignment."
+          },
+          {
+            "id": "records-q-vl0wrt",
+            "type": "mcq",
+            "prompt": "How large is `struct { char kind; int price; }` in C, usually?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "8 bytes"
+              },
+              {
+                "id": "b",
+                "label": "4 bytes"
+              },
+              {
+                "id": "c",
+                "label": "2 bytes"
+              },
+              {
+                "id": "d",
+                "label": "5 bytes"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "1 byte, a gap of 3, and 4 bytes."
+          },
+          {
+            "id": "records-q-6bh3jg",
+            "type": "mcq",
+            "prompt": "What can the order of the parts of a struct change?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The names of its parts"
+              },
+              {
+                "id": "b",
+                "label": "How much memory it needs"
+              },
+              {
+                "id": "c",
+                "label": "How many parts it has"
+              },
+              {
+                "id": "d",
+                "label": "Which programs may read it"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Because of the gaps."
+          },
+          {
+            "id": "records-q-1kis6ie",
+            "type": "mcq",
+            "prompt": "Who sorts the parts of a struct to save room?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The operating system"
+              },
+              {
+                "id": "b",
+                "label": "C"
+              },
+              {
+                "id": "c",
+                "label": "Rust"
+              },
+              {
+                "id": "d",
+                "label": "The processor"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "C always keeps the order that you wrote."
+          },
+          {
+            "id": "records-q-h7lrs4",
+            "type": "mcq",
+            "prompt": "How many addresses do you need in registers to read all parts of one record?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "None"
+              },
+              {
+                "id": "b",
+                "label": "Two"
+              },
+              {
+                "id": "c",
+                "label": "One"
+              },
+              {
+                "id": "d",
+                "label": "One for each part"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The offsets do the rest."
+          },
+          {
+            "id": "records-q-qxc2rj",
+            "type": "shortText",
+            "prompt": "A record has an `int` for `x` and then one for `y`. Which offset does `y` have?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "4"
+            },
+            "explanation": "Behind the 4 bytes of `x`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "safety",
+      "title": "Staying inside",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "reading_the_secret",
+          "label": "Reading the secret",
+          "code": "# There is no fifth door. Nothing stops this program.\n.data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nla a0, doors\nlw t0, 16(a0)"
+        },
+        {
+          "id": "past_everything",
+          "label": "Past everything",
+          "code": "# This program has a mistake: behind the secret, nothing is yours any more.\n.data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nla a0, doors\nlw t0, 20(a0)"
+        }
+      ],
+      "intro": {
+        "title": "Staying inside",
+        "bodyMarkdown": "Most of the worst mistakes in programs are mistakes with memory. In assembly, you see where they come from: `lw` and `sw` take **any** address. Nothing in the instruction says how long the list is.\n\n```\n.data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nla a0, doors\nlw t0, 16(a0)     # there is no fifth door: this reads the secret\n```\n\nThe program runs through, and nothing looks wrong. That is what makes these mistakes so dangerous: somebody who may choose the index can read what isn't theirs, or with `sw`, change it. In 2014, a mistake of this kind (\"Heartbleed\") let strangers read passwords from many web servers.\n\n**The simulator** knows where all your data ends, so it stops there. But it can't know that a place belongs to another variable. A real processor even sees less: it only stops when a whole page of memory doesn't belong to the program.\n\n**So check before you load.** The index has to be at least 0, and less than the length. In assembly, that is one single jump, with a trick:\n\n```\n.data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nli t0, 2          # the index, from outside\nli t1, 4          # the length\nli a0, -1         # the answer if it isn't allowed\nbgeu t0, t1, done\nla a1, doors\nslli t2, t0, 2\nadd t2, a1, t2\nlw a0, 0(t2)\ndone:\n```\n\n`bgeu` (\"branch if greater or equal, unsigned\") reads both numbers without a sign. There, -1 is a very large number, so negative indexes are caught, too.\n\nThis is exactly what Rust adds to each `list[i]`, and Python, Java and JavaScript do something like it as well. C doesn't. When a compiler can prove that the index is always right, it leaves the check out, and then safety costs nothing.",
+        "sandboxCode": ".data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nli t0, 2\nli t1, 4\nli a0, -1\nbgeu t0, t1, done\nla a1, doors\nslli t2, t0, 2\nadd t2, a1, t2\nlw a0, 0(t2)\ndone:",
+        "readMore": {
+          "label": "Buffer overflows",
+          "url": "https://en.wikipedia.org/wiki/Buffer_overflow",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "safety-repair-the-offset",
+          "title": "Easy: Repair the offset",
+          "promptMarkdown": "This program should load the **last** number of the list into `t0`, but it goes too far. Repair it.",
+          "starterCode": ".data\nlist: .word 4, 8, 15, 16\n\n.text\nla a0, list\nlw t0, 16(a0)",
+          "hint": "Four numbers: the offsets are 0, 4, 8 and 12.",
+          "solution": ".data\nlist: .word 4, 8, 15, 16\n\n.text\nla a0, list\nlw t0, 12(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "16",
+                "assertion": "{\"register\":[\"t0\",16]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,2,3,4]}},\"register\":[\"t0\",4]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-repair-the-step",
+          "title": "Easy: Repair the step",
+          "promptMarkdown": "This program should add the first two numbers in `a0`, but it stops. Repair it.",
+          "starterCode": ".data\nlist: .word 30, 12\n\n.text\nla a1, list\nlw t0, 0(a1)\naddi a1, a1, 1\nlw t1, 0(a1)\nadd a0, t0, t1",
+          "hint": "How many bytes further is the next word?",
+          "solution": ".data\nlist: .word 30, 12\n\n.text\nla a1, list\nlw t0, 0(a1)\naddi a1, a1, 4\nlw t1, 0(a1)\nadd a0, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "42",
+                "assertion": "{\"register\":[\"a0\",42]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other lists",
+                "assertion": "{\"with\":{\"data\":{\"list\":[1,5]}},\"register\":[\"a0\",6]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-too-wide",
+          "title": "Easy: Too wide",
+          "promptMarkdown": "The program should replace the first letter of `word` with an `H`, but it destroys the letters behind it. Repair it.",
+          "starterCode": ".data\nword: .asciz \"Jello\"\n\n.text\nla a0, word\nli t0, 'H'\nsw t0, 0(a0)",
+          "hint": "`sw` writes 4 bytes. A character is one byte.",
+          "solution": ".data\nword: .asciz \"Jello\"\n\n.text\nla a0, word\nli t0, 'H'\nsb t0, 0(a0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Hello",
+                "assertion": "{\"text\":[\"word\",\"Hello\"]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other words",
+                "assertion": "{\"with\":{\"data\":{\"word\":\"mouse\"}},\"text\":[\"word\",\"House\"]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-is-it-allowed",
+          "title": "Medium: Is it allowed?",
+          "promptMarkdown": "`t0` is an index, and `t1` the length of a list. Put 1 into `a0` if the index is allowed, otherwise 0. `sltu a0, t0, t1` compares without a sign, so it catches negative numbers as well.",
+          "starterCode": "# t0 is 3, and t1 is 4\n",
+          "hint": "One instruction is enough.",
+          "solution": "sltu a0, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 3\nli t1, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 of 4",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "4 is too far",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":4,\"t1\":4}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "-1 isn't allowed",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1,\"t1\":4}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "The first one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0,\"t1\":4}},\"register\":[\"a0\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-a-safe-look",
+          "title": "Medium: A safe look",
+          "promptMarkdown": "`t0` is an index that somebody has typed in. Load this number of `doors` (4 numbers) into `a0`. If the index isn't allowed, `a0` has to be -1.",
+          "starterCode": "# t0 is 1\n.data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nli a0, -1\n",
+          "hint": "Jump over the loading with `bgeu t0, t1, done`, if `t1` holds the length.",
+          "solution": ".data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nli a0, -1\nli t1, 4\nbgeu t0, t1, done\nla a1, doors\nslli t2, t0, 2\nadd t2, a1, t2\nlw a0, 0(t2)\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Door 1",
+                "assertion": "{\"register\":[\"a0\",6]}"
+              },
+              {
+                "id": "t2",
+                "label": "Door 3",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3}},\"register\":[\"a0\",8]}"
+              },
+              {
+                "id": "t3",
+                "label": "Not the secret",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":4}},\"register\":[\"a0\",-1]}"
+              },
+              {
+                "id": "t4",
+                "label": "Less than 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1}},\"register\":[\"a0\",-1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-a-safe-change",
+          "title": "Medium: A safe change",
+          "promptMarkdown": "Store the number from `t1` at the index `t0` of `doors` (4 numbers), but only if the index is allowed. Otherwise, nothing may change.",
+          "starterCode": "# t0 is 2, and t1 is 99\n.data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\n",
+          "hint": "The length needs a register of its own, for example `t2`.",
+          "solution": ".data\ndoors: .word 5, 6, 7, 8\nsecret: .word 1234\n\n.text\nli t2, 4\nbgeu t0, t2, done\nla a1, doors\nslli t3, t0, 2\nadd t3, a1, t3\nsw t1, 0(t3)\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2\nli t1, 99",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Door 2",
+                "assertion": "{\"words\":[\"doors\",[5,6,99,8]]}"
+              },
+              {
+                "id": "t2",
+                "label": "The secret stays",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":4,\"t1\":99}},\"words\":[\"secret\",[1234]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Less than 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1,\"t1\":99}},\"words\":[\"doors\",[5,6,7,8]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-only-if-there-is-one",
+          "title": "Hard: Only if there is one",
+          "promptMarkdown": "`t0` is a pointer that may be 0. If it isn't 0, load the number there into `a0`. If it is, put 0 into `a0`. The first line makes `t0` from `t1`: if `t1` is 1, it points to `box`.",
+          "starterCode": "# t1 is 1\n.data\nbox: .word 55\n\n.text\nla t0, box\nmul t0, t0, t1      # the address, or 0\n",
+          "hint": "First `li a0, 0`. Then `beqz t0, done` jumps over the loading.",
+          "solution": ".data\nbox: .word 55\n\n.text\nla t0, box\nmul t0, t0, t1\nli a0, 0\nbeqz t0, done\nlw a0, 0(t0)\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t1, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It points to the box",
+                "assertion": "{\"register\":[\"a0\",55]}"
+              },
+              {
+                "id": "t2",
+                "label": "It points to nothing",
+                "assertion": "{\"with\":{\"registers\":{\"t1\":0}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Another number",
+                "assertion": "{\"with\":{\"registers\":{\"t1\":1},\"data\":{\"box\":[8]}},\"register\":[\"a0\",8]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-keep-it-in-the-range",
+          "title": "Hard: Keep it in the range",
+          "promptMarkdown": "Some programs don't refuse a wrong index, but take the nearest one that is allowed. Do this for `shelf` (6 numbers) and the index `t0`: less than 0 becomes 0, and more than 5 becomes 5. Put the number there into `a0`.",
+          "starterCode": "# t0 is 9\n.data\nshelf: .word 1, 2, 3, 4, 5, 6\n\n.text\n",
+          "hint": "Two small `if`s: `bgez t0, one` jumps over `li t0, 0`, and `ble t0, t1, two` over `mv t0, t1`, if `t1` is 5.",
+          "solution": ".data\nshelf: .word 1, 2, 3, 4, 5, 6\n\n.text\nbgez t0, one\nli t0, 0\none:\nli t1, 5\nble t0, t1, two\nmv t0, t1\ntwo:\nla a1, shelf\nslli t0, t0, 2\nadd t0, a1, t0\nlw a0, 0(t0)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 9",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Too far",
+                "assertion": "{\"register\":[\"a0\",6]}"
+              },
+              {
+                "id": "t2",
+                "label": "Less than 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-7}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "In between",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"register\":[\"a0\",3]}"
+              },
+              {
+                "id": "t4",
+                "label": "Exactly the last",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":5}},\"register\":[\"a0\",6]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-a-slice",
+          "title": "Expert: A slice",
+          "promptMarkdown": "Somebody wants `t1` numbers of `shelf` (6 numbers), from the index `t0` on. Put 1 into `a0` if all of them are inside, otherwise 0. Careful: with very large numbers, `t0 + t1` starts again from the other end. So check `t0` first, and then compare `t1` with what is left. Both are read without a sign.",
+          "starterCode": "# t0 is 2, and t1 is 4\n",
+          "hint": "If `t0` is more than 6: 0. Otherwise 6 - `t0` numbers are left, and `t1` may not be more than that. `bgtu` compares without a sign.",
+          "solution": "li a0, 0\nli t2, 6\nbgtu t0, t2, done\nsub t3, t2, t0\nbgtu t1, t3, done\nli a0, 1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 2\nli t1, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "2 and 4",
+                "assertion": "{\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t2",
+                "label": "3 and 4",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3,\"t1\":4}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t3",
+                "label": "Nothing, at the end",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":6,\"t1\":0}},\"register\":[\"a0\",1]}"
+              },
+              {
+                "id": "t4",
+                "label": "A trick with a large number",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":5,\"t1\":-4}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t5",
+                "label": "A large beginning",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-2,\"t1\":3}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "safety-put-it-on-the-pile",
+          "title": "Expert: Put it on the pile",
+          "promptMarkdown": "`pile` has room for 4 numbers, and `count` says how many are there. Put the number from `t0` on top, and count up. If the pile is full, change nothing, and put -1 into `a0`. Otherwise, `a0` is 0.",
+          "starterCode": "# t0 is 30\n.data\npile: .word 10, 20, 0, 0\ncount: .word 2\n\n.text\n",
+          "hint": "Load `count` first. If it isn't less than 4, jump to the end. The free place has the index `count`.",
+          "solution": ".data\npile: .word 10, 20, 0, 0\ncount: .word 2\n\n.text\nli a0, -1\nla a1, count\nlw t1, 0(a1)\nli t2, 4\nbgeu t1, t2, done\nla a2, pile\nslli t3, t1, 2\nadd t3, a2, t3\nsw t0, 0(t3)\naddi t1, t1, 1\nsw t1, 0(a1)\nli a0, 0\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 30",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "It is on the pile",
+                "assertion": "{\"words\":[\"pile\",[10,20,30,0]]}"
+              },
+              {
+                "id": "t2",
+                "label": "The count",
+                "assertion": "{\"words\":[\"count\",[3]]}"
+              },
+              {
+                "id": "t3",
+                "label": "a0 is 0",
+                "assertion": "{\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t4",
+                "label": "Full",
+                "assertion": "{\"with\":{\"data\":{\"count\":[4],\"pile\":[1,2,3,4]}},\"register\":[\"a0\",-1]}"
+              },
+              {
+                "id": "t5",
+                "label": "The count stays 4",
+                "assertion": "{\"with\":{\"data\":{\"count\":[4],\"pile\":[1,2,3,4]}},\"words\":[\"count\",[4]]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "safety-q-11jgwt2",
+            "type": "mcq",
+            "prompt": "A list has 4 words. What does `lw t0, 16(a0)` read on a real computer?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Always 0"
+              },
+              {
+                "id": "b",
+                "label": "Whatever stands behind the list"
+              },
+              {
+                "id": "c",
+                "label": "The last number again"
+              },
+              {
+                "id": "d",
+                "label": "Nothing: the assembler refuses it"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "And nobody notices."
+          },
+          {
+            "id": "safety-q-1oyuk44",
+            "type": "mcq",
+            "prompt": "Why is reading past the end dangerous?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It makes the list longer"
+              },
+              {
+                "id": "b",
+                "label": "It deletes the program"
+              },
+              {
+                "id": "c",
+                "label": "It is slow"
+              },
+              {
+                "id": "d",
+                "label": "It can give away what others may not see"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "That is what happened with Heartbleed."
+          },
+          {
+            "id": "safety-q-434d5z",
+            "type": "mcq",
+            "prompt": "Why does `bgeu` also catch negative indexes?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Negative numbers can't be in a register"
+              },
+              {
+                "id": "b",
+                "label": "It compares twice"
+              },
+              {
+                "id": "c",
+                "label": "It turns them into 0"
+              },
+              {
+                "id": "d",
+                "label": "Without a sign, they are very large numbers"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "Then one comparison is enough."
+          },
+          {
+            "id": "safety-q-7cg312",
+            "type": "mcq",
+            "prompt": "Which language does **not** check `list[i]` by itself?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Rust"
+              },
+              {
+                "id": "b",
+                "label": "Python"
+              },
+              {
+                "id": "c",
+                "label": "Java"
+              },
+              {
+                "id": "d",
+                "label": "C"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "In C, you have to do it."
+          },
+          {
+            "id": "safety-q-1nls7mi",
+            "type": "mcq",
+            "prompt": "When can a compiler leave the check out?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "When the list is long"
+              },
+              {
+                "id": "b",
+                "label": "When it can prove that the index is right"
+              },
+              {
+                "id": "c",
+                "label": "Never"
+              },
+              {
+                "id": "d",
+                "label": "When the program is slow"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "Then the safe program is as fast as the other one."
+          },
+          {
+            "id": "safety-q-kl0xb8",
+            "type": "mcq",
+            "prompt": "What is worse: a wrong `lw` that stops the program, or one that doesn't?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "The one that doesn't"
+              },
+              {
+                "id": "b",
+                "label": "Both are harmless"
+              },
+              {
+                "id": "c",
+                "label": "The one that stops it"
+              },
+              {
+                "id": "d",
+                "label": "There is no such thing"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "If it stops, you can find the mistake."
+          },
+          {
+            "id": "safety-q-2kn638",
+            "type": "mcq",
+            "prompt": "What does `sw` do to a text if you only wanted to change one character?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It overwrites four characters"
+              },
+              {
+                "id": "b",
+                "label": "It makes the text longer"
+              },
+              {
+                "id": "c",
+                "label": "Nothing at all"
+              },
+              {
+                "id": "d",
+                "label": "It overwrites one"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "A word has 4 bytes."
+          },
+          {
+            "id": "safety-q-1536wws",
+            "type": "mcq",
+            "prompt": "Which index is the largest one allowed in a list with 6 numbers?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "6"
+              },
+              {
+                "id": "b",
+                "label": "24"
+              },
+              {
+                "id": "c",
+                "label": "5"
+              },
+              {
+                "id": "d",
+                "label": "7"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "Because the first is 0."
+          },
+          {
+            "id": "safety-q-pgq5ug",
+            "type": "shortText",
+            "prompt": "Which jump means \"greater or equal, unsigned\"? Only its name.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "bgeu"
+            },
+            "explanation": "Without the `u`, it compares with a sign."
+          }
+        ]
+      }
+    },
+    {
+      "id": "proj_shop",
+      "title": "Medium side quest: The little shop",
+      "kind": "project",
+      "projectDifficulty": "medium",
+      "sandboxSnippets": [
+        {
+          "id": "the_whole_shop",
+          "label": "The whole shop",
+          "code": ".data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\nla a1, shop\nlw t0, 0(a1)\nlw t1, 12(a1)\nlw t2, 24(a1)"
+        }
+      ],
+      "intro": {
+        "title": "Medium side quest: The little shop",
+        "bodyMarkdown": "A small shop keeps its goods in memory. Each article is a record with three words: its number, its price in cents, and how many there are. The records stand one after the other, and `cash` is the money in the till.\n\n```\n.data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\nla a1, shop\nlw t0, 4(a1)      # the price of the first article: 250\nlw t1, 8(a1)      # there are 3 of them\n```\n\nYou build the four things that a shop needs: finding the price, calculating what everything is worth, selling, and saying no when something isn't there. In the challenges, `t0` is the index of the article: 0, 1 or 2.",
+        "sandboxCode": ".data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\nli t0, 1\nla a1, shop\nli t2, 12\nmul t2, t0, t2\nadd a1, a1, t2\nlw t3, 4(a1)\nlw t4, 8(a1)",
+        "readMore": {
+          "label": "Records",
+          "url": "https://en.wikipedia.org/wiki/Record_(computer_science)",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "proj_shop-the-price",
+          "title": "Easy: The price",
+          "promptMarkdown": "Put the price of the article with the index `t0` into `a0`.",
+          "starterCode": "# t0 is 1\n.data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\n",
+          "hint": "Each record has 12 bytes. The price is at offset 4.",
+          "solution": ".data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\nla a1, shop\nli t2, 12\nmul t2, t0, t2\nadd a1, a1, t2\nlw a0, 4(a1)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Article 1",
+                "assertion": "{\"register\":[\"a0\",99]}"
+              },
+              {
+                "id": "t2",
+                "label": "Article 2",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"register\":[\"a0\",1500]}"
+              },
+              {
+                "id": "t3",
+                "label": "Article 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0}},\"register\":[\"a0\",250]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_shop-what-it-is-worth",
+          "title": "Medium: What it is worth",
+          "promptMarkdown": "Put into `a0` what all pieces of the article `t0` are worth together: its price times how many there are.",
+          "starterCode": "# t0 is 0\n.data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\n",
+          "hint": "Two times `lw` from the same record, then `mul`.",
+          "solution": ".data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\nla a1, shop\nli t2, 12\nmul t2, t0, t2\nadd a1, a1, t2\nlw t3, 4(a1)\nlw t4, 8(a1)\nmul a0, t3, t4",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "3 times 250",
+                "assertion": "{\"register\":[\"a0\",750]}"
+              },
+              {
+                "id": "t2",
+                "label": "10 times 99",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"register\":[\"a0\",990]}"
+              },
+              {
+                "id": "t3",
+                "label": "Nothing there",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":2}},\"register\":[\"a0\",0]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_shop-sold",
+          "title": "Hard: Sold!",
+          "promptMarkdown": "Sell one piece of the article `t0`: there is one less, and its price goes into `cash`. In this challenge, there is always at least one left.",
+          "starterCode": "# t0 is 0\n.data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\n",
+          "hint": "Two changes in memory: the word at offset 8 of the record, and `cash`.",
+          "solution": ".data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\nla a1, shop\nli t2, 12\nmul t2, t0, t2\nadd a1, a1, t2\nlw t3, 8(a1)\naddi t3, t3, -1\nsw t3, 8(a1)\nlw t4, 4(a1)\nla a2, cash\nlw t5, 0(a2)\nadd t5, t5, t4\nsw t5, 0(a2)",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 0",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "One less",
+                "assertion": "{\"words\":[\"shop\",[101,250,2,205,99,10,310,1500,0]]}"
+              },
+              {
+                "id": "t2",
+                "label": "The money",
+                "assertion": "{\"words\":[\"cash\",[1250]]}"
+              },
+              {
+                "id": "t3",
+                "label": "Another article",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"words\":[\"cash\",[1099]]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "proj_shop-only-if-it-is-there",
+          "title": "Expert: Only if it is there",
+          "promptMarkdown": "Sell `t1` pieces of the article `t0`. If the index isn't allowed, or there aren't enough pieces, nothing may change, and `a0` is 0. Otherwise, `a0` is what the customer pays. `t1` is always at least 1.",
+          "starterCode": "# t0 is 1, and t1 is 4\n.data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\n",
+          "hint": "Do all checks first, and change the memory only after them: `bgeu` for the index, and `blt` for the number of pieces.",
+          "solution": ".data\nshop: .word 101, 250, 3       # number, price in cents, how many\n      .word 205, 99, 10\n      .word 310, 1500, 0\ncash: .word 1000\n\n.text\nli a0, 0\nli t2, 3\nbgeu t0, t2, done\nla a1, shop\nli t2, 12\nmul t2, t0, t2\nadd a1, a1, t2\nlw t3, 8(a1)\nblt t3, t1, done\nsub t3, t3, t1\nsw t3, 8(a1)\nlw t4, 4(a1)\nmul a0, t4, t1\nla a2, cash\nlw t5, 0(a2)\nadd t5, t5, a0\nsw t5, 0(a2)\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1\nli t1, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "4 pieces for 396",
+                "assertion": "{\"register\":[\"a0\",396]}"
+              },
+              {
+                "id": "t2",
+                "label": "6 are left",
+                "assertion": "{\"words\":[\"shop\",[101,250,3,205,99,6,310,1500,0]]}"
+              },
+              {
+                "id": "t3",
+                "label": "The money",
+                "assertion": "{\"words\":[\"cash\",[1396]]}"
+              },
+              {
+                "id": "t4",
+                "label": "Not enough",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0,\"t1\":4}},\"words\":[\"shop\",[101,250,3,205,99,10,310,1500,0]]}"
+              },
+              {
+                "id": "t5",
+                "label": "All of them",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":0,\"t1\":3}},\"register\":[\"a0\",750]}"
+              },
+              {
+                "id": "t6",
+                "label": "No such article",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":3,\"t1\":1}},\"register\":[\"a0\",0]}"
+              },
+              {
+                "id": "t7",
+                "label": "Less than 0",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-1,\"t1\":1}},\"words\":[\"cash\",[1000]]}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "proj_shop-q-av3ei7",
+            "type": "mcq",
+            "prompt": "Why do all checks come before the first `sw`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "So that a refused sale changes nothing"
+              },
+              {
+                "id": "b",
+                "label": "Because jumps are only allowed at the beginning"
+              },
+              {
+                "id": "c",
+                "label": "So that the program is shorter"
+              },
+              {
+                "id": "d",
+                "label": "Because `sw` is slow"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Half a sale would be worse than none."
+          },
+          {
+            "id": "proj_shop-q-nwsda2",
+            "type": "mcq",
+            "prompt": "Where is the number of pieces of the article with the index 2?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "8 bytes behind `shop`"
+              },
+              {
+                "id": "b",
+                "label": "32 bytes behind `shop`"
+              },
+              {
+                "id": "c",
+                "label": "24 bytes behind `shop`"
+              },
+              {
+                "id": "d",
+                "label": "20 bytes behind `shop`"
+              }
+            ],
+            "correctChoiceId": "b",
+            "explanation": "2 times 12, plus 8."
+          },
+          {
+            "id": "proj_shop-q-taucnj",
+            "type": "mcq",
+            "prompt": "Why are the prices in cents?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Then whole numbers are enough"
+              },
+              {
+                "id": "b",
+                "label": "Cents need less memory"
+              },
+              {
+                "id": "c",
+                "label": "It looks better"
+              },
+              {
+                "id": "d",
+                "label": "Euros don't fit into a register"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "And nothing is lost by rounding."
+          },
+          {
+            "id": "proj_shop-q-xc5wpp",
+            "type": "mcq",
+            "prompt": "How would you find out where `cash` begins?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "With `la`"
+              },
+              {
+                "id": "b",
+                "label": "It is always at address 0"
+              },
+              {
+                "id": "c",
+                "label": "With `lw`"
+              },
+              {
+                "id": "d",
+                "label": "By counting the articles in the program"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "The assembler knows the address of each label."
+          },
+          {
+            "id": "proj_shop-q-siyzdm",
+            "type": "shortText",
+            "prompt": "How many bytes do all three articles take together?",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "36"
+            },
+            "explanation": "Three records with 12 bytes each."
+          }
+        ]
+      }
+    }
+  ]
+}

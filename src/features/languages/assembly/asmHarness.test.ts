@@ -136,12 +136,27 @@ describe('checking', () => {
   })
 
   it('calls a function, and sees what it leaves behind', () => {
-    const calls = (code: string, assertion: object) => checkAssembly(code, '', test(assertion)).tests[0]?.detail ?? 'passed'
+    const calls = (code: string, assertion: object) => {
+      const { error, tests } = checkAssembly(code, '', test(assertion))
+      return error ? `${error.title}. ${error.detail}` : (tests[0]?.detail ?? 'passed')
+    }
     const four = { with: { call: ['double', 4] }, register: ['a0', 8] }
     expect(calls('li a0, 0\nj end\ndouble: add a0, a0, a0\nret\nend:', four)).toBe('passed')
     expect(calls('j end\ndouble: mv s1, a0\nadd a0, s1, s1\nret\nend:', four)).toContain('`s1` has another number')
     expect(calls('j end\ndouble: addi sp, sp, -16\nadd a0, a0, a0\nret\nend:', four)).toContain('`sp`')
     expect(calls('li a0, 8', four)).toContain('no place with the name `double`')
+    expect(calls('double:', four)).toContain('no instruction yet')
+    expect(calls('double: add a0, a0, a0', four)).toContain('has to end with `ret`')
+    expect(calls('double: addi sp, sp, -2000\nsw ra, 0(sp)\ncall double', four)).toContain('Stack overflow')
+  })
+
+  it('shows the first call if there is only a function', () => {
+    const tests = test({ with: { call: ['double', 4] }, register: ['a0', 8] })
+    const start = momentAfter('double: add a0, a0, a0\nret', '', 0, tests)
+    expect(start.start).toBe('Calling double(4)')
+    expect(start.registers).toContainEqual({ name: 'a0', value: '4', number: 4, isNew: false })
+    expect(momentAfter('double: add a0, a0, a0\nret', '', Infinity, tests)).toMatchObject({ steps: 2, ended: true, error: null })
+    expect(momentAfter('li a0, 1', '', 0, test({ register: ['a0', 1] })).start).toBe('')
   })
 
   it('reads and writes texts', () => {

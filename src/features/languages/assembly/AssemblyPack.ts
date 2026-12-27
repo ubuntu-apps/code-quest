@@ -34,7 +34,7 @@ export class AssemblyPack extends LanguagePack {
 
   async runChallenge(answer: string, { challenge }: ChallengeRunOptions): Promise<CodeRunResult> {
     const { runAssembly } = await import('./asmHarness')
-    return runAssembly(answer, challenge.validation.setupCode)
+    return runAssembly(answer, challenge.validation.setupCode, challenge.validation.tests)
   }
 
   /** The simulated computer is a part of the app. */

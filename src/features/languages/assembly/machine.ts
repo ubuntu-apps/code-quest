@@ -39,6 +39,8 @@ export class Machine {
   /** The line that was done last. */
   done: number | null = null
   ended = false
+  /** It ended with a `ret` to whoever started it, and not by running out of lines or with `ecall`. */
+  returned = false
   error: FriendlyCodeError | null = null
   change: Change = {}
   private readonly program: Program
@@ -101,6 +103,7 @@ export class Machine {
       if (at < this.registers[SP]! >>> 0) this.fail('Below the stack', `This would ${does} memory at ${hex(at)}, which is below the stack pointer.`, 'Make room first: `addi sp, sp, -16`.')
       return [this.stack, at - bottom]
     }
+    if (at < bottom && at >= bottom - STACK_SIZE) this.fail('Stack overflow', `The stack is full: all of its ${STACK_SIZE} bytes are in use.`, 'Does a function call itself without an end? Or is room taken in a loop, and never given back?')
     const where = at === 0 ? 'The address is 0, so the register probably never got one.' : inData >= 0 && inData < this.data.byteLength + 4096 ? 'That is just behind your data.' : at >= STACK_TOP && at < STACK_TOP + 4096 ? 'That is above the stack.' : 'Nothing of yours is there.'
     return this.fail('Outside your memory', `This would ${does} memory at ${hex(at)}. ${where}`, at === 0 || inData < 0 ? 'Put the address of your data into the register with `la` first.' : 'Your data ends before that. In a loop, count how often it runs, and how far the address moves each time.')
   }
@@ -160,6 +163,7 @@ export class Machine {
   private jumpTo(address: number) {
     if (address === END) {
       this.ended = true
+      this.returned = true
       return
     }
     const index = (address - CODE_START) / 4

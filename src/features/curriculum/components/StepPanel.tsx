@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { RuntimeAssertionTest } from '../content/types'
 import type { Moment } from '../../languages/assembly/asmHarness'
 import { CodeErrorPanel } from './CodeErrorPanel'
 
@@ -6,6 +7,8 @@ interface StepPanelProps {
   code: string
   /** What the challenge puts into the registers first. */
   setup?: string
+  /** The challenge's tests: if they call a function, the first of these calls is shown. */
+  tests?: RuntimeAssertionTest[]
 }
 
 const BASES = [
@@ -20,7 +23,7 @@ type Harness = typeof import('../../languages/assembly/asmHarness')
  * A program one instruction at a time: which line is next, and what the registers and the memory
  * hold. The program starts again when the learner changes it.
  */
-export function StepPanel({ code, setup }: StepPanelProps) {
+export function StepPanel({ code, setup, tests }: StepPanelProps) {
   const [harness, setHarness] = useState<Harness | null>(null)
   const [at, setAt] = useState<{ code: string; moment: Moment } | null>(null)
   const [expanded, setExpanded] = useState(false)
@@ -35,7 +38,7 @@ export function StepPanel({ code, setup }: StepPanelProps) {
     }
   }, [])
 
-  if (harness && at?.code !== code) setAt({ code, moment: harness.momentAfter(code, setup, 0) })
+  if (harness && at?.code !== code) setAt({ code, moment: harness.momentAfter(code, setup, 0, tests) })
   const moment = at?.code === code ? at.moment : null
   const line = moment?.line ?? null
   const done = moment?.done ?? null
@@ -52,13 +55,13 @@ export function StepPanel({ code, setup }: StepPanelProps) {
   if (!harness || !moment) return null
   const go = (steps: number) => {
     setExpanded(false)
-    setAt({ code, moment: harness.momentAfter(code, setup, steps) })
+    setAt({ code, moment: harness.momentAfter(code, setup, steps, tests) })
   }
-  const { steps, registers, memory, output, error, ended } = moment
+  const { start, steps, registers, memory, output, error, ended } = moment
   const changed = registers.find((register) => register.isNew)
   const said =
     steps === 0
-      ? ''
+      ? start && `${start}.`
       : error
         ? `The program stopped at line ${done}. ${error.title}.`
         : `Line ${done} is done.${changed ? ` ${changed.name} is now ${changed.value}.` : ''}${ended ? ' The program is over.' : ` Next is line ${line}.`}`
