@@ -1,0 +1,45 @@
+{
+  "id": "assembly",
+  "label": "Assembly",
+  "testMode": "assembly_tests",
+  "features": { "runChallenges": true, "readsInput": false, "tableOutput": false, "database": false, "setupCode": true, "stepper": true },
+  "words": {
+    "instructions": ["li", "la", "mv", "add", "addi", "sub", "neg", "mul", "div", "rem", "and", "andi", "or", "ori", "xor", "xori", "not", "sll", "slli", "srl", "srli", "sra", "srai", "slt", "slti", "sltu", "sltiu", "seqz", "snez", "lui", "lw", "lh", "lhu", "lb", "lbu", "sw", "sh", "sb", "beq", "bne", "blt", "bge", "bgt", "ble", "bltu", "bgeu", "beqz", "bnez", "bltz", "bgez", "bgtz", "blez", "j", "jal", "jalr", "jr", "call", "ret", "ecall", "nop", "mulh", "divu", "remu", "sltz", "sgtz", "bgtu", "bleu"],
+    "directives": [".data", ".text", ".word", ".half", ".byte", ".asciz", ".string", ".ascii", ".space", ".zero", ".globl", ".global", ".align", ".section"],
+    "registers": ["zero", "ra", "sp", "gp", "tp", "fp", "t0", "t1", "t2", "t3", "t4", "t5", "t6", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7"]
+  },
+  "highlight": {
+    "tokens": [
+      { "kind": "comment", "pattern": "#[^\\n]*" },
+      { "kind": "string", "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\"?|'(?:\\\\.|[^'\\\\\\n])*'?" },
+      { "kind": "name", "pattern": "\\.?[A-Za-z_][\\w.]*" },
+      { "kind": "number", "pattern": "-?\\b(?:0[xX][\\da-fA-F]+|0[bB][01]+|\\d+)\\b" }
+    ],
+    "names": [
+      { "kind": "keyword", "words": "instructions" },
+      { "kind": "builtin", "words": "directives" },
+      { "kind": "constant", "words": "registers" }
+    ]
+  },
+  "tryIt": {
+    "commentPrefix": "#",
+    "codeLines": ["^\\s*(?:[A-Za-z_]\\w*:\\s*)?(?:li|la|mv|add|addi|sub|neg|mul|div|rem|and|andi|or|ori|xor|xori|not|slli|srli|srai|lw|lb|lbu|sw|sb|beq|bne|blt|bge|bgt|ble|beqz|bnez|j|jal|call|ret|ecall)\\b(?!\\s*[=:])"],
+    "notCodeLines": ["^\\s*(?:int|for|while|if|return|printf)\\b", "[{};]\\s*$"],
+    "errorDemo": "#.*\\b(mistake|error)\\b"
+  },
+  "editor": { "indentSize": 4, "suggestKeywords": ["instructions", "directives"], "suggestFunctions": [], "comments": { "line": "#" } },
+  "keys": { "add": [":", "#"], "remove": ["[]", "{}", "!"] },
+  "sandbox": {
+    "defaultCode": "li t0, 5\nli t1, 7\nadd t2, t0, t1",
+    "samples": [
+      { "id": "add", "label": "Add", "code": "li t0, 5\nli t1, 7\nadd t2, t0, t1" }
+    ]
+  },
+  "limits": { "runSeconds": 10 },
+  "messages": {
+    "status": { "running": "Running…" },
+    "errors": { "tooLong": { "title": "The program never ends", "tip": "Look at the jumps backwards. Something has to change each time." } }
+  },
+  "offline": { "stepLabel": "Getting assembly ready…" },
+  "course": { "unit": "stages", "shuffleChoices": true, "omitFromQuestions": ["check"] }
+}

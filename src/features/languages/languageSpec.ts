@@ -61,6 +61,8 @@ export const languageSpecSchema = z
       pagePreview: z.boolean().optional(),
       /** The page has JavaScript, so it runs when the learner says so (ScriptPreview.tsx). */
       pageScripts: z.boolean().optional(),
+      /** The code can be followed one instruction at a time (StepPanel.tsx). */
+      stepper: z.boolean().optional(),
     }),
     /** Named word lists, used by the colouring rules and the editor's suggestions. */
     words: z.record(z.string(), z.array(z.string())),

@@ -85,6 +85,11 @@ export class LanguageRules {
     return this.spec.features.pageScripts ?? false
   }
 
+  /** The code can be followed step by step. */
+  get hasSteps(): boolean {
+    return this.spec.features.stepper ?? false
+  }
+
   /** The sandbox's code when a lesson has none of its own. */
   get defaultSandboxCode(): string {
     return this.spec.sandbox.defaultCode

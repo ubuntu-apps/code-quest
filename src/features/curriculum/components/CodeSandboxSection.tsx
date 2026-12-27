@@ -5,6 +5,7 @@ import type { SandboxSnippet, SqlTable } from '../content/types'
 import { PagePreview } from './PagePreview'
 import { ScriptPreview } from './ScriptPreview'
 import { CodeErrorPanel } from './CodeErrorPanel'
+import { StepPanel } from './StepPanel'
 import { SqlTablesNote } from './SqlTablesNote'
 import { sqlTableNames } from '../../languages/sql/sqlTables'
 import { CODE_RUNTIME_UNSUPPORTED_MESSAGE, isCodeRuntimeSupported, languagePack, type FriendlyCodeError } from '../../languages'
@@ -136,7 +137,7 @@ export function CodeSandboxSection({
           />
         </>
       )}
-      {!runtimeSupported ? null : pack.runsPage ? <ScriptPreview code={code} fromLesson={code !== typed} /> : pack.showsPage ? <PagePreview code={code} /> : null}
+      {!runtimeSupported ? null : pack.runsPage ? <ScriptPreview code={code} fromLesson={code !== typed} /> : pack.showsPage ? <PagePreview code={code} /> : pack.hasSteps ? <StepPanel code={code} /> : null}
       {!runtimeSupported && (
         <p className="cq-muted cq-sandbox-unsupported" role="note">
           {CODE_RUNTIME_UNSUPPORTED_MESSAGE}

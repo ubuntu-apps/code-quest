@@ -194,3 +194,91 @@ button.cq-sql-peek {
   color-scheme: light;
   transform-origin: 0 0;
 }
+
+/* A program one instruction at a time (StepPanel.tsx). */
+.cq-steps-listing {
+  max-height: 14rem;
+  overflow: auto;
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.5rem 0.5rem 2.4rem;
+  border: 1px solid var(--cq-border);
+  border-radius: 10px;
+  background: var(--cq-inset);
+  font-family: var(--cq-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.cq-steps-listing li {
+  padding: 0 0.4rem;
+  border-left: 3px solid transparent;
+}
+
+.cq-steps-listing li::marker {
+  color: var(--cq-muted);
+}
+
+.cq-steps-listing .cq-steps-next {
+  border-left-color: var(--cq-accent);
+  background: color-mix(in srgb, var(--cq-accent) 18%, transparent);
+}
+
+.cq-steps-listing .cq-steps-done {
+  border-left-color: var(--cq-border);
+}
+
+.cq-steps-registers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.cq-steps-registers > div,
+.cq-steps-cell {
+  border: 1px solid var(--cq-border);
+  border-radius: 6px;
+  padding: 0.2rem 0.45rem;
+  font-family: var(--cq-mono);
+  font-size: 0.85rem;
+}
+
+.cq-steps-registers > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cq-steps-registers dt {
+  color: var(--cq-muted);
+}
+
+.cq-steps-registers dd {
+  margin: 0;
+}
+
+.cq-steps-registers > .cq-steps-new,
+.cq-steps-cell.cq-steps-new {
+  border-color: var(--cq-accent);
+  background: color-mix(in srgb, var(--cq-accent) 18%, transparent);
+}
+
+.cq-steps-memory {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.cq-steps-memory > span:first-child {
+  min-width: 4.5rem;
+  font-family: var(--cq-mono);
+  color: var(--cq-muted);
+}
+
+.cq-steps-cell {
+  overflow-wrap: anywhere;
+}

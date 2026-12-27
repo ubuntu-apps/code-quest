@@ -13,6 +13,7 @@ import { sqlTableNames } from '../../languages/sql/sqlTables'
 import { CodeErrorPanel } from './CodeErrorPanel'
 import { PagePreview } from './PagePreview'
 import { ScriptPreview } from './ScriptPreview'
+import { StepPanel } from './StepPanel'
 import { ValueDiff } from './ValueDiff'
 import { HighlightedCode } from './HighlightedCode'
 import { reportProblemUrl } from '../reportProblem'
@@ -227,6 +228,8 @@ export function ChallengeCard({
           <ScriptPreview code={draft} goal={ch.solution} fromLesson={draft === (ch.starterCode ?? '') || draft === ch.solution} />
         ) : pack?.showsPage && !cannotRun ? (
           <PagePreview code={draft} goal={ch.solution} />
+        ) : pack?.hasSteps ? (
+          <StepPanel code={draft} setup={ch.validation.setupCode} />
         ) : null}
         {cannotRun ? (
           <p className="cq-muted cq-sandbox-unsupported" role="note">

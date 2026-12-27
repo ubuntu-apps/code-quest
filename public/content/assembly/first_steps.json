@@ -1,0 +1,521 @@
+{
+  "sectionId": "first_steps",
+  "title": "First steps",
+  "levels": [
+    {
+      "id": "first_look",
+      "title": "A first look",
+      "kind": "topic",
+      "sandboxSnippets": [
+        {
+          "id": "countdown",
+          "label": "Countdown",
+          "code": "li t0, 3\n\nagain:\nmv a0, t0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi t0, t0, -1\nbnez t0, again"
+        },
+        {
+          "id": "a_list_in_memory",
+          "label": "A list in memory",
+          "code": ".data\nnumbers: .word 5, 8, 13\n\n.text\nla a0, numbers\nlw t0, 0(a0)\nlw t1, 4(a0)\nadd t2, t0, t1"
+        },
+        {
+          "id": "past_the_end",
+          "label": "Past the end",
+          "code": "# This program has a mistake: there is no fourth number.\n.data\nnumbers: .word 5, 8, 13\n\n.text\nla a0, numbers\nlw t0, 12(a0)"
+        }
+      ],
+      "intro": {
+        "title": "A first look",
+        "bodyMarkdown": "A processor doesn't understand C, Python or JavaScript. It only knows very small steps, such as \"add these two numbers\". Every program is turned into such steps before it runs. **Assembly** is a way to write them down, one in each line.\n\n**Registers.** The processor calculates with numbers in its registers. There are 32 of them, right inside the processor. For everyday work, there are `t0` to `t6`.\n\n```\nli t0, 5          # put 5 into t0\nli t1, 7          # put 7 into t1\nadd t2, t0, t1    # t2 = t0 + t1\n```\n\nThe first register is where the result goes. `li` means \"load immediate\": the number is right there in the instruction. `#` starts a comment.\n\n**Step by step.** Below the code, press **Step**: one instruction is done, and you see which register has changed. With **Back**, you go one step back.\n\n**More instructions:**\n\n- `sub t2, t0, t1` takes `t1` away from `t0`\n- `addi t0, t0, 1` adds a number instead of a register, and it can be negative\n- `mv t1, t0` copies `t0` to `t1`\n\n**The same in C.** One line of C often becomes several instructions:\n\n```text\nC:         total = a + b - c;\n\nAssembly:  add t3, t0, t1\n           sub t3, t3, t2\n```\n\n**Printing.** The processor can't print. It asks the operating system with `ecall`. `a7` says what you want (1: print a number, 11: a character), and `a0` holds what to print:\n\n```\nli a0, 42\nli a7, 1\necall\n```\n\n**Loops.** There is no `for` and no `while`, only jumps. A place in the code gets a name with a colon, and `bnez` (\"branch if not equal to zero\") jumps there as long as the register isn't 0:\n\n```\nli t0, 3\n\nagain:\nmv a0, t0\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi t0, t0, -1\nbnez t0, again\n```\n\nThe number 10 is the character for a new line. There are more such jumps: `blt t0, t1, place` jumps if `t0` is less than `t1`, `bge` if it is greater or equal, and `j place` always does.\n\n**Memory.** Lists are too large for the registers, so they are in memory. `la` gives you the address of the list, and `lw` (\"load word\") gets a number from there. Each one takes 4 bytes, so the second is at `4(a0)`:\n\n```\n.data\nnumbers: .word 5, 8, 13\n\n.text\nla a0, numbers\nlw t0, 0(a0)\nlw t1, 4(a0)\nadd t2, t0, t1\n```\n\n**Assembly inside C.** You can write single instructions into a C program for the same kind of processor:\n\n```text\nint sum;\nasm(\"add %0, %1, %2\" : \"=r\"(sum) : \"r\"(a), \"r\"(b));\n```\n\nRust has `asm!` for this. It is only needed rarely, for example in operating systems, and nobody checks it for you: that is why Rust calls it `unsafe`.\n\n**Which assembly is this?** Every family of processors has its own. This is **RISC-V**, which is open and small enough to learn. The processors in most computers and phones (x86 and ARM) have other names for the same ideas. Here, a small simulated RISC-V computer runs your code.",
+        "sandboxCode": "li t0, 5\nli t1, 7\nadd t2, t0, t1\naddi t2, t2, 100",
+        "readMore": {
+          "label": "RISC-V on Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/RISC-V",
+          "source": "wikipedia.org"
+        }
+      },
+      "challenges": [
+        {
+          "id": "first_look-the-first-number",
+          "typedOk": true,
+          "title": "Easy: The first number",
+          "promptMarkdown": "Put the number `42` into the register `t0`.",
+          "starterCode": "",
+          "hint": "`li`, then the register, a comma, and the number.",
+          "solution": "li t0, 42",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "t0 is 42",
+                "assertion": "{\"register\":[\"t0\",42]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-add-two-registers",
+          "title": "Easy: Add two registers",
+          "promptMarkdown": "`t0` and `t1` already hold numbers. Put their sum into `t2`.",
+          "starterCode": "# t0 is 12, and t1 is 30\n",
+          "hint": "The result comes first: `add t2, …`",
+          "solution": "add t2, t0, t1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 12\nli t1, 30",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "12 + 30",
+                "assertion": "{\"register\":[\"t2\",42]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-5,\"t1\":8}},\"register\":[\"t2\",3]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-ten-more",
+          "title": "Easy: Ten more",
+          "promptMarkdown": "Add `10` to the number in `a0`. The result stays in `a0`.",
+          "starterCode": "# a0 is 7\n",
+          "hint": "`addi` adds a number. The same register can be there twice.",
+          "solution": "addi a0, a0, 10",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li a0, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "7 becomes 17",
+                "assertion": "{\"register\":[\"a0\",17]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"a0\":100}},\"register\":[\"a0\",110]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-from-c-to-assembly",
+          "title": "Medium: From C to assembly",
+          "promptMarkdown": "Translate this line of C. `a` is in `t0`, `b` in `t1` and `c` in `t2`. The result goes into `t3`.\n\n`result = a - b + c - 1;`",
+          "starterCode": "# a (t0) is 50, b (t1) is 8, c (t2) is 3\n",
+          "hint": "Three instructions: `sub`, `add` and `addi` with `-1`. From the second one on, `t3` is also one of the numbers.",
+          "solution": "sub t3, t0, t1\nadd t3, t3, t2\naddi t3, t3, -1",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 50\nli t1, 8\nli t2, 3",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "50 - 8 + 3 - 1",
+                "assertion": "{\"register\":[\"t3\",44]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1,\"t1\":2,\"t2\":3}},\"register\":[\"t3\",1]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-swap",
+          "title": "Medium: Swap",
+          "promptMarkdown": "Swap the numbers in `t0` and `t1`.",
+          "starterCode": "# t0 is 1, and t1 is 2. This isn't enough yet:\nmv t0, t1\nmv t1, t0",
+          "hint": "After the first line, the old number in `t0` is gone. Keep it in `t2` before.",
+          "solution": "mv t2, t0\nmv t0, t1\nmv t1, t2",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 1\nli t1, 2",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "t0 has the other number",
+                "assertion": "{\"register\":[\"t0\",2]}"
+              },
+              {
+                "id": "t2",
+                "label": "t1, too",
+                "assertion": "{\"register\":[\"t1\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":70,\"t1\":-4}},\"register\":[\"t1\",70]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-print-it-twice-as-large",
+          "title": "Medium: Print it twice as large",
+          "promptMarkdown": "Print the number in `t0`, but twice as large. There is no need for a new line at the end.",
+          "starterCode": "# t0 is 21\n",
+          "hint": "Twice as large is `add a0, t0, t0`. Then put 1 into `a7`, and write `ecall`.",
+          "solution": "add a0, t0, t0\nli a7, 1\necall",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 21",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Prints 42",
+                "assertion": "{\"prints\":\"42\"}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":150}},\"prints\":\"300\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-add-up-a-countdown",
+          "title": "Hard: Add up a countdown",
+          "promptMarkdown": "`t0` holds a number, at least 1. Add up all the numbers from there down to 1 in `t1`: for 4, that is 4 + 3 + 2 + 1 = 10. Use a loop.",
+          "starterCode": "# t0 is 4\nli t1, 0\n",
+          "hint": "In the loop: add `t0` to `t1`, take 1 away from `t0`, and jump back with `bnez` as long as `t0` isn't 0.",
+          "solution": "li t1, 0\n\nloop:\nadd t1, t1, t0\naddi t0, t0, -1\nbnez t0, loop",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 4",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "4 + 3 + 2 + 1",
+                "assertion": "{\"register\":[\"t1\",10]}"
+              },
+              {
+                "id": "t2",
+                "label": "Only one number",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"register\":[\"t1\",1]}"
+              },
+              {
+                "id": "t3",
+                "label": "A long way",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":100}},\"register\":[\"t1\",5050]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-the-larger-one",
+          "title": "Hard: The larger one",
+          "promptMarkdown": "Put the larger of the numbers in `t0` and `t1` into `a0`. In C, it would be `a0 = t0; if (t0 < t1) a0 = t1;`",
+          "starterCode": "# t0 is 15, and t1 is 40\nmv a0, t0\n",
+          "hint": "Jump **over** the line that you don't want: `bge t0, t1, done`. Behind it stands `mv a0, t1`, and then the place `done:`.",
+          "solution": "mv a0, t0\nbge t0, t1, done\nmv a0, t1\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 15\nli t1, 40",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "The second one",
+                "assertion": "{\"register\":[\"a0\",40]}"
+              },
+              {
+                "id": "t2",
+                "label": "The first one",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":9,\"t1\":2}},\"register\":[\"a0\",9]}"
+              },
+              {
+                "id": "t3",
+                "label": "Both the same",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":6,\"t1\":6}},\"register\":[\"a0\",6]}"
+              },
+              {
+                "id": "t4",
+                "label": "Less than zero",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":-3,\"t1\":-8}},\"register\":[\"a0\",-3]}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-the-sum-of-a-list",
+          "title": "Expert: The sum of a list",
+          "promptMarkdown": "`a0` holds the address of the list, and `t0` how many numbers there are. Add them all up in `t1`, with a loop.",
+          "starterCode": ".data\nnumbers: .word 5, 8, 13, 21\n\n.text\nla a0, numbers\nli t0, 4\nli t1, 0\n\n# Your loop goes here\n",
+          "hint": "In the loop: `lw t2, 0(a0)` gets a number, then add it. The next number is 4 bytes further: `addi a0, a0, 4`. Then count `t0` down.",
+          "solution": ".data\nnumbers: .word 5, 8, 13, 21\n\n.text\nla a0, numbers\nli t0, 4\nli t1, 0\n\nloop:\nlw t2, 0(a0)\nadd t1, t1, t2\naddi a0, a0, 4\naddi t0, t0, -1\nbnez t0, loop",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "5 + 8 + 13 + 21",
+                "assertion": "{\"register\":[\"t1\",47]}"
+              },
+              {
+                "id": "t2",
+                "label": "Works with other numbers",
+                "assertion": "{\"with\":{\"data\":{\"numbers\":[1,-1,100,7]}},\"register\":[\"t1\",107]}"
+              },
+              {
+                "id": "t3",
+                "label": "There is a loop",
+                "assertion": "{\"matches\":\"^(bnez|bgtz|bne|blt|bgt|beqz|beq|blez|bge|ble)\\\\b\"}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "first_look-even-numbers",
+          "title": "Expert: Even numbers",
+          "promptMarkdown": "Print all even numbers from 2 up to the number in `t0`, each on a line of its own. If `t0` is 7, that is 2, 4 and 6. If it is less than 2, print nothing.",
+          "starterCode": "# t0 is 7\n",
+          "hint": "Count in `t1`, from 2 on, always 2 more. At the beginning of the loop, leave it if `t0` is less than `t1`: `blt t0, t1, done`. At its end, always jump back with `j`.",
+          "solution": "li t1, 2\n\nloop:\nblt t0, t1, done\nmv a0, t1\nli a7, 1\necall\nli a0, 10\nli a7, 11\necall\naddi t1, t1, 2\nj loop\n\ndone:",
+          "validation": {
+            "mode": "assembly_tests",
+            "setupCode": "li t0, 7",
+            "tests": [
+              {
+                "id": "t1",
+                "label": "Up to 7",
+                "assertion": "{\"prints\":\"2\\n4\\n6\"}"
+              },
+              {
+                "id": "t2",
+                "label": "8 belongs to it",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":8}},\"prints\":\"2\\n4\\n6\\n8\"}"
+              },
+              {
+                "id": "t3",
+                "label": "Nothing",
+                "assertion": "{\"with\":{\"registers\":{\"t0\":1}},\"prints\":\"\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "test": {
+        "passingScorePercent": 80,
+        "questions": [
+          {
+            "id": "first_look-q-91izk0",
+            "type": "mcq",
+            "prompt": "What is a register?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "A list in memory"
+              },
+              {
+                "id": "b",
+                "label": "A kind of loop"
+              },
+              {
+                "id": "c",
+                "label": "A place for one number, right inside the processor"
+              },
+              {
+                "id": "d",
+                "label": "A file with the program"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "RISC-V has 32 of them."
+          },
+          {
+            "id": "first_look-q-pv3rx5",
+            "type": "mcq",
+            "prompt": "After `li t0, 5` and `addi t0, t0, -2`, what is in `t0`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "3"
+              },
+              {
+                "id": "b",
+                "label": "7"
+              },
+              {
+                "id": "c",
+                "label": "-2"
+              },
+              {
+                "id": "d",
+                "label": "5"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "`addi` can also add a negative number."
+          },
+          {
+            "id": "first_look-q-1x05z82",
+            "type": "mcq",
+            "prompt": "Where does `add t2, t0, t1` put its result?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Into `t0`"
+              },
+              {
+                "id": "b",
+                "label": "Into `t1`"
+              },
+              {
+                "id": "c",
+                "label": "Into `t2`"
+              },
+              {
+                "id": "d",
+                "label": "On the screen"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "The first register gets the result."
+          },
+          {
+            "id": "first_look-q-11betfj",
+            "type": "mcq",
+            "prompt": "What does `ecall` do?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "It calls a friend's computer"
+              },
+              {
+                "id": "b",
+                "label": "It ends every loop"
+              },
+              {
+                "id": "c",
+                "label": "It copies a register"
+              },
+              {
+                "id": "d",
+                "label": "It asks the operating system for something"
+              }
+            ],
+            "correctChoiceId": "d",
+            "explanation": "`a7` says what you want."
+          },
+          {
+            "id": "first_look-q-ynsld",
+            "type": "mcq",
+            "prompt": "How do you write a loop in assembly?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "With `for`"
+              },
+              {
+                "id": "b",
+                "label": "With `repeat`"
+              },
+              {
+                "id": "c",
+                "label": "With a jump back to a place with a name"
+              },
+              {
+                "id": "d",
+                "label": "With `while`"
+              }
+            ],
+            "correctChoiceId": "c",
+            "explanation": "C's loops become jumps, too."
+          },
+          {
+            "id": "first_look-q-mawzex",
+            "type": "mcq",
+            "prompt": "`a0` holds the address of a list of words. Where is its third number?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "`8(a0)`"
+              },
+              {
+                "id": "b",
+                "label": "`12(a0)`"
+              },
+              {
+                "id": "c",
+                "label": "`2(a0)`"
+              },
+              {
+                "id": "d",
+                "label": "`3(a0)`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "Each word takes 4 bytes: 0, 4, 8."
+          },
+          {
+            "id": "first_look-q-ivwo38",
+            "type": "mcq",
+            "prompt": "Why does this program end with an error: `li t0, 0`, then `lw t1, 0(t0)`?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "Nothing of yours is at address 0"
+              },
+              {
+                "id": "b",
+                "label": "`t0` can't be 0"
+              },
+              {
+                "id": "c",
+                "label": "`lw` needs a comma less"
+              },
+              {
+                "id": "d",
+                "label": "A program can't end with `lw`"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "It is like using `NULL` in C."
+          },
+          {
+            "id": "first_look-q-6r1t1c",
+            "type": "mcq",
+            "prompt": "A program is made for RISC-V. Does its assembly run on every computer?",
+            "choices": [
+              {
+                "id": "a",
+                "label": "No, each family of processors has its own instructions"
+              },
+              {
+                "id": "b",
+                "label": "Yes, if the screen is large enough"
+              },
+              {
+                "id": "c",
+                "label": "Yes, assembly is the same everywhere"
+              },
+              {
+                "id": "d",
+                "label": "Only on phones"
+              }
+            ],
+            "correctChoiceId": "a",
+            "explanation": "That is one reason why people write C or Rust instead."
+          },
+          {
+            "id": "first_look-q-eu8spb",
+            "type": "shortText",
+            "prompt": "Which instruction copies `t0` to `t1`? Write the whole line.",
+            "validation": {
+              "mode": "equalsNormalized",
+              "expected": "mv t1, t0"
+            },
+            "explanation": "The target comes first."
+          }
+        ]
+      }
+    }
+  ]
+}
