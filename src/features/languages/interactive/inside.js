@@ -393,8 +393,20 @@ function inside(cq) {
 
   // A dialog takes the focus when it opens, and gives it back when it closes.
   const openedFrom = new WeakMap()
-  // The browser tells about closing a little later: a Check waits for it.
+  // The browser tells about closing when it draws the page the next time, which can take long for a page
+  // that nobody sees. So a Check tells about it itself, and keeps the browser's own event back.
   let closing = null
+  const kept = new WeakMap()
+  window.addEventListener(
+    'close',
+    (event) => {
+      const left = kept.get(event.target) || 0
+      if (!event.isTrusted || left === 0) return
+      kept.set(event.target, left - 1)
+      event.stopImmediatePropagation()
+    },
+    true,
+  )
   const { showModal, show: showDialog, close: closeDialog } = HTMLDialogElement.prototype
   const opening = (open) =>
     function () {
@@ -411,9 +423,12 @@ function inside(cq) {
     const wasOpen = this.open
     if (wasOpen && cq.steps) {
       closing = new Promise((resolve) => {
-        this.addEventListener('close', resolve, { once: true })
-        real.setTimeout(resolve, 200)
+        real.setTimeout(() => {
+          this.dispatchEvent(new Event('close'))
+          resolve()
+        }, 0)
       })
+      kept.set(this, (kept.get(this) || 0) + 1)
     }
     closeDialog.apply(this, value)
     const before = openedFrom.get(this)
