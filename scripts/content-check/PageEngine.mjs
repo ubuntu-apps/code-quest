@@ -25,8 +25,10 @@ const BROWSERS = [
 
 export class PageEngine {
   /** @param {{ harness?: string, timeoutMs?: number }} [options] `harness`: the file with `runPage` and `checkPage`. */
-  constructor({ harness = 'html/pageHarness.ts', timeoutMs = 30_000 } = {}) {
+  constructor({ harness = 'html/pageHarness.ts', timeoutMs = 30_000, ownProcess = false } = {}) {
     this.harness = harness
+    /** Give each sealed page a process, as in a learner's browser: slower, but a page that hangs can't stop the others. */
+    this.ownProcess = ownProcess
     this.timeoutMs = timeoutMs
     this.calls = new Map()
     this.nextId = 1
@@ -57,6 +59,8 @@ export class PageEngine {
     this.profile = mkdtempSync(join(tmpdir(), 'codequest-pages-'))
     this.process = spawn(this.browser, [
       '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${this.profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-extensions',
+      // Otherwise Chrome starts a process for each sealed page, and a quest of interactive pages opens thousands.
+      ...(this.ownProcess ? [] : ['--disable-features=IsolateSandboxedIframes']),
       // GitHub's computers don't let Chrome make its own sandbox. It only opens our lessons.
       ...(process.env.CI ? ['--no-sandbox'] : []),
       'about:blank',

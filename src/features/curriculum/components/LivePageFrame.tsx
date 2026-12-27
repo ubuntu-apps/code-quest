@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FriendlyCodeError } from '../../languages'
+import type { Saved } from '../../languages/interactive/livePage'
 import { explainPageError, FORM_SENT, LEFT, TOO_LONG } from '../../languages/interactive/pageErrors'
 import { CodeErrorPanel } from './CodeErrorPanel'
 
@@ -10,19 +11,25 @@ interface LivePageFrameProps {
   scale: number
   /** The room there is, to put a narrow page in the middle. */
   space: number
+  /** What the page saved in the last run. */
+  saved: Saved
+  onSaved: (saved: Saved) => void
 }
 
 const MIN_HEIGHT = 120
 const MAX_HEIGHT = 420
-/** A page that hasn't opened by then is stuck. */
-const OPENING_MS = 5000
+/** A page that hasn't opened by then is stuck. Slow phones need a while; endless loops are stopped long before (inside.js). */
+const OPENING_MS = 20_000
 
 /**
  * One run of an interactive page: the page in its sealed frame, what it logs, and what goes wrong.
  * Mounted anew (with another `key`) for every run, so each starts fresh.
  */
-export function LivePageFrame({ code, title, width, scale, space }: LivePageFrameProps) {
+export function LivePageFrame({ code, title, width, scale, space, saved, onSaved }: LivePageFrameProps) {
   const holder = useRef<HTMLDivElement>(null)
+  const before = useRef(saved)
+  const tellSaved = useRef(onSaved)
+  const size = useRef(width)
   const [height, setHeight] = useState(MIN_HEIGHT)
   const [lines, setLines] = useState<string[]>([])
   const [error, setError] = useState<FriendlyCodeError | null>(null)
@@ -44,18 +51,18 @@ export function LivePageFrame({ code, title, width, scale, space }: LivePageFram
         if (gone || !holder.current) return
         const mistake = findPageMistake(code)
         if (mistake) return fail(mistake)
-        const page = livePage(code)
+        const page = livePage(code, undefined, { saved: before.current })
         // Made here and not by React, so that nothing the page says is missed.
         const frame = document.createElement('iframe')
         frame.setAttribute('sandbox', LIVE_RIGHTS)
         frame.className = 'cq-page-frame'
-        frame.srcdoc = page.source
         const late = setTimeout(() => fail(TOO_LONG), OPENING_MS)
         const stopListening = page.listenTo(frame, (message) => {
           if (message.type === 'open') clearTimeout(late)
           else if (message.type === 'height') setHeight((height) => Math.max(height, message.height))
           else if (message.type === 'log') setLines(message.lines)
           else if (message.type === 'error') setError(explainPageError(message))
+          else if (message.type === 'saved') tellSaved.current(message.saved)
           else if (message.type === 'sent') setSent(true)
           else if (message.type === 'stopped') fail(TOO_LONG)
           else if (message.type === 'left') fail(LEFT)
@@ -65,7 +72,11 @@ export function LivePageFrame({ code, title, width, scale, space }: LivePageFram
           stopListening()
           frame.remove()
         }
+        // Its room first, and then the page: its scripts may measure things at once.
         holder.current.append(frame)
+        frame.style.width = `${size.current}px`
+        frame.getBoundingClientRect()
+        frame.srcdoc = page.source
       })
       .catch(() => fail({ title: 'The page could not start', detail: 'What it needs could not be downloaded.', tip: 'Check your internet connection, and press Run again.' }))
     return () => {

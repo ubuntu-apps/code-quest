@@ -1,0 +1,98 @@
+// Pages for everyone: All over the world. lang, Intl numbers, money, dates, plurals, lists, comparing, right to left, translations.
+import { after, attribute, click, clicks, code, codeHas, codeHasNot, count, exists, focused, hidden, live, logged, makeTopic, mc, MDN, press, qShort, reload, saved, shown, snippet, store, style, task, text, type, wait } from '../_builders.mjs'
+import { both, does, each, find, gives, listen, on, script } from '../_script.mjs'
+
+const WORDS = 'const words = {\n  en: { hello: "Hello", bye: "See you" },\n  de: { hello: "Hallo", bye: "Tschüss" },\n  es: { hello: "Hola", bye: "Adiós" },\n}'
+const PEOPLE = 'const names = ["Zoe", "Ámbar", "Ada", "Émile", "eva"]'
+
+export default makeTopic({
+  id: 'their_language',
+  title: 'All over the world',
+  paragraphs: [
+    'Your page can be opened everywhere. But is `1.234` a bit more than one, or more than a thousand? In Germany, it is the second. And `04/05/2030` is in April or in May, depending on where you live.',
+    '**The browser knows all that.** It is in `Intl`, and in the functions that begin with `toLocale`:',
+    code('(1234.5).toLocaleString("de")   // 1.234,5', '(1234.5).toLocaleString("en")   // 1,234.5'),
+    code('new Intl.NumberFormat("en", { style: "currency", currency: "EUR" }).format(5)'),
+    '**Dates:** `date.toLocaleDateString("en", { dateStyle: "long" })` gives "April 5, 2030". Nobody can get that wrong.',
+    '**One or several?** `Intl.PluralRules` knows it for each language; some have six forms.',
+    '**Sorting:** with `<`, `É` comes after `z`. `a.localeCompare(b)` does it as in a dictionary.',
+    '**`lang` in the HTML** says which language the page is in: `document.documentElement.lang = "de"`. Then a screen reader pronounces it right, and the browser can translate it.',
+    '**Your own words** belong in an object, one part for each language, and not scattered over the script.',
+    '**Leave space:** German words can be twice as long as English ones, and Arabic is written from right to left (`dir="rtl"`).',
+  ],
+  sandboxCode: live('<select id="language" aria-label="Language">\n  <option value="en">English</option>\n  <option value="de">Deutsch</option>\n  <option value="fr">Français</option>\n  <option value="ar">العربية</option>\n  <option value="ja">日本語</option>\n</select>\n<ul id="list"></ul>', script('const select = document.querySelector("#language")', 'function draw() {\n  const language = select.value\n  const lines = [\n    (1234567.89).toLocaleString(language),\n    new Intl.NumberFormat(language, { style: "currency", currency: "EUR" }).format(19.5),\n    new Date(2030, 3, 5).toLocaleDateString(language, { dateStyle: "full" }),\n    new Intl.ListFormat(language).format(["A", "B", "C"]),\n  ]\n  document.querySelector("#list").replaceChildren(...lines.map((line) => {\n    const item = document.createElement("li")\n    item.textContent = line\n    return item\n  }))\n}', 'select.addEventListener("change", draw)\ndraw()')),
+  readMore: MDN('Web/JavaScript/Reference/Global_Objects/Intl', 'MDN: Intl'),
+  challenges: [
+    task('easy', 'Large numbers', {
+      prompt: 'Show the number in `#en` as in English (`1,234,567`), and in `#de` as in German (`1.234.567`).',
+      ...both('<p>English: <b id="en"></b></p>\n<p>German: <b id="de"></b></p>', 'const people = 1234567\ndocument.querySelector("#en").textContent = people\ndocument.querySelector("#de").textContent = people', 'const people = 1234567\ndocument.querySelector("#en").textContent = people.toLocaleString("en")\ndocument.querySelector("#de").textContent = people.toLocaleString("de")'),
+      hint: '`people.toLocaleString("en")`',
+      tests: [['English', text('#en', '1,234,567')], ['German', text('#de', '1.234.567')]],
+    }),
+    task('easy', 'A day for everybody', {
+      prompt: 'Nobody knows whether `4/5/2030` is in April or in May. Show the day in the long form: `April 5, 2030`, in English (`"en"`).',
+      ...both('<p id="day"></p>', 'const day = new Date(2030, 3, 5)\ndocument.querySelector("#day").textContent = "4/5/2030"', 'const day = new Date(2030, 3, 5)\ndocument.querySelector("#day").textContent = day.toLocaleDateString("en", { dateStyle: "long" })'),
+      hint: '`day.toLocaleDateString("en", { dateStyle: "long" })`',
+      tests: [['The day', text('#day', 'April 5, 2030')], ['Made from the date', codeHas('toLocaleDateString|DateTimeFormat|toLocaleString')]],
+    }),
+    task('easy', 'Which language is it?', {
+      prompt: 'After a click on `#de`, the heading is German. Say so in the HTML, too: the `lang` of the `html` element becomes `de`, and with `#en`, `en` again.',
+      ...both('<h1 id="title">Welcome</h1>\n<button id="en">English</button>\n<button id="de">Deutsch</button>', script(listen('#en', 'document.querySelector("#title").textContent = "Welcome"'), listen('#de', 'document.querySelector("#title").textContent = "Willkommen"')), script(listen('#en', 'document.querySelector("#title").textContent = "Welcome"\ndocument.documentElement.lang = "en"'), listen('#de', 'document.querySelector("#title").textContent = "Willkommen"\ndocument.documentElement.lang = "de"'))),
+      hint: '`document.documentElement` is the `html` element.',
+      tests: [['German', after([click('#de')], attribute('html', 'lang', 'de'))], ['English', after([click('#de'), click('#en')], attribute('html', 'lang', 'en'))], ['The heading', after([click('#de')], text('#title', 'Willkommen'))]],
+    }),
+    task('medium', 'What does it cost?', {
+      prompt: 'Write `money(amount, currency)`: the amount as in English, with the sign of the currency: `$5.00`, `€1,200.50`, `¥300` (the yen has no smaller coins, and the browser knows that).',
+      ...both('<ul id="list"></ul>', script('function money(amount, currency) {\n  return amount + currency\n}', 'for (const [amount, currency] of [[5, "USD"], [1200.5, "EUR"], [300, "JPY"]]) {\n  const item = document.createElement("li")\n  item.textContent = money(amount, currency)\n  document.querySelector("#list").append(item)\n}'), script('function money(amount, currency) {\n  return new Intl.NumberFormat("en", { style: "currency", currency }).format(amount)\n}', 'for (const [amount, currency] of [[5, "USD"], [1200.5, "EUR"], [300, "JPY"]]) {\n  const item = document.createElement("li")\n  item.textContent = money(amount, currency)\n  document.querySelector("#list").append(item)\n}')),
+      hint: '`new Intl.NumberFormat("en", { style: "currency", currency }).format(amount)`',
+      tests: [['Dollars', text('li:nth-child(1)', '$5.00')], ['Euros', text('li:nth-child(2)', '€1,200.50')], ['Yen', text('li:nth-child(3)', '¥300')]],
+    }),
+    task('medium', 'As in the dictionary', {
+      prompt: 'Sorted with `sort()`, `eva` and `Émile` are at the very end. Sort the names as in a dictionary, whatever the accents and capitals.',
+      ...both('<ol id="list"></ol>', script(PEOPLE, 'for (const name of names.toSorted()) {\n  const item = document.createElement("li")\n  item.textContent = name\n  document.querySelector("#list").append(item)\n}'), script(PEOPLE, 'for (const name of names.toSorted((a, b) => a.localeCompare(b, "en"))) {\n  const item = document.createElement("li")\n  item.textContent = name\n  document.querySelector("#list").append(item)\n}')),
+      hint: '`names.toSorted((a, b) => a.localeCompare(b, "en"))`',
+      tests: [['First', text('li:nth-child(1)', 'Ada')], ['With an accent', text('li:nth-child(2)', 'Ámbar')], ['Émile', text('li:nth-child(3)', 'Émile')], ['The small one', text('li:nth-child(4)', 'eva')], ['Last', text('li:nth-child(5)', 'Zoe')]],
+    }),
+    task('medium', 'One object for all the words', {
+      prompt: 'The choice `#language` switches the language: each element with `data-word` gets the word with this name from `words`. Also set `lang`, and save the choice under `language`, so that it is there after loading. At first, it is `en`.',
+      ...both('<select id="language" aria-label="Language">\n  <option value="en">English</option>\n  <option value="de">Deutsch</option>\n  <option value="es">Español</option>\n</select>\n<h1 data-word="hello"></h1>\n<p data-word="bye"></p>', `${WORDS}\n`, script(WORDS, 'const select = document.querySelector("#language")', 'function speak(language) {\n  document.documentElement.lang = language\n  select.value = language\n  for (const element of document.querySelectorAll("[data-word]")) {\n    element.textContent = words[language][element.dataset.word]\n  }\n}', on('select', 'change', 'localStorage.setItem("language", select.value)\nspeak(select.value)'), 'speak(localStorage.getItem("language") ?? "en")')),
+      hint: '`words[language][element.dataset.word]`: first the language, then the word.',
+      tests: [['English', text('h1', 'Hello')], ['German', after([type('#language', 'de')], text('h1', 'Hallo'))], ['All of it', after([type('#language', 'es')], text('p', 'Adiós'))], ['It says so', after([type('#language', 'es')], attribute('html', 'lang', 'es'))], ['After loading', after([type('#language', 'de'), reload()], text('p', 'Tschüss'))], ['The choice, too', after([type('#language', 'de'), reload()], exists('option[value="de"][selected]'))]],
+    }),
+    task('hard', '1st, 2nd, 3rd', {
+      prompt: 'Write `place(n)`: `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st` … You could write many `if`s. But `new Intl.PluralRules("en", { type: "ordinal" }).select(n)` gives `"one"` for all that end in `st`, `"two"` for `nd`, `"few"` for `rd`, and `"other"` for `th`.',
+      ...both('<p id="out"></p>', script('function place(n) {\n  return `${n}th`\n}', 'document.querySelector("#out").textContent = [1, 2, 3, 4, 11, 12, 21, 22, 103, 111].map(place).join(" ")'), script('const rules = new Intl.PluralRules("en", { type: "ordinal" })\nconst endings = { one: "st", two: "nd", few: "rd", other: "th" }', 'function place(n) {\n  return `${n}${endings[rules.select(n)]}`\n}', 'document.querySelector("#out").textContent = [1, 2, 3, 4, 11, 12, 21, 22, 103, 111].map(place).join(" ")')),
+      hint: 'An object with the endings: `{ one: "st", two: "nd", few: "rd", other: "th" }`.',
+      tests: [['All of them', text('#out', '1st 2nd 3rd 4th 11th 12th 21st 22nd 103rd 111th')]],
+    }),
+    task('hard', 'How long ago?', {
+      prompt: 'Write `ago(seconds, language)`: it takes the largest unit that fits at least once (day, hour, minute, otherwise second), rounds **down**, and lets the browser find the words: `new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(-2, "hour")` gives "2 hours ago". So one day ago is `yesterday`.',
+      ...both('<ul id="list"></ul>', script('function ago(seconds, language) {\n  return `${seconds} seconds`\n}', 'const all = [[30, "en"], [150, "en"], [7200, "en"], [90000, "en"], [90000, "de"], [300000, "es"]]\nfor (const [seconds, language] of all) {\n  const item = document.createElement("li")\n  item.textContent = ago(seconds, language)\n  document.querySelector("#list").append(item)\n}'), script('const UNITS = [["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]]', 'function ago(seconds, language) {\n  const [unit, length] = UNITS.find(([, size]) => seconds >= size) ?? UNITS.at(-1)\n  const words = new Intl.RelativeTimeFormat(language, { numeric: "auto" })\n  return words.format(-Math.floor(seconds / length), unit)\n}', 'const all = [[30, "en"], [150, "en"], [7200, "en"], [90000, "en"], [90000, "de"], [300000, "es"]]\nfor (const [seconds, language] of all) {\n  const item = document.createElement("li")\n  item.textContent = ago(seconds, language)\n  document.querySelector("#list").append(item)\n}')),
+      hint: 'A list of units with their length in seconds, the largest first. `find` gives the first one that fits. And don\'t forget the minus.',
+      tests: [['Seconds', text('li:nth-child(1)', '30 seconds ago')], ['Minutes', text('li:nth-child(2)', '2 minutes ago')], ['Hours', text('li:nth-child(3)', '2 hours ago')], ['Yesterday', text('li:nth-child(4)', 'yesterday')], ['In German', text('li:nth-child(5)', 'gestern')], ['In Spanish', text('li:nth-child(6)', 'hace 3 días')]],
+    }),
+    task('expert', 'Words with gaps', {
+      prompt: 'Some sentences have gaps, and a form for one and for several. Write `say(language, key, values)`:\n\n- it takes the sentence from `words[language][key]`; if it is missing there, the one from `en`; if it is missing there as well, the `key` itself\n- if the sentence is an object, `Intl.PluralRules` decides with `values.many` which one: `one` or `other`\n- each `{name}` is replaced by `values.name`; numbers are written as in this language',
+      ...both('<ul id="list"></ul>', script('const words = {\n  en: { hello: "Hello, {name}!", mail: { one: "{many} letter", other: "{many} letters" }, bye: "See you" },\n  de: { hello: "Hallo {name}!", mail: { one: "{many} Brief", other: "{many} Briefe" } },\n}', 'function say(language, key, values = {}) {\n  return words[language][key]\n}', 'const lines = [\n  say("en", "hello", { name: "Ada" }),\n  say("de", "hello", { name: "Bo" }),\n  say("en", "mail", { many: 1 }),\n  say("de", "mail", { many: 2500 }),\n  say("de", "bye"),\n  say("de", "oops"),\n]\nfor (const line of lines) {\n  const item = document.createElement("li")\n  item.textContent = line\n  document.querySelector("#list").append(item)\n}'), script('const words = {\n  en: { hello: "Hello, {name}!", mail: { one: "{many} letter", other: "{many} letters" }, bye: "See you" },\n  de: { hello: "Hallo {name}!", mail: { one: "{many} Brief", other: "{many} Briefe" } },\n}', 'function say(language, key, values = {}) {\n  const found = words[language][key] ?? words.en[key] ?? key\n  const sentence = typeof found === "string"\n    ? found\n    : found[new Intl.PluralRules(language).select(values.many)]\n  return sentence.replace(/\\{(\\w+)\\}/g, (gap, name) => {\n    const value = values[name]\n    return typeof value === "number" ? value.toLocaleString(language) : value ?? gap\n  })\n}', 'const lines = [\n  say("en", "hello", { name: "Ada" }),\n  say("de", "hello", { name: "Bo" }),\n  say("en", "mail", { many: 1 }),\n  say("de", "mail", { many: 2500 }),\n  say("de", "bye"),\n  say("de", "oops"),\n]\nfor (const line of lines) {\n  const item = document.createElement("li")\n  item.textContent = line\n  document.querySelector("#list").append(item)\n}')),
+      hint: '`sentence.replace(/\\{(\\w+)\\}/g, (gap, name) => …)`: the function gets the whole gap, and the name in it.',
+      tests: [['A name', text('li:nth-child(1)', 'Hello, Ada!')], ['In German', text('li:nth-child(2)', 'Hallo Bo!')], ['One', text('li:nth-child(3)', '1 letter')], ['Several, with a dot', text('li:nth-child(4)', '2.500 Briefe')], ['Not translated yet', text('li:nth-child(5)', 'See you')], ['Not there at all', text('li:nth-child(6)', 'oops')]],
+    }),
+    task('expert', 'The ticket for everybody', {
+      prompt: 'Write the whole page: a ticket for a concert, in at least `en` and `de`, with one more language that you like. `#language` is a `select` with a label, and each language is in it by its **own** name (`Deutsch`, not `German`).\n\n- `#title`: the heading, in each language\n- `#day`: the 5th of April 2030, with `dateStyle: "long"`, in English `April 5, 2030`\n- `#price`: 1250 euros, as currency, in English `€1,250.00`\n- `lang` fits; for languages that are written from right to left, such as `ar`, also `dir`\n- the choice is saved under `language`; if something unknown is saved there, it is `en`',
+      hint: 'An object with one part per language, such as `{ name: "Deutsch", title: "Konzert", dir: "ltr" }`. Build the `option`s from it.',
+      solution: live('<label>Language <select id="language"></select></label>\n<h1 id="title"></h1>\n<p id="day"></p>\n<p id="price"></p>', script('const languages = {\n  en: { name: "English", title: "Concert at the mill", dir: "ltr" },\n  de: { name: "Deutsch", title: "Konzert in der Mühle", dir: "ltr" },\n  ar: { name: "العربية", title: "حفلة موسيقية", dir: "rtl" },\n}\nconst select = document.querySelector("#language")\nconst day = new Date(2030, 3, 5)', 'for (const [code, { name }] of Object.entries(languages)) {\n  const option = document.createElement("option")\n  option.value = code\n  option.textContent = name\n  option.lang = code\n  select.append(option)\n}', 'function speak(code) {\n  const { title, dir } = languages[code]\n  select.value = code\n  document.documentElement.lang = code\n  document.documentElement.dir = dir\n  document.querySelector("#title").textContent = title\n  document.querySelector("#day").textContent = day.toLocaleDateString(code, { dateStyle: "long" })\n  document.querySelector("#price").textContent = new Intl.NumberFormat(code, { style: "currency", currency: "EUR" }).format(1250)\n}', on('select', 'change', 'localStorage.setItem("language", select.value)\nspeak(select.value)'), 'const before = localStorage.getItem("language")\nspeak(Object.hasOwn(languages, before) ? before : "en")')),
+      tests: [['The day', text('#day', 'April 5, 2030')], ['The price', text('#price', '€1,250.00')], ['By its own name', text('option[value="de"]', 'Deutsch')], ['Three languages', exists('#language option:nth-child(3)')], ['In German', after([type('#language', 'de')], text('#day', '5. April 2030'))], ['The price in German', after([type('#language', 'de')], text('#price', '1.250,00 €'))], ['It says so', after([type('#language', 'de')], attribute('html', 'lang', 'de'))], ['After loading', after([type('#language', 'de'), reload()], attribute('html', 'lang', 'de'))], ['Unknown', after([store('language', 'xx'), reload()], attribute('html', 'lang', 'en'))]],
+    }),
+  ],
+  questions: [
+    mc('How much is `1.234` in Germany?', ['More than a thousand', 'A bit more than one', 'It isn\'t a number', '1 euro and 234 cents'], 0, 'There, the dot separates the thousands.', gives('(1234).toLocaleString("de")', '1.234')),
+    mc('What does `<html lang="de">` do?', ['It says that the page is in German, so that it is pronounced right', 'It translates the page', 'It locks out other countries', 'It loads German letters'], 0, 'And the browser can offer to translate it.'),
+    mc('Why `a.localeCompare(b)` for sorting names?', ['So that `É` is next to `E`, as in the dictionary', 'It is shorter', 'It sorts by length', 'It deletes the accents'], 0, 'With `<`, `É` comes after `z`.', gives('"É" > "z"', 'true')),
+    mc('What does `Intl.PluralRules` know?', ['Which form of a word goes with a number', 'How numbers are written', 'All the words of a language', 'The time'], 0, 'Some languages have six forms.'),
+    mc('How should languages be called in the choice?', ['By their own name: `Deutsch`, `Español`', 'In English: `German`, `Spanish`', 'By numbers', 'Only as flags'], 0, 'So that people find theirs. A flag stands for a country, not for a language.'),
+    mc('Where do the words of your page belong, if it has several languages?', ['In one object, with a part for each language', 'Right in each function', 'In the CSS', 'In the names of the variables'], 0, 'Then somebody can translate them all in one place.'),
+    mc('What does `new Date(2030, 3, 5)` mean?', ['The 5th of April 2030', 'The 5th of March 2030', 'The 3rd of May 2030', 'An error'], 0, 'Months count from 0.', gives('new Date(2030, 3, 5).toLocaleDateString("en", { dateStyle: "long" })', 'April 5, 2030')),
+    mc('What is `dir="rtl"` for?', ['For languages that are written from right to left', 'For small text', 'For moving text', 'For lists'], 0, 'Such as Arabic and Hebrew.'),
+    qShort('Which function writes a number as people in a country know it? `(1234).___("en")`', 'toLocaleString', 'It gives `1,234`.'),
+  ],
+})

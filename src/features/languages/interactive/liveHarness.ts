@@ -8,30 +8,41 @@
 import type { ChallengeCheckResult, ChallengeTestResult, CodeRunResult, FriendlyCodeError } from '../LanguagePack'
 import { findProblem, openPage, type PageTest, type TestSource } from '../html/pageHarness.ts'
 import { WIDE } from '../html/pageFrame.ts'
-import { findPageMistake, LIVE_RIGHTS, livePage, type LiveMessage, type Step } from './livePage.ts'
+import { findPageMistake, LIVE_RIGHTS, livePage, type Before, type LiveMessage, type Step } from './livePage.ts'
 import { explainPageError, FORM_SENT, LEFT, TOO_LONG } from './pageErrors.ts'
 
 /** One test, as JSON in the lesson file: what to do first, then what must be true. */
-export type LiveTest = { do?: Step[]; at?: number } & (PageTest | { logged: string } | { focus: string })
+export type LiveTest = { do?: Step[]; at?: number } & (PageTest | { logged: string } | { focus: string } | { saved: [key: string, value: unknown] })
 
+type Opened = { error: FriendlyCodeError } | { error: null; message: Extract<LiveMessage, { type: 'done' | 'again' }> }
 type Visit = { error: FriendlyCodeError } | { error: null; done: Extract<LiveMessage, { type: 'done' }> }
 
 type Done = Extract<Visit, { error: null }>['done']
 
-const LONGEST_MS = 10_000
+/** For one visit, on a slow phone. Endless loops are stopped long before (inside.js). */
+const LONGEST_MS = 20_000
 /** Pages that are open at the same time during a Check. */
 const AT_ONCE = 3
 
 /** Opens the page, does the steps, and gives back what has become of it. */
-export function visit(code: string, steps: Step[], width: number, signal?: AbortSignal): Promise<Visit> {
-  const page = livePage(code, steps)
+export async function visit(code: string, steps: Step[], width: number, signal?: AbortSignal): Promise<Visit> {
+  let result = await open(code, steps, width, signal)
+  // The page has started again, with what it had saved.
+  while (result.error === null && result.message.type === 'again') {
+    const { steps: left, ...before } = result.message
+    result = await open(code, left, width, signal, before)
+  }
+  return result.error ? result : { error: null, done: result.message as Extract<LiveMessage, { type: 'done' }> }
+}
+
+function open(code: string, steps: Step[], width: number, signal?: AbortSignal, before?: Before): Promise<Opened> {
+  const page = livePage(code, steps, before)
   const frame = document.createElement('iframe')
   frame.setAttribute('sandbox', LIVE_RIGHTS)
   frame.setAttribute('aria-hidden', 'true')
   frame.tabIndex = -1
   frame.scrolling = 'no'
   frame.style.cssText = `width: ${width}px; height: 800px; border: 0; color-scheme: light`
-  frame.srcdoc = page.source
   // Nobody sees it, but it has to be on the screen: browsers neglect a page that isn't.
   const holder = document.createElement('div')
   holder.style.cssText = 'position: fixed; inset: 0; z-index: -1; overflow: hidden; opacity: 0; pointer-events: none'
@@ -43,9 +54,9 @@ export function visit(code: string, steps: Step[], width: number, signal?: Abort
       signal?.removeEventListener('abort', abort)
       holder.remove()
     }
-    const finish = (visit: Visit) => {
+    const finish = (opened: Opened) => {
       end()
-      resolve(visit)
+      resolve(opened)
     }
     const abort = () => {
       end()
@@ -55,13 +66,15 @@ export function visit(code: string, steps: Step[], width: number, signal?: Abort
       if (message.type === 'error') finish({ error: explainPageError(message) })
       else if (message.type === 'stopped') finish({ error: TOO_LONG })
       else if (message.type === 'left') finish({ error: LEFT })
-      else if (message.type === 'done') finish({ error: null, done: message })
+      else if (message.type === 'done' || message.type === 'again') finish({ error: null, message })
     })
     const timer = setTimeout(() => finish({ error: TOO_LONG }), LONGEST_MS)
     if (signal?.aborted) return abort()
     signal?.addEventListener('abort', abort, { once: true })
     document.body.append(holder)
-    frame.getBoundingClientRect() // Gives the page its room now, and not only when the app is drawn next.
+    // The frame gets its room first, and then the page: its scripts may measure things at once.
+    frame.getBoundingClientRect()
+    frame.srcdoc = page.source
   })
 }
 
@@ -116,10 +129,30 @@ export async function checkPage(code: string, tests: TestSource[], signal?: Abor
   return { output: '', error: null, tests: results, passed: results.length > 0 && results.every((result) => result.passed) }
 }
 
-async function look(test: LiveTest, { html, lines, sent, problem }: Done, code: string, width: number): Promise<string | null> {
+/** Objects with the same things in them are equal, in whatever order they were written. */
+const inOrder = (value: unknown): string =>
+  JSON.stringify(value, (_, part: unknown) => (part && typeof part === 'object' && !Array.isArray(part) ? Object.fromEntries(Object.entries(part).sort(([a], [b]) => (a < b ? -1 : 1))) : part))
+
+/** `null`: nothing is saved there. A text: exactly this. Anything else: its JSON. */
+function findSavedProblem([key, wanted]: [key: string, value: unknown], saved: Record<string, string>): string | null {
+  const value = Object.hasOwn(saved, key) ? saved[key]! : null
+  if (value === wanted) return null
+  if (value === null) return `Nothing is saved under “${key}”.`
+  if (wanted !== null && typeof wanted !== 'string') {
+    try {
+      if (inOrder(JSON.parse(value)) === inOrder(wanted)) return null
+    } catch {
+      return `Under “${key}”, there is no JSON, but “${value}”.`
+    }
+  }
+  return `Saved under “${key}”: “${value}”.`
+}
+
+async function look(test: LiveTest, { html, lines, sent, problem, saved }: Done, code: string, width: number): Promise<string | null> {
   if (problem !== null) return problem
   if (sent) return FORM_SENT
   if ('logged' in test) return lines.includes(test.logged) ? null : lines.length ? `The console says “${lines[lines.length - 1]}”.` : 'Nothing was logged.'
+  if ('saved' in test) return findSavedProblem(test.saved, saved.local)
   const { page, close } = await openPage(html, width)
   try {
     if ('focus' in test) return page.querySelector(test.focus)?.hasAttribute('data-cq-focus') ? null : 'The cursor is somewhere else.'

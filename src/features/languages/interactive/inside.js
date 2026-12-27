@@ -51,6 +51,7 @@ function inside(cq) {
 
   const timers = new Map()
   let clock = 0
+  let today = null
   let nextTimer = 1
   const delay = (ms) => Math.max(0, Number(ms) || 0)
   const call = (fn, args) => {
@@ -91,7 +92,8 @@ function inside(cq) {
     // A browser draws nothing outside the screen, so it wouldn't call these.
     window.requestAnimationFrame = (fn) => start(() => fn(clock), 16, [], false)
     window.cancelAnimationFrame = stop
-    const begin = real.Date.now()
+    const begin = cq.now || real.Date.now()
+    today = () => begin + clock
     window.Date = class Date extends real.Date {
       constructor(...parts) {
         if (parts.length) super(...parts)
@@ -195,6 +197,118 @@ function inside(cq) {
   })
   window.addEventListener('unhandledrejection', (event) => failed(event.reason))
 
+  // ---- What the page saves. A sealed page has no storage of its own, so the app keeps it for the next run. ----
+
+  const ROOM = 1_000_000
+  const stores = {}
+  let saving = false
+  function tellSaved() {
+    if (cq.steps || saving) return
+    saving = true
+    real.setTimeout(() => {
+      saving = false
+      send({ type: 'saved', saved: savedNow() })
+    }, 0)
+  }
+  const savedNow = () => ({ local: Object.fromEntries(stores.local), session: Object.fromEntries(stores.session) })
+
+  function makeStorage(name) {
+    const store = (stores[name] = new Map(Object.entries((cq.saved && cq.saved[name]) || {})))
+    const set = (key, value) => {
+      const [k, v] = [String(key), String(value)]
+      let size = k.length + v.length
+      store.forEach((other, one) => (size += one === k ? 0 : one.length + other.length))
+      if (size > ROOM) throw new DOMException(`Failed to execute 'setItem' on 'Storage': Setting the value of '${k.slice(0, 50)}' exceeded the quota.`, 'QuotaExceededError')
+      store.set(k, v)
+      tellSaved()
+    }
+    const remove = (key) => {
+      if (store.delete(String(key))) tellSaved()
+    }
+    const own = {
+      getItem: (key) => (store.has(String(key)) ? store.get(String(key)) : null),
+      setItem(...args) {
+        if (args.length < 2) throw new TypeError(`Failed to execute 'setItem' on 'Storage': 2 arguments required, but only ${args.length} present.`)
+        set(args[0], args[1])
+      },
+      removeItem: remove,
+      clear() {
+        store.clear()
+        tellSaved()
+      },
+      key: (at) => [...store.keys()][at] ?? null,
+    }
+    const isOwn = (key) => typeof key === 'symbol' || key === 'length' || Object.hasOwn(own, key)
+    const storage = new Proxy(Object.create(Storage.prototype), {
+      get: (target, key) => (key === 'length' ? store.size : Object.hasOwn(own, key) ? own[key] : store.has(key) ? store.get(key) : typeof key === 'symbol' ? Reflect.get(Object.prototype, key) : Object.prototype[key]),
+      set(target, key, value) {
+        if (!isOwn(key)) set(key, value)
+        return true
+      },
+      has: (target, key) => isOwn(key) || store.has(key),
+      deleteProperty(target, key) {
+        remove(key)
+        return true
+      },
+      ownKeys: () => [...store.keys()],
+      getOwnPropertyDescriptor: (target, key) => (store.has(key) ? { value: store.get(key), writable: true, enumerable: true, configurable: true } : undefined),
+    })
+    Object.defineProperty(window, `${name}Storage`, { configurable: true, enumerable: true, get: () => storage })
+  }
+  makeStorage('local')
+  makeStorage('session')
+
+  // ---- Pictures. The page can't load any, so the app gives it its own (html/pictures.ts). ----
+
+  const KEPT = 'data-cq-src'
+  const HERE = 'https://my-page.example/'
+  const ownSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+  const { getAttribute, setAttribute, removeAttribute, hasAttribute } = Element.prototype
+  const isPicture = (element, name) => String(name).toLowerCase() === 'src' && element instanceof HTMLImageElement
+
+  function setPicture(image, value) {
+    const name = String(value).replace(HERE, '')
+    const file = name.replace(/^\.\//, '')
+    setAttribute.call(image, KEPT, name)
+    setAttribute.call(image, 'src', Object.hasOwn(cq.pictures, file) ? cq.pictures[file] : name)
+  }
+  /** What the learner wrote, also for a picture that has just come in with `innerHTML`. */
+  const written = (image) => (hasAttribute.call(image, KEPT) ? getAttribute.call(image, KEPT) : getAttribute.call(image, 'src'))
+
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    configurable: true,
+    enumerable: true,
+    get() {
+      const name = written(this)
+      return name === null ? '' : /^[\w.-]+$/.test(name) ? HERE + name : ownSrc.get.call(this)
+    },
+    set(value) {
+      setPicture(this, value)
+    },
+  })
+  Element.prototype.getAttribute = function (name) {
+    return isPicture(this, name) ? written(this) : getAttribute.call(this, name)
+  }
+  Element.prototype.setAttribute = function (name, value) {
+    if (isPicture(this, name)) setPicture(this, value)
+    else setAttribute.call(this, name, value)
+  }
+  Element.prototype.removeAttribute = function (name) {
+    if (isPicture(this, name)) removeAttribute.call(this, KEPT)
+    removeAttribute.call(this, name)
+  }
+  new MutationObserver((changes) => {
+    for (const { addedNodes } of changes) {
+      for (const node of addedNodes) {
+        if (!(node instanceof Element)) continue
+        for (const image of node.matches('img') ? [node] : node.querySelectorAll('img')) {
+          const name = getAttribute.call(image, 'src')
+          if (name && !hasAttribute.call(image, KEPT) && Object.hasOwn(cq.pictures, name)) setPicture(image, name)
+        }
+      }
+    }
+  }).observe(document, { childList: true, subtree: true })
+
   // ---- What would leave the page ----
 
   // The app notices when the page starts twice, or opens without saying so.
@@ -206,6 +320,12 @@ function inside(cq) {
   let sent = false
   window.addEventListener('submit', (event) => {
     if (event.defaultPrevented) return
+    if (event.target.getAttribute('method')?.toLowerCase() === 'dialog') {
+      // The browser closes the dialog itself. In a Check, our own `close` has to know.
+      if (!cq.steps) return
+      event.preventDefault()
+      return event.target.closest('dialog')?.close(event.submitter?.value)
+    }
     event.preventDefault()
     sent = true
     send({ type: 'sent' })
@@ -245,21 +365,181 @@ function inside(cq) {
     return element
   }
 
-  // The frame itself doesn't have the focus, so the browser may not say where it is.
+  // The frame itself doesn't have the focus, so the browser may not say where it is, or tell the page
+  // when it moves. So the page's own focus events are replaced by these.
   let focused = null
-  const focus = HTMLElement.prototype.focus
+  const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]'
+  const canFocus = (element) => element.matches(FOCUSABLE) && !element.disabled && element.getClientRects().length > 0 && (!element.checkVisibility || element.checkVisibility()) && !element.closest('[inert]')
+  for (const type of ['focus', 'blur', 'focusin', 'focusout']) window.addEventListener(type, (event) => event.isTrusted && event.stopImmediatePropagation(), true)
+  function moveFocus(next) {
+    const last = focused
+    if (next === last) return
+    focused = next
+    const tell = (element, relatedTarget, ...types) => types.forEach((type) => element.dispatchEvent(new FocusEvent(type, { bubbles: type.length > 5, relatedTarget })))
+    if (last) tell(last, next, 'blur', 'focusout')
+    if (next && focused === next) tell(next, last, 'focus', 'focusin')
+  }
+  const { focus, blur } = HTMLElement.prototype
   HTMLElement.prototype.focus = function (...options) {
-    if (this.matches('a[href], button, input, select, textarea, [tabindex]') && !this.disabled && this.getClientRects().length) focused = this
     focus.apply(this, options)
+    if (canFocus(this)) moveFocus(this)
+  }
+  HTMLElement.prototype.blur = function () {
+    blur.call(this)
+    if (focused === this) moveFocus(null)
+  }
+  const nowFocused = () => (focused && focused.isConnected && !focused.disabled ? focused : null)
+  Object.defineProperty(document, 'activeElement', { get: () => nowFocused() || document.body })
+
+  // A dialog takes the focus when it opens, and gives it back when it closes.
+  const openedFrom = new WeakMap()
+  // The browser tells about closing when it draws the page the next time, which can take long for a page
+  // that nobody sees. So a Check tells about it itself, and keeps the browser's own event back.
+  let closing = null
+  const kept = new WeakMap()
+  window.addEventListener(
+    'close',
+    (event) => {
+      const left = kept.get(event.target) || 0
+      if (!event.isTrusted || left === 0) return
+      kept.set(event.target, left - 1)
+      event.stopImmediatePropagation()
+    },
+    true,
+  )
+  const { showModal, show: showDialog, close: closeDialog } = HTMLDialogElement.prototype
+  const opening = (open) =>
+    function () {
+      const before = nowFocused()
+      const isNew = !this.open
+      open.call(this)
+      if (!isNew) return
+      openedFrom.set(this, before)
+      moveFocus([...this.querySelectorAll('[autofocus]')].find(canFocus) || [...this.querySelectorAll(FOCUSABLE)].find(canFocus) || null)
+    }
+  HTMLDialogElement.prototype.showModal = opening(showModal)
+  HTMLDialogElement.prototype.show = opening(showDialog)
+  HTMLDialogElement.prototype.close = function (...value) {
+    const wasOpen = this.open
+    if (wasOpen && cq.steps) {
+      closing = new Promise((resolve) => {
+        real.setTimeout(() => {
+          this.dispatchEvent(new Event('close'))
+          resolve()
+        }, 0)
+      })
+      kept.set(this, (kept.get(this) || 0) + 1)
+    }
+    closeDialog.apply(this, value)
+    const before = openedFrom.get(this)
+    if (wasOpen && before && before.isConnected && canFocus(before)) before.focus()
+  }
+
+  // ---- The pointer ----
+
+  let under = null
+  const parents = (element) => (element ? [element].concat(parents(element.parentElement)) : [])
+  function tellPointer(element, type, place, mouse, listener = element) {
+    const box = element.getBoundingClientRect()
+    const [x, y] = place || [box.width / 2, box.height / 2]
+    const about = { bubbles: !/(enter|leave)$/.test(type), cancelable: true, clientX: box.left + x, clientY: box.top + y, button: 0, buttons: held ? 1 : 0, pointerId: 1, pointerType: 'mouse', isPrimary: true, view: window }
+    const goesOn = listener.dispatchEvent(new PointerEvent(`pointer${type}`, about))
+    if (mouse) listener.dispatchEvent(new MouseEvent(`mouse${type}`, about))
+    return goesOn
+  }
+  let held = null
+  /** The element that wants every move until the pointer lets go, wherever it is. */
+  let captured = null
+  Element.prototype.setPointerCapture = function () {
+    if (held) captured = this
+  }
+  Element.prototype.releasePointerCapture = function () {
+    captured = null
+  }
+  Element.prototype.hasPointerCapture = function () {
+    return captured === this
+  }
+  function pointAt(element, place) {
+    if (captured && element) return tellPointer(element, 'move', place, true, captured)
+    if (under !== element) {
+      const [before, after] = [parents(under), parents(element)]
+      if (under && under.isConnected) tellPointer(under, 'out', null, true)
+      before.filter((one) => !after.includes(one)).forEach((one) => tellPointer(one, 'leave', null, true))
+      under = element
+      if (element) tellPointer(element, 'over', place, true)
+      after.filter((one) => !before.includes(one)).reverse().forEach((one) => tellPointer(one, 'enter', place, true))
+    }
+    if (element) tellPointer(element, 'move', place, true)
+  }
+  const place = (where) => (Array.isArray(where) ? [where[0], where.slice(1)] : [where, null])
+
+  function pressDown(element, at) {
+    pointAt(element, at)
+    held = element
+    tellPointer(element, 'down', at, true)
+    const next = element.closest(FOCUSABLE)
+    if (next && canFocus(next)) next.focus()
+    else if (focused) focused.blur()
+  }
+  function letGo(element, at) {
+    held = null
+    tellPointer(element, 'up', at, true, captured || element)
+    captured = null
+  }
+
+  /** What the browser itself does with a key, unless the page has said no. */
+  function keyDoes(key, element, shift) {
+    if (key === 'Tab') {
+      const modal = [...document.querySelectorAll(':modal')].pop() || document
+      const all = [...modal.querySelectorAll(FOCUSABLE)].filter((one) => canFocus(one) && one.tabIndex >= 0)
+      const at = all.indexOf(element)
+      const next = shift ? all[at < 0 ? all.length - 1 : at - 1] : all[at + 1]
+      if (next) next.focus()
+      else if (focused) focused.blur()
+      return
+    }
+    const pressed = element.matches('button, summary, input[type="button"], input[type="submit"], input[type="reset"]')
+    if (key === 'Enter' && (pressed || element.matches('a[href]'))) element.click()
+    else if (key === ' ' && (pressed || element.matches('input[type="checkbox"], input[type="radio"]'))) element.click()
+    else if (key === 'Enter' && element.matches('input') && element.form) {
+      const button = element.form.querySelector('button:not([type]), button[type="submit"], input[type="submit"]')
+      if (button) button.click()
+      else element.form.requestSubmit()
+    } else if (key === 'Escape') {
+      const dialog = [...document.querySelectorAll('dialog[open]')].pop()
+      if (dialog && dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
+    }
   }
 
   const steps = {
-    click(selector) {
+    click(where) {
+      const [selector, at] = place(where)
       const element = find(selector, 'click')
       if (element.disabled) return
-      for (const type of ['mousedown', 'mouseup']) element.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }))
-      element.focus()
-      element.click()
+      pressDown(element, at)
+      letGo(element, at)
+      if (!at) return element.click()
+      const box = element.getBoundingClientRect()
+      element.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, clientX: box.left + at[0], clientY: box.top + at[1], view: window }))
+    },
+    doubleClick(selector) {
+      steps.click(selector)
+      steps.click(selector)
+      find(selector, 'click').dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window }))
+    },
+    /** A selector, or with a place in the element: `['#field', 10, 20]`. `null` leaves the page. */
+    point(where) {
+      if (where === null) return pointAt(null)
+      const [selector, at] = place(where)
+      pointAt(find(selector, 'point at'), at)
+    },
+    down(where) {
+      const [selector, at] = place(where)
+      pressDown(find(selector, 'touch'), at)
+    },
+    up(where) {
+      const [selector, at] = place(where)
+      letGo(find(selector, 'let go of'), at)
     },
     type([selector, text]) {
       const element = find(selector, 'type into')
@@ -269,11 +549,21 @@ function inside(cq) {
       element.dispatchEvent(new Event('input', { bubbles: true }))
       element.dispatchEvent(new Event('change', { bubbles: true }))
     },
-    press(key) {
-      const element = focused || document.body
-      for (const type of ['keydown', 'keyup']) element.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }))
+    press(keys) {
+      const shift = keys.startsWith('Shift+')
+      const ctrlKey = keys.startsWith('Control+')
+      const key = shift || ctrlKey ? keys.slice(keys.indexOf('+') + 1) : keys
+      const about = { key, shiftKey: shift, ctrlKey, bubbles: true, cancelable: true }
+      const element = nowFocused() || document.body
+      if (element.dispatchEvent(new KeyboardEvent('keydown', about))) keyDoes(key, element, shift)
+      ;(nowFocused() || document.body).dispatchEvent(new KeyboardEvent('keyup', about))
     },
     wait: pass,
+    /** As if the page had saved this earlier. `null` takes it away. */
+    store([key, value]) {
+      if (value === null) stores.local.delete(key)
+      else stores.local.set(key, value)
+    },
   }
 
   /** The page as it is now, as HTML: what was typed and ticked becomes part of it. */
@@ -284,7 +574,7 @@ function inside(cq) {
       else if (element.type === 'checkbox' || element.type === 'radio') element.toggleAttribute('checked', element.checked)
       else element.setAttribute('value', element.value)
     })
-    if (focused) focused.setAttribute('data-cq-focus', '')
+    if (nowFocused()) focused.setAttribute('data-cq-focus', '')
     document.querySelectorAll('script, [data-cq]').forEach((element) => element.remove())
     return document.documentElement.outerHTML
   }
@@ -296,10 +586,15 @@ function inside(cq) {
     try {
       await settle()
       await pass(0)
-      for (const step of cq.steps) {
+      for (const [i, step] of cq.steps.entries()) {
         if (dead) return
         const [name] = Object.keys(step)
+        if (name === 'reload' || name === 'reopen') {
+          const { local, session } = savedNow()
+          return send({ type: 'again', saved: { local, session: name === 'reload' ? session : {} }, now: today(), steps: cq.steps.slice(i + 1) })
+        }
         await steps[name](step[name])
+        await closing
         await settle()
         await pass(0)
       }
@@ -308,6 +603,6 @@ function inside(cq) {
       if (!(error instanceof Cannot)) throw error
       problem = error.message
     }
-    if (!dead) send({ type: 'done', html: picture(), lines, sent, problem })
+    if (!dead) send({ type: 'done', html: picture(), lines, sent, problem, saved: savedNow() })
   })
 }

@@ -25,7 +25,10 @@ export function explainPageError({ atEnd, ...error }: PageError): FriendlyCodeEr
     }
   }
   if (name === 'SecurityError' || /sandboxed|insecure/.test(message)) {
-    return { ...explained, title: 'Not allowed here', tip: 'Your page runs in a sealed box. It can\'t save anything, and it can\'t reach other pages.' }
+    return { ...explained, title: 'Not allowed here', tip: 'Your page runs in a sealed box. It can\'t reach other pages, and cookies don\'t work in it. localStorage does.' }
+  }
+  if (name === 'QuotaExceededError') {
+    return { ...explained, title: 'The storage is full', detail: 'There is no room for so much text in localStorage.', tip: 'Save less, or catch the error with try and catch.' }
   }
   if (name === 'EvalError') {
     return { ...explained, title: 'Not possible here', detail: 'A page here can\'t run text as JavaScript.', tip: 'Write the code itself, without quotes around it.' }
