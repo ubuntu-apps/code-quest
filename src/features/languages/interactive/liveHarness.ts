@@ -19,7 +19,8 @@ type Visit = { error: FriendlyCodeError } | { error: null; done: Extract<LiveMes
 
 type Done = Extract<Visit, { error: null }>['done']
 
-const LONGEST_MS = 10_000
+/** For one visit, on a slow phone. Endless loops are stopped long before (inside.js). */
+const LONGEST_MS = 20_000
 /** Pages that are open at the same time during a Check. */
 const AT_ONCE = 3
 
@@ -42,7 +43,6 @@ function open(code: string, steps: Step[], width: number, signal?: AbortSignal, 
   frame.tabIndex = -1
   frame.scrolling = 'no'
   frame.style.cssText = `width: ${width}px; height: 800px; border: 0; color-scheme: light`
-  frame.srcdoc = page.source
   // Nobody sees it, but it has to be on the screen: browsers neglect a page that isn't.
   const holder = document.createElement('div')
   holder.style.cssText = 'position: fixed; inset: 0; z-index: -1; overflow: hidden; opacity: 0; pointer-events: none'
@@ -72,7 +72,9 @@ function open(code: string, steps: Step[], width: number, signal?: AbortSignal, 
     if (signal?.aborted) return abort()
     signal?.addEventListener('abort', abort, { once: true })
     document.body.append(holder)
-    frame.getBoundingClientRect() // Gives the page its room now, and not only when the app is drawn next.
+    // The frame gets its room first, and then the page: its scripts may measure things at once.
+    frame.getBoundingClientRect()
+    frame.srcdoc = page.source
   })
 }
 

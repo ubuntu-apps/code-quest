@@ -68,14 +68,14 @@ export type LiveMessage =
   | { type: 'done'; html: string; lines: string[]; sent: boolean; problem: string | null; saved: Saved }
 
 export interface LivePage {
-  /** For the frame's `srcdoc`. */
+  /** For the frame's `srcdoc`. Set it when the frame is on the page and has its size, or scripts may measure 0. */
   source: string
   /** Listens to the page in this frame, until the function it gives back is called. */
   listenTo: (frame: HTMLIFrameElement, heard: (message: LiveMessage) => void) => () => void
 }
 
 /** How long the page's message may take after the frame has opened. */
-const LATE_MS = 500
+const LATE_MS = 2000
 
 const secret = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('')
 
@@ -108,6 +108,7 @@ export function livePage(code: string, steps?: Step[], { saved, now }: Before = 
         heard(starts > 1 ? { type: 'left' } : message)
       }
       const load = () => {
+        if (starts === 0) return // The empty frame, before it got the page.
         loads += 1
         if (loads > 1) heard({ type: 'left' })
         else late = setTimeout(() => !open && heard({ type: 'left' }), LATE_MS)
